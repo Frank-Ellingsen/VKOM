@@ -39,7 +39,7 @@ The DuckDB instance (`data/duckdb/vennesla_okonomi.duckdb`) is structured around
 
 ---
 
-> **Source of truth:** [src/database/schema.sql](src/database/schema.sql) and [src/database/views.sql](src/database/views.sql).
+> **Source of truth:** [src/database/schema.sql](../src/database/schema.sql) and [src/database/views.sql](../src/database/views.sql).
 > Keys are not enforced with `REFERENCES`; `src/database/quality.py` reports all unknown codes together.
 
 ### 1.1 Conformed Dimension Tables
@@ -171,7 +171,7 @@ CREATE TABLE FactVismaGAT (
 
 ### 1.3 Analytical SQL Views in DuckDB
 
-Full definitions are in [src/database/views.sql](src/database/views.sql). All views cover kontoklasse 1 (drift) and the current budget version only.
+Full definitions are in [src/database/views.sql](../src/database/views.sql). All views cover kontoklasse 1 (drift) and the current budget version only.
 
 | Object | Grain | Use |
 | :--- | :--- | :--- |
@@ -186,7 +186,7 @@ Full definitions are in [src/database/views.sql](src/database/views.sql). All vi
 
 ### 1.4 Salary Budget (Skole og barnehage)
 
-Tables are in [src/database/schema.sql](src/database/schema.sql), calculation in [src/database/lonn.sql](src/database/lonn.sql), command in [src/database/lonnsbudsjett.py](src/database/lonnsbudsjett.py). Input files are optional: `lonn_stillinger_<år>.csv` (positions from the payroll system) and `lonn_parametre_<år>.csv` (rates and accounts).
+Tables are in [src/database/schema.sql](../src/database/schema.sql), calculation in [src/database/lonn.sql](../src/database/lonn.sql), command in [src/database/lonnsbudsjett.py](../src/database/lonnsbudsjett.py). Input files are optional: `lonn_stillinger_<år>.csv` (positions from the payroll system) and `lonn_parametre_<år>.csv` (rates and accounts).
 
 | Object | Grain | Use |
 | :--- | :--- | :--- |
@@ -200,7 +200,7 @@ Tables are in [src/database/schema.sql](src/database/schema.sql), calculation in
 
 Calculation per position and month: `årslønn (or opprykk_aarslonn from the month of opprykk_dato) / 12 x lonnsprosent x share of days active x (1 + pay rise from its month)`. Holiday pay is accrued monthly on the salary account; pension is on base pay; AGA is on salary + holiday pay + pension.
 
-Excel report ([src/reporting/lonnsbudsjett_excel.py](src/reporting/lonnsbudsjett_excel.py)): an internal working document for the advisor. Groups below `minste_gruppe` positions are **marked, not merged** (decided by the advisor), so the report reconciles with Framsikt and the ledger. Anything shared further, including with an LLM, must come from `lonnsbudsjett_delbar`.
+Excel report ([src/reporting/lonnsbudsjett_excel.py](../src/reporting/lonnsbudsjett_excel.py)): an internal working document for the advisor. Groups below `minste_gruppe` positions are **marked, not merged** (decided by the advisor), so the report reconciles with Framsikt and the ledger. Anything shared further, including with an LLM, must come from `lonnsbudsjett_delbar`.
 
 Assumptions to confirm against the real payroll extract: `aarslonn` is 100 % pay per 1 January before this year's settlement; the pay rise also applies to opprykk; holiday pay is accrued monthly, not paid in June.
 

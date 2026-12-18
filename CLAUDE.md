@@ -14,28 +14,30 @@ The assistant combines:
 ## 2. Directory & Repository Structure
 
 ```
-├── CLAUDE.md                     # Master developer & Claude Code guidance (this file)
-├── ARCHITECTURE.md               # Technical system architecture specification
-├── DATA_STRUCTURE.md             # DuckDB schema, Vector DB collections & Power BI data model
-├── CLAUDE_PROMPTS_AND_AGENTS.md  # Sub-agent prompts, tool bindings & execution routing
-├── config/
-│   ├── settings.yaml             # Core system configuration (APIs, paths, parameters)
-│   ├── llm_routing.yaml          # Privacy classification & LLM model routing matrix
-│   └── kostra_mapping.json       # SSB KOSTRA art and function validation mappings
-├── data/
-│   ├── duckdb/
-│   │   └── vennesla_okonomi.duckdb # Embedded DuckDB database file
-│   └── vector_db/
-│       └── regelverk.duckdb      # Regulation chunks, keyword index and embeddings
-├── powerbi/                      # Power BI project (PBIP). Reads the CSV files in data/raw/PBI
+├── CLAUDE.md                     # Guidance for Claude Code (this file)
+├── README.md                     # What the project is, install and run
+├── config/                       # Rules, sources and model routing (YAML and JSON)
+├── data/                         # Never in Git: may contain personal data
+│   ├── raw/                      # Source extracts. raw/PBI holds the CSV files for Power BI
+│   ├── pdf/                      # Regulations, listed in config/rag_kilder.yaml
+│   ├── duckdb/, vector_db/       # Databases, can be rebuilt
+│   └── lonnsbudsjett/, anbefalinger/, audit_logs/   # Results and logs
+├── docs/
+│   ├── ARCHITECTURE.md           # Technical architecture
+│   ├── DATA_STRUCTURE.md         # DuckDB schema and Power BI data model
+│   └── CLAUDE_PROMPTS_AND_AGENTS.md  # Agent prompts and routing (specification)
+├── powerbi/                      # Power BI project (PBIP), with its own CLAUDE.md
 ├── src/
-│   ├── database/                 # DuckDB connection managers, ingestion scripts, SQL views
-│   ├── vector_search/            # PDF extraction, chunking, embeddings & hybrid search
-│   ├── llm_gateway/              # Unified client for Ollama, Anthropic, OpenAI, Gemini
-│   ├── agents/                   # Sub-agent execution engines (Analyst, Compliance, Writer)
-│   └── reporting/                # Power BI semantic model exporters & Excel builders
-├── tests/                        # Unit tests, integration tests & KOSTRA validation tests
-└── requirements.txt              # Python dependencies
+│   ├── agents/                   # Agent for proposed measures
+│   ├── app/                      # Local web app, pages in static/
+│   ├── database/                 # Schema, ingestion, quality checks, SQL views
+│   ├── llm_gateway/              # Client for local and cloud models
+│   ├── okonomi/                  # Economy module: figures, measures and checks
+│   ├── reporting/                # Excel reports
+│   └── vector_search/            # PDF extraction, chunking, embeddings and search
+├── tests/
+├── requirements.txt              # Direct dependencies
+└── requirements.lock.txt         # Exact versions that the tests passed with
 ```
 
 ---
@@ -52,7 +54,7 @@ Implemented: the finance database (`src/database/`) and regulation search (`src/
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+pip install -r requirements.lock.txt
 
 # Synthetic data (refuses to overwrite existing CSV files without --force)
 python -m src.database.generate_synthetic --year 2026 --out data/raw

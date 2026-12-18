@@ -32,7 +32,7 @@ from src.vector_search.search import Regelverkssok, open_search
 
 logger = logging.getLogger(__name__)
 STATISK = Path(__file__).parent / "static"
-ASSISTENT = ROOT / "Agentic_AI_Office_Assistant_-_Vennesla_kommune.html"
+ASSISTENT = STATISK / "assistent.html"
 INNSKUDD = ('<link rel="stylesheet" href="/static/skall.css"><script src="/static/skall.js"></script>'
             '<nav class="appnav" aria-label="Moduler"><a href="/" aria-current="page">Regelverk</a>'
             '<a href="/okonomi">Økonomi</a></nav>')
