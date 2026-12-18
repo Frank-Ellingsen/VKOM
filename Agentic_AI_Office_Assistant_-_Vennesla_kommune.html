@@ -1,0 +1,2571 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="charter">
+  <title>Økonomirådgiverens Regelverksassistent — Vennesla kommune</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Inter:wght@100..900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces */
+      --background: #f7f4ec;
+      --surface-container-low: #fffdf8;
+      --surface-container: #ece5d4;
+      --surface-container-high: #e3dac4;
+
+      /* Ink */
+      --on-surface: #1c1f26;
+      --on-surface-variant: #4f5360;
+
+      /* Rules */
+      --outline: #b08d57;
+      --outline-variant: #d9cfb8;
+
+      /* Accents */
+      --primary: #14213d;
+      --on-primary: #f7f4ec;
+      --primary-container: #e3e6ee;
+      --on-primary-container: #14213d;
+      --secondary: #2d5a4a;
+      --tertiary: #8a6a35;
+      --error: #9b2c2c;
+      --on-error: #f7f4ec;
+
+      /* Data series */
+      --data-1: #14213d;
+      --data-2: #8a6a35;
+      --data-3: #2d5a4a;
+      --data-4: #5b7aa0;
+      --data-context: #c2bba9;
+
+      /* Fonts */
+      --font-headline: 'Libre Caslon Text', serif;
+      --font-body: 'Inter', sans-serif;
+      --font-label: 'Inter', sans-serif;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.125rem;
+      --rounded-full: 0.125rem;
+
+      /* Style effects */
+      --brass-rule: 2px solid var(--outline);
+      --brass-band-border: 3px solid var(--outline);
+      --hairline: 1px solid var(--outline-variant);
+      --leaf-underline: 0 1px 0 var(--outline-variant);
+      --navy-outline: 1px solid var(--primary);
+      --brass-outline: 1px solid var(--outline);
+
+      /* Derived semantic tints */
+      --header-lede: color-mix(in srgb, var(--on-primary) 82%, var(--primary));
+      --header-brass: color-mix(in srgb, var(--outline) 75%, var(--on-primary));
+      --header-divider: color-mix(in srgb, var(--outline) 45%, var(--primary));
+      --positive: #2d5a4a;
+      --positive-bg: color-mix(in srgb, var(--secondary) 10%, var(--surface-container-low));
+      --warning: #8a6a35;
+      --warning-bg: color-mix(in srgb, var(--tertiary) 10%, var(--surface-container-low));
+      --error-bg: color-mix(in srgb, var(--error) 8%, var(--surface-container-low));
+      --focus: #14213d;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    header { position: static !important; }
+
+    body {
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1280px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+    .title-band :focus-visible {
+      outline: 2px solid var(--on-primary);
+      outline-offset: 2px;
+    }
+
+    /* Treatment 1 & 2: Compact Navy Title Band */
+    .title-band {
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: var(--space-lg) var(--space-lg) var(--space-lg);
+      border-bottom: var(--brass-band-border);
+    }
+
+    .title-band-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 var(--space-sm);
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: end;
+    }
+
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--header-brass);
+      margin: 0 0 var(--space-xs);
+    }
+
+    .title-band h1 {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: var(--display-size);
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+      color: var(--on-primary);
+      margin: 0;
+    }
+
+    .title-band .lede {
+      color: var(--header-lede);
+      margin: var(--space-sm) 0 0;
+      max-width: 65ch;
+      font-size: var(--body-size);
+    }
+
+    .header-meta-panel {
+      border-top: 1px solid var(--header-divider);
+      padding-top: var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      align-items: flex-start;
+    }
+
+    .version-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .version-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: var(--header-brass);
+      border: 1px solid var(--header-divider);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .btn-header {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--header-brass);
+      background: transparent;
+      color: var(--on-primary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .btn-header:hover {
+      background: color-mix(in srgb, var(--on-primary) 12%, var(--primary));
+    }
+
+    /* Treatment 3 & 4: Key Figure Row (Brass Top Rule on Bright Leaf) */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .figure-card {
+      background: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      box-shadow: var(--leaf-underline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .figure-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    .figure-value {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: clamp(1.5rem, 1.25rem + 0.9vw, 1.875rem);
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums lining-nums;
+      color: var(--on-surface);
+    }
+
+    .figure-delta {
+      font-size: 0.84rem;
+      color: var(--tertiary);
+      font-weight: 600;
+    }
+
+    .figure-delta--positive {
+      color: var(--positive);
+    }
+
+    /* Asymmetric Two-Column Workspace */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Section Head (Treatment 5) */
+    .section-head {
+      border-top: var(--brass-rule);
+      padding-top: var(--space-md);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+
+    .section-head h2 {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: var(--headline-size);
+      line-height: 1.15;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .section-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--tertiary);
+    }
+
+    /* Panels */
+    .leaf-panel {
+      background: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      box-shadow: var(--leaf-underline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .panel-header h2,
+    .panel-header h3 {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .panel-header h2 { font-size: var(--headline-size); }
+    .panel-header h3 { font-size: var(--subhead-size); }
+
+    .panel-subtitle {
+      margin: var(--space-xs) 0 0;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Buttons */
+    .btn {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border: var(--navy-outline);
+    }
+    .btn-primary:hover {
+      background: color-mix(in srgb, var(--primary) 88%, var(--on-surface));
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--primary);
+      border: var(--navy-outline);
+    }
+    .btn-secondary:hover {
+      background: var(--primary-container);
+    }
+
+    .btn-subtle {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border: var(--hairline);
+      min-height: 44px;
+    }
+    .btn-subtle:hover {
+      background: var(--surface-container-high);
+    }
+
+    .btn-sm {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: var(--label-size);
+    }
+
+    /* Tags (squared stamp, never pills) */
+    .stamp-tag {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--tertiary);
+      border: var(--brass-outline);
+      border-radius: var(--rounded);
+      padding: 0.125rem 0.45rem;
+      background: transparent;
+    }
+
+    .stamp-tag--navy {
+      color: var(--on-primary-container);
+      background: var(--primary-container);
+      border-color: var(--primary);
+    }
+
+    .stamp-tag--positive {
+      color: var(--positive);
+      background: var(--positive-bg);
+      border-color: var(--secondary);
+    }
+
+    .stamp-tag--error {
+      color: var(--error);
+      background: var(--error-bg);
+      border-color: var(--error);
+    }
+
+    /* Chatbot Interface */
+    .quick-topics-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+      display: block;
+    }
+
+    .quick-prompts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .prompt-chip {
+      font-family: var(--font-body);
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--primary);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 44px;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .prompt-chip:hover {
+      background: var(--primary-container);
+      border-color: var(--primary);
+    }
+
+    .chat-log {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      max-height: 540px;
+      overflow-y: auto;
+      padding: var(--space-sm) var(--space-xs) var(--space-md);
+      border-top: var(--hairline);
+      border-bottom: var(--hairline);
+      margin-bottom: var(--space-md);
+    }
+
+    .chat-msg {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      animation: fadeUp var(--dur-short) var(--ease-out) both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .chat-msg--user {
+      background: var(--primary-container);
+      border-left: 3px solid var(--primary);
+      align-self: flex-end;
+      max-width: 88%;
+    }
+
+    .chat-msg--assistant {
+      background: var(--background);
+      border-left: 3px solid var(--outline);
+      border-bottom: var(--hairline);
+      max-width: 100%;
+    }
+
+    .msg-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    .msg-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .msg-conclusion {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-left: 3px solid var(--secondary);
+      padding: var(--space-sm) var(--space-md);
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    .msg-list {
+      margin: var(--space-xs) 0 0;
+      padding-left: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .msg-fact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-xs);
+    }
+
+    .msg-fact-item {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      padding: var(--space-sm);
+      border-radius: var(--rounded);
+    }
+
+    .msg-fact-key {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+
+    .msg-fact-val {
+      font-weight: 600;
+      font-variant-numeric: tabular-nums lining-nums;
+      color: var(--on-surface);
+    }
+
+    .msg-basis {
+      font-size: 0.84rem;
+      color: var(--on-surface-variant);
+      border-top: var(--hairline);
+      padding-top: var(--space-xs);
+      margin-top: var(--space-xs);
+    }
+
+    .msg-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-top: var(--space-xs);
+    }
+
+    .chat-form {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--on-surface);
+    }
+
+    .text-input,
+    .select-input {
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      color: var(--on-surface);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      width: 100%;
+    }
+
+    .select-input {
+      padding-right: var(--space-xl);
+    }
+
+    .text-input:focus-visible,
+    .select-input:focus-visible {
+      border-color: var(--primary);
+    }
+
+    .form-feedback {
+      font-size: 0.85rem;
+      color: var(--error);
+      margin-top: var(--space-xs);
+      min-height: 1.2em;
+    }
+
+    /* Right Column: Procurement Checker & Pinned Notes */
+    .side-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .calc-inputs {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .calc-result {
+      background: var(--background);
+      border-top: var(--brass-rule);
+      border-bottom: var(--hairline);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .calc-regime {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0;
+    }
+
+    .calc-summary {
+      margin: 0;
+    }
+
+    .calc-detail-list {
+      margin: 0;
+      padding-left: 1.15rem;
+      font-size: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    /* Pinned Workspace Notes */
+    .pinned-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .pinned-item {
+      background: var(--background);
+      border: var(--hairline);
+      border-left: 3px solid var(--outline);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .pinned-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .pinned-title {
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--on-surface);
+    }
+
+    .empty-state {
+      background: var(--background);
+      border: var(--hairline);
+      padding: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: 0.9rem;
+    }
+
+    .custom-note-form {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-sm);
+      align-items: end;
+      margin-top: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+    }
+
+    /* Reference Tables Section */
+    .tables-toolbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-md);
+      align-items: end;
+      margin-bottom: var(--space-md);
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .filter-btn {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      cursor: pointer;
+    }
+
+    .filter-btn.is-active {
+      background: var(--primary-container);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .table-card {
+      background: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      box-shadow: var(--leaf-underline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-lg);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: var(--space-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.92rem;
+    }
+
+    thead th {
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--on-surface);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--brass-rule);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline);
+      vertical-align: top;
+      color: var(--on-surface);
+    }
+
+    tbody tr:hover {
+      background: var(--background);
+    }
+
+    .num-col {
+      text-align: right;
+      font-variant-numeric: tabular-nums lining-nums;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    .code-cell {
+      font-weight: 600;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    .row-action-btn {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--primary);
+      background: transparent;
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 44px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .row-action-btn:hover {
+      background: var(--primary-container);
+      border-color: var(--primary);
+    }
+
+    /* Footer / Sources Note */
+    .sources-footer {
+      border-top: var(--brass-rule);
+      padding-top: var(--space-md);
+      margin-top: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+    }
+
+    .sources-footer h3 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      color: var(--on-surface);
+      margin: 0 0 var(--space-xs);
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .title-band-inner,
+      .workspace-grid,
+      .tables-toolbar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .title-band {
+        padding: var(--space-md);
+      }
+      .leaf-panel,
+      .table-card {
+        padding: var(--space-md);
+      }
+      .chat-form,
+      .custom-note-form {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="title-band">
+    <div class="title-band-inner">
+      <div>
+        <p class="kicker">Vennesla kommune · Økonomistab · Regelverksoppslag</p>
+        <h1>Økonomirådgiverens Regelverksassistent</h1>
+        <p class="lede">Lynraske, presise oppslag med eksakte kronebeløp, prosentsatser, frister og paragrafhjemler for offentlige anskaffelser, delegeringsreglementet, KOSTRA og budsjett- og regnskapsforskriften.</p>
+      </div>
+      <div class="header-meta-panel">
+        <div class="version-badges">
+          <span class="version-tag">Delegering 30.10.2025</span>
+          <span class="version-tag">Anskaffelser 01.07.2026</span>
+          <span class="version-tag">KOSTRA 2026</span>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn-header" id="btn-export-notes" onclick="exportWorkspaceNotes()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Eksporter arbeidsnotat
+          </button>
+          <button type="button" class="btn-header" id="btn-reset-chat" onclick="handleResetChat(this)">
+            Tilbakestill samtale
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-grid">
+
+    <!-- Key Statement Figures -->
+    <section aria-label="Nøkkeltall og beløpsgrenser">
+      <div class="kpi-grid">
+        <article class="figure-card">
+          <span class="figure-label">Forskriftsterskel (Del I)</span>
+          <span class="figure-value">500 000 kr</span>
+          <span class="figure-delta">Ekskl. mva. fra 01.07.2026 (lov fra 100 000 kr)</span>
+        </article>
+        <article class="figure-card">
+          <span class="figure-label">EØS vare &amp; tjeneste (Kommune)</span>
+          <span class="figure-value">2 500 000 kr</span>
+          <span class="figure-delta">Del III kunngjøring · Bygg/anlegg: 62,9 mill. kr</span>
+        </article>
+        <article class="figure-card">
+          <span class="figure-label">Garantigrense små beløp</span>
+          <span class="figure-value">4 000 000 kr</span>
+          <span class="figure-delta">Vennesla: 10 001–30 000 innb. (Finansforskr. § 4)</span>
+        </article>
+        <article class="figure-card">
+          <span class="figure-label">Vedtatt måltall driftsresultat</span>
+          <span class="figure-value">≥ 1,0 %</span>
+          <span class="figure-delta figure-delta--positive">Av driftsinntekter · KOSTRA årsregnskap 22.02.</span>
+        </article>
+      </div>
+    </section>
+
+    <!-- Main Asymmetric Workspace: Chatbot + Right Calculator & Workspace -->
+    <section class="workspace-grid" aria-label="Interaktiv regelverksassistent og terskelverdisjekker">
+
+      <!-- Left: Chatbot Assistant -->
+      <div class="leaf-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Regelverksassistent (Chatbot)</h2>
+            <p class="panel-subtitle">Still spørsmål eller oppgi et kronebeløp — assistenten svarer med konkrete grenser, satser, frister og paragrafer.</p>
+          </div>
+          <span class="stamp-tag stamp-tag--navy">Direkte svar</span>
+        </div>
+
+        <span class="quick-topics-label">Hurtigspørsmål</span>
+        <div class="quick-prompts" id="quick-prompts">
+          <button type="button" class="prompt-chip" onclick="askPreset(`Hva er alle terskelverdiene i offentlige anskaffelser?`)">Terskelverdier anskaffelser</button>
+          <button type="button" class="prompt-chip" onclick="askPreset(`Hva kan formannskapet omdisponere og avgjøre?`)">Formannskapets fullmakter</button>
+          <button type="button" class="prompt-chip" onclick="askPreset(`Hvem er klageinstans når formannskapet fatter enkeltvedtak?`)">Klageinstans &amp; fvl. § 28</button>
+          <button type="button" class="prompt-chip" onclick="askPreset(`Hva er reglene og toleransene for avskrivninger og 290 i KOSTRA?`)">KOSTRA-kontroller &amp; frister</button>
+          <button type="button" class="prompt-chip" onclick="askPreset(`Hvordan dekkes merforbruk i kommunekassen og KF?`)">Inndekning av merforbruk</button>
+          <button type="button" class="prompt-chip" onclick="askPreset(`Hvordan fungerer 5-årsregelen for selvkostfond?`)">Selvkost 5-årsregel</button>
+          <button type="button" class="prompt-chip" onclick="askPreset(`Hva er garantigrensen og krav til finansrapport i Vennesla?`)">Garantigrense &amp; finans</button>
+          <button type="button" class="prompt-chip" onclick="askPreset(`Hvordan faktureres utleie av lokaler, mva og pedagoger?`)">Utleie, mva &amp; pedagoger</button>
+        </div>
+
+        <div class="chat-log" id="chat-log" role="log" aria-live="polite" aria-label="Samtalelogg med regelverksassistent">
+          <!-- Populated by JS -->
+        </div>
+
+        <form class="chat-form" onsubmit="handleChatSubmit(event)" novalidate>
+          <div class="field-group">
+            <label class="field-label" for="chat-input">Spør om regelverk, beløp, funksjon eller paragraf</label>
+            <input
+              type="text"
+              id="chat-input"
+              class="text-input"
+              placeholder="F.eks. «1,8 mill konsulent», «ROBEK-frister», «videredelegering», «art 590»…"
+              autocomplete="off"
+            >
+          </div>
+          <button type="submit" class="btn btn-primary" id="btn-send-chat">
+            Spør assistenten
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </form>
+        <div class="form-feedback" id="chat-feedback" aria-live="polite"></div>
+      </div>
+
+      <!-- Right: Live Procurement Threshold Calculator & Pinned Workspace -->
+      <aside class="side-stack" aria-label="Terskelverdisjekker og festede arbeidsnotater">
+
+        <div class="leaf-panel">
+          <div class="panel-header">
+            <div>
+              <h3>Terskelverdisjekker (2026)</h3>
+              <p class="panel-subtitle">Beregn gjeldende del av anskaffelsesforskriften ekskl. mva. inkl. opsjoner.</p>
+            </div>
+            <span class="stamp-tag">§ 5-1 / § 5-3</span>
+          </div>
+
+          <div class="preset-row" aria-label="Eksempelbeløp">
+            <button type="button" class="btn btn-subtle btn-sm" onclick="loadCalcPreset(450000, 'vare')">450 000 kr vare</button>
+            <button type="button" class="btn btn-subtle btn-sm" onclick="loadCalcPreset(1800000, 'vare')">1,8 mill. tjeneste</button>
+            <button type="button" class="btn btn-subtle btn-sm" onclick="loadCalcPreset(65000000, 'bygg')">65 mill. bygg</button>
+          </div>
+
+          <div class="calc-inputs">
+            <div class="field-group">
+              <label class="field-label" for="calc-amount">Anslått kontraktsverdi (kr ekskl. mva.)</label>
+              <input
+                type="number"
+                id="calc-amount"
+                class="text-input"
+                min="0"
+                step="10000"
+                value="1800000"
+                oninput="updateProcurementChecker()"
+              >
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="calc-type">Kontraktstype (Vennesla som kommune)</label>
+              <select id="calc-type" class="select-input" onchange="updateProcurementChecker()">
+                <option value="vare">Vare- og tjenestekontrakt (kommune)</option>
+                <option value="bygg">Bygge- og anleggskontrakt</option>
+                <option value="saerlig">Særlige tjenester (Vedlegg 2)</option>
+                <option value="helse">Helse- og sosialtjenester (Del IV)</option>
+                <option value="plan">Plan- og designkonkurranse</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="calc-result" id="calc-result" aria-live="polite">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <div class="leaf-panel">
+          <div class="panel-header">
+            <div>
+              <h3>Festede arbeidsnotater</h3>
+              <p class="panel-subtitle">Lagres automatisk mellom økter for saksforberedelse.</p>
+            </div>
+            <button type="button" class="btn btn-subtle btn-sm" id="btn-clear-notes" onclick="handleClearNotes(this)">Tøm liste</button>
+          </div>
+
+          <div class="pinned-list" id="pinned-list">
+            <!-- Populated by JS -->
+          </div>
+
+          <form class="custom-note-form" onsubmit="addCustomNote(event)" novalidate>
+            <div class="field-group">
+              <label class="field-label" for="custom-note-input">Legg til eget saksnotat</label>
+              <input type="text" id="custom-note-input" class="text-input" placeholder="F.eks. «Sjekk funksjon 222 og mva før fakturering»">
+            </div>
+            <button type="submit" class="btn btn-secondary">Lagre</button>
+          </form>
+          <div class="form-feedback" id="note-feedback" aria-live="polite"></div>
+        </div>
+
+      </aside>
+    </section>
+
+    <!-- Quick Reference Tables -->
+    <section aria-label="Hurtigoppslagstabeller for regelverk">
+      <div class="section-head">
+        <h2>Hurtigoppslagstabeller</h2>
+        <span class="section-kicker">Konkrete satser, fullmakter og avviksrutiner</span>
+      </div>
+
+      <div class="tables-toolbar">
+        <div class="field-group">
+          <label class="field-label" for="table-search">Filtrer alle tabeller (søk på beløp, §, funksjon eller tema)</label>
+          <input
+            type="text"
+            id="table-search"
+            class="text-input"
+            placeholder="Søk f.eks. «2,5 mill», «formannskapet», «860», «ROBEK», «5 år»…"
+            oninput="filterAllTables()"
+          >
+        </div>
+        <div class="filter-row" role="group" aria-label="Velg tabellvisning">
+          <button type="button" class="filter-btn is-active" data-table-filter="all" onclick="setTableCategory('all', this)">Vis alle (3)</button>
+          <button type="button" class="filter-btn" data-table-filter="anskaffelser" onclick="setTableCategory('anskaffelser', this)">Anskaffelser</button>
+          <button type="button" class="filter-btn" data-table-filter="delegering" onclick="setTableCategory('delegering', this)">Delegering</button>
+          <button type="button" class="filter-btn" data-table-filter="avvik" onclick="setTableCategory('avvik', this)">Avvik &amp; KOSTRA</button>
+        </div>
+      </div>
+
+      <!-- Table 1: Anskaffelsesterskler -->
+      <article class="table-card" data-table-section="anskaffelser">
+        <div class="panel-header">
+          <div>
+            <h3>1. Terskelverdier og endringsgrenser i offentlige anskaffelser</h3>
+            <p class="panel-subtitle">Alle beløp er ekskl. mva., inkludert opsjoner (§ 5-4). Kommunale grenser («andre oppdragsgivere») oppdatert med 2026-forskrifter.</p>
+          </div>
+          <span class="stamp-tag">Lov + FOA Del I–V</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Kategori / Regel</th>
+                <th class="num-col">Grense / Sats</th>
+                <th>Gjeldende del &amp; prosedyrekrav</th>
+                <th>Hjemmel</th>
+                <th>Oppslag</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-anskaffelser"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- Table 2: Delegeringshjemler -->
+      <article class="table-card" data-table-section="delegering">
+        <div class="panel-header">
+          <div>
+            <h3>2. Delegeringshjemler og fullmakter i Vennesla kommune</h3>
+            <p class="panel-subtitle">Vedtatt av kommunestyret 30.10.2025 (formannskapsmodellen). Prinsipielle vs. ikke-prinsipielle saker styres via KF delegering.</p>
+          </div>
+          <span class="stamp-tag">Reglement 30.10.2025</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Organ / Rolle</th>
+                <th>Delegert myndighet &amp; kjerneansvar</th>
+                <th>Begrensninger &amp; særkrav</th>
+                <th>Klageinstans &amp; hjemmel</th>
+                <th>Oppslag</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-delegering"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- Table 3: Økonomiske avviksrutiner & KOSTRA -->
+      <article class="table-card" data-table-section="avvik">
+        <div class="panel-header">
+          <div>
+            <h3>3. Økonomiske avviksrutiner, frister og KOSTRA-kontroller</h3>
+            <p class="panel-subtitle">Inndekning av merforbruk, ROBEK-frister, selvkost, garantier, minimumsavdrag og KOSTRA 2026-toleranser.</p>
+          </div>
+          <span class="stamp-tag">Kommuneloven &amp; KOSTRA</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tema / Rutine</th>
+                <th class="num-col">Frist / Toleranse</th>
+                <th>Konkret prosedyre og handlingsregel</th>
+                <th>Hjemmel</th>
+                <th>Oppslag</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-avvik"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <footer class="sources-footer">
+      <h3>Regelverksgrunnlag og kilder</h3>
+      <p>Tall, prosentsatser, frister og hjemler i denne assistenten bygger direkte på: Delegeringsreglement for Vennesla kommune (vedtatt 30.10.2025), Etiske retningslinjer for folkevalgte og ansatte i Vennesla kommune, Reglement for folkevalgtes arbeidsvilkår (2023), Kommunestyrevedtak og budsjettpresentasjon (05.11.2026), Kommuneloven (del 5 og 7), Lov og forskrift om offentlige anskaffelser (inkl. endringer 14. og 21. april 2026), Budsjett- og regnskapsforskriften (FOR-2019-06-07-714), Selvkostforskriften (endret 12. sep 2025, i kraft 1. jan 2026), Forskrift om garantier og finans- og gjeldsforvaltning, Forskrift om minimumsavdrag på lån, KOSTRA-rapportering 2026 (SSB Notat 2026/41) og KOSTRA-veileder kapittel 7, Forvaltningsloven, Offentleglova, Hovedtariffavtalen 2026–2028, samt interne rutiner for fakturering/utleie og integrasjon mellom Framsikt, Visma GAT og Xledger.</p>
+    </footer>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // 1. STRUCTURED KNOWLEDGE BASE (100% Grounded in Provided Sources)
+    // =========================================================================
+    const KNOWLEDGE_BASE = [
+      {
+        id: `anskaffelser-terskler`,
+        category: `Offentlige anskaffelser`,
+        title: `Terskelverdier i offentlige anskaffelser (2026-satser ekskl. mva.)`,
+        conclusion: `Lov om offentlige anskaffelser gjelder fra 100 000 kr. Forskriftens Del I gjelder fra 500 000 kr (fra 01.07.2026), Del II fra 1 300 000 kr, og EØS-terskelen (Del III) for kommunale vare- og tjenestekjøp er 2 500 000 kr (bygg og anlegg: 62 900 000 kr).`,
+        keywords: [`terskel`, `terskelverdi`, `terskelverdier`, `anskaffelse`, `anskaffelser`, `innkjøp`, `del i`, `del ii`, `del iii`, `del iv`, `del v`, `eøs`, `kronebeløp`, `grense`, `beløpsgrense`, `500 000`, `100 000`, `1,3`, `2,5`, `62,9`, `8,7`, `1,63`],
+        facts: [
+          { k: `Lovens virkeområde (§ 2)`, v: `100 000 kr ekskl. mva.` },
+          { k: `Forskriften Del I (§ 1-1, fra 01.07.2026)`, v: `500 000 kr ekskl. mva.` },
+          { k: `Del II — Nasjonal terskel (§ 5-1)`, v: `1 300 000 kr ekskl. mva.` },
+          { k: `Del III — EØS vare/tjeneste (kommune)`, v: `2 500 000 kr ekskl. mva.` },
+          { k: `Del III — EØS bygg og anlegg`, v: `62 900 000 kr ekskl. mva.` },
+          { k: `Del IV — Helse/sosial & særlige tj.`, v: `8 700 000 kr ekskl. mva.` }
+        ],
+        details: [
+          `Statlige myndigheter har EØS-terskel på 1 630 000 kr for varer/tjenester, mens kommuner («andre oppdragsgivere») bruker 2 500 000 kr (§ 5-3 første ledd bokstav b).`,
+          `Plan- og designkonkurranser: Del V gjelder fra 1 630 000 kr ekskl. mva. (§ 5-1 femte ledd; kunngjøring fra 1 300 000 kr etter § 31-2 annet ledd).`,
+          `Særlige tjenester (Vedlegg 2): Del II gjelder fra 1 300 000 kr (§ 5-1 b), og EØS-terskel er 8 700 000 kr (§ 5-3 annet ledd).`,
+          `Subsidierte bygg-/anleggskontrakter der kommunen yter direkte tilskudd over 50 %: omfattes fra 8 700 000 kr for bygg/anlegg og 2 500 000 kr for tilknyttede tjenester (§ 1-3).`
+        ],
+        basis: `Anskaffelsesloven § 2; Anskaffelsesforskriften §§ 1-1 (endret 14.04.2026 nr. 617), 1-3, 5-1, 5-3 (endret 21.04.2026 nr. 623) og 31-2.`,
+        followUps: [`Hvordan beregnes kontraktens verdi etter § 5-4?`, `Hva er delkontrakt-unntaket (932 000 kr / 20 %)?`, `Hvor mye kan en kontrakt endres uten ny konkurranse?`]
+      },
+      {
+        id: `anskaffelser-beregning`,
+        category: `Offentlige anskaffelser`,
+        title: `Beregning av anskaffelsens verdi og delkontrakt-unntak`,
+        conclusion: `Kontraktsverdien skal omfatte samlet betaling ekskl. mva. inkludert alle opsjoner, premier og utbetalinger. Det er forbudt å dele opp en kontrakt for å komme under terskelverdiene.`,
+        keywords: [`beregning`, `beregne`, `verdi`, `opsjon`, `opsjoner`, `dele opp`, `oppdeling`, `delkontrakt`, `delkontrakter`, `rammeavtale`, `leasing`, `leie`, `932 000`, `11,6`, `20 %`, `5-4`],
+        facts: [
+          { k: `Delkontrakt vare/tjeneste (kun Del I)`, v: `< 932 000 kr og ≤ 20 % av sum` },
+          { k: `Delkontrakt bygg/anlegg (kun Del II)`, v: `< 11 600 000 kr og ≤ 20 % av sum` },
+          { k: `Rammeavtaler`, v: `Maks verdi i hele avtaleperioden` },
+          { k: `Leasing/leie > 12 mnd`, v: `Samlet verdi + anslått restverdi` }
+        ],
+        details: [
+          `Dersom kommunen har atskilte driftsenheter, legges alle enhetenes verdi sammen — unntatt når en driftsenhet selv er ansvarlig for sine anskaffelser (§ 5-4 tredje ledd).`,
+          `Regelmessige vare-/tjenestekontrakter: beregnes ut fra siste 12 måneder/regnskapsår justert for forventede endringer, eller anslått verdi for de neste 12 månedene (§ 5-4 niende ledd).`,
+          `Selv om samlet verdi overstiger EØS-terskel i § 5-3, gjelder bare Del I for små delkontrakter under 932 000 kr (varer/tjenester) og bare Del II under 11,6 mill. kr (bygg/anlegg), så lenge delkontrakten ikke overstiger 20 % av samlet verdi (§ 5-4 åttende ledd).`
+        ],
+        basis: `Anskaffelsesforskriften § 5-4 første til tiende ledd.`,
+        followUps: [`Hva er alle terskelverdiene i offentlige anskaffelser?`, `Hva er reglene for karensperiode og overtredelsesgebyr?`]
+      },
+      {
+        id: `anskaffelser-endringer`,
+        category: `Offentlige anskaffelser`,
+        title: `Tillatte kontraktsendringer uten ny konkurranse (§ 28-1)`,
+        conclusion: `En kontrakt kan endres uten ny konkurranse ved bagatellmessige endringer under EØS-terskel og maks 10 % (varer/tjenester) eller 15 % (bygg/anlegg), samt inntil 50 % per endring ved nødvendige tilleggsleveranser eller uforutsette omstendigheter.`,
+        keywords: [`endring`, `endringer`, `tillegg`, `tilleggsleveranse`, `prisøkning`, `10 %`, `15 %`, `50 %`, `28-1`, `uforutsett`, `fusjon`, `konkurs`, `overtredelsesgebyr`, `karens`, `karensperiode`],
+        facts: [
+          { k: `Bagatellendring vare/tjeneste`, v: `< 10 % (og < EØS-terskel)` },
+          { k: `Bagatellendring bygg/anlegg`, v: `< 15 % (og < EØS-terskel)` },
+          { k: `Tilleggsleveranse / uforutsett`, v: `Maks 50 % per enkelt endring` },
+          { k: `Overtredelsesgebyr (lov § 14)`, v: `Maks 15 % av anskaffelsesverdi` }
+        ],
+        details: [
+          `Ved flere påfølgende bagatellendringer (10 % / 15 %) beregnes grensen på grunnlag av den samlede prisøkningen av alle endringene. Anskaffelsens overordnede karakter kan ikke endres.`,
+          `Ved 50 %-grensen for nødvendige tilleggsleveranser eller uforutsette omstendigheter gjelder taket for hver enkelt endring, men endringer må ikke gjøres for å omgå forskriften.`,
+          `Karensperiode ved elektronisk tildelingsmeddelelse etter Del III/IV eller særlige tjenester over EØS-terskel er minst 10 dager (15 dager ved annen kommunikasjon). Ved intensjonskunngjøring og minst 10 dagers venting unngås overtredelsesgebyr etter § 14.`
+        ],
+        basis: `Anskaffelsesforskriften § 28-1 og overgangsregler; Anskaffelsesloven § 14.`,
+        followUps: [`Hva er alle terskelverdiene i offentlige anskaffelser?`, `Hva er reglene for innsyn i anskaffelsesdokumenter?`]
+      },
+      {
+        id: `delegering-oversikt`,
+        category: `Delegering (Vennesla)`,
+        title: `Delegeringssystemet i Vennesla kommune og KF delegering`,
+        conclusion: `Vennesla kommune styres etter formannskapsmodellen med delegeringsreglement vedtatt 30.10.2025. Skillet mellom prinsipielle saker (folkevalgte organer) og ikke-prinsipielle saker (kommunedirektøren) forvaltes digitalt i KF delegering.`,
+        keywords: [`delegering`, `delegeringsreglement`, `kf delegering`, `prinsipiell`, `ikke-prinsipiell`, `formannskapsmodellen`, `organisering`, `utvalg`, `organ`, `30.10.2025`, `5-3`, `5-14`],
+        facts: [
+          { k: `Vedtatt / Hjemmel`, v: `30.10.2025 (kl. § 5-3 og § 5-14)` },
+          { k: `Styringsmodell (§ 2-1)`, v: `Formannskapsmodellen` },
+          { k: `Digitalt register (§ 1-8)`, v: `KF delegering` },
+          { k: `Folkevalgte organ (2023–27)`, v: `11 organer + 4 andre organer` }
+        ],
+        details: [
+          `Folkevalgte organer (1–11): Kommunestyret, Formannskapet, Bygg- og miljøutvalget, Levekårsutvalget, Særskilt klagenemd, Valgstyret, Kontrollutvalget, Sakkyndig nemd/klagenemd for eiendomsskatt, Forhandlingsutvalget for grunnerverv, Politisk lønnsutvalg og Navneutvalget.`,
+          `Andre kommunale organer: Administrasjonsutvalget, Eldrerådet, Råd for personer med funksjonsnedsettelse og Vennesla barne- og ungdomsråd (VBUR).`,
+          `Underliggende organer kan ikke sluttbehandle saker med konsekvenser utover vedtatt handlings- og økonomiplan (formannskapet kan omdisponere innenfor økonomireglementets rammer).`
+        ],
+        basis: `Delegeringsreglement for Vennesla kommune (30.10.2025) §§ 1-1, 1-2, 1-8, 2-1, 3-1 og 8-1; Kommuneloven §§ 5-3, 5-14.`,
+        followUps: [`Hva kan formannskapet omdisponere og avgjøre?`, `Hvilke regler gjelder for videredelegering og arbeidsutvalg?`, `Hvem er klageinstans når formannskapet vedtar?`]
+      },
+      {
+        id: `delegering-formannskapet`,
+        category: `Delegering (Vennesla)`,
+        title: `Formannskapets myndighet, omdisponering og hastesaker`,
+        conclusion: `Formannskapet innstiller i økonomiplan, årsbudsjett, årsregnskap, årsberetning og skattevedtak, kan omdisponere beløp mellom virksomheter og formål etter økonomireglementet, og kan treffe vedtak i hastesaker på vegne av kommunestyret.`,
+        keywords: [`formannskap`, `formannskapet`, `omdisponere`, `omdisponering`, `hastesak`, `hastesaker`, `innstilling`, `innstille`, `14 dager`, `valgstyre`, `4-1`, `11-8`, `14-3`],
+        facts: [
+          { k: `Omdisponering (§ 4-1 nr. 3)`, v: `Ja, mellom virksomheter/formål` },
+          { k: `Budsjettinnstilling (kl. § 14-3)`, v: `Offentlig ≥ 14 dager før vedtak` },
+          { k: `Hastesaker (kl. § 11-8)`, v: `Vedtar; refereres neste k.styre` },
+          { k: `Faste roller (§ 4-1 nr. 4–5)`, v: `Valgstyre og særskilt klagenemd` }
+        ],
+        details: [
+          `Formannskapet behandler og sluttbehandler prinsipielle saker om: økonomiplan/budsjett/regnskap/finans og prinsipielle saker med økonomisk konsekvens; kommuneplan/kommunedelplaner; sektorovergripende saker (folkehelse, beredskap, likestilling); næringsutvikling og eierstyring; samferdsel/mobilitet; politisk styring; innovasjon/digitalisering; utbyggingsavtaler og ekspropriasjon (som ikke må til kommunestyret).`,
+          `Før formannskapet innstiller til kommunestyret om årsregnskap og årsberetning, skal kontrollutvalget uttale seg (kl. § 14-3 tredje ledd).`,
+          `Formannskapet skal gi tidlige styringssignaler for kommunedirektørens forhandlinger om erverv, tilrettelegging, salg og utbygging.`
+        ],
+        basis: `Delegeringsreglement for Vennesla kommune § 4-1; Kommuneloven §§ 11-8 og 14-3.`,
+        followUps: [`Hvem er klageinstans når formannskapet fatter enkeltvedtak?`, `Hva bestemmer kommunestyret selv?`]
+      },
+      {
+        id: `delegering-videredelegering`,
+        category: `Delegering (Vennesla)`,
+        title: `Videredelegering, arbeidsutvalg og klageinstans (§§ 1-6, 1-7, 2-6)`,
+        conclusion: `Videredelegering må være skriftlig, og vedtaksmyndighet kan aldri delegeres til arbeidsutvalg. Klage over enkeltvedtak går til formannskapet som særskilt klagenemd — men hvis formannskapet selv fattet vedtaket, er kommunestyret klageinstans.`,
+        keywords: [`videredelegering`, `videredelegere`, `skriftlig`, `arbeidsutvalg`, `klage`, `klageinstans`, `klagenemd`, `enkeltvedtak`, `ett år`, `1-6`, `1-7`, `2-6`, `forvaltningsloven`, `28`],
+        facts: [
+          { k: `Formkrav videredelegering`, v: `Må alltid være skriftlig (§ 1-6)` },
+          { k: `Arbeidsutvalg (§ 1-6 / § 2-6)`, v: `Kun saksforberedende — ingen vedtak` },
+          { k: `Normal klageinstans (§ 1-7)`, v: `Formannskapet (fvl. § 28) / statlig` },
+          { k: `Klage på formannskapsvedtak`, v: `Kommunestyret (§ 1-7 nr. 2)` }
+        ],
+        details: [
+          `Den som delegerer videre beholder tilsyns- og kontrollansvar og kan gi instrukser om utøvelsen av myndigheten (§ 1-6 nr. 3).`,
+          `Underinstansen skal gjøre nødvendige undersøkelser når en klage kommer inn, og kan selv oppheve eller endre vedtaket før saken sendes til klageinstansen (fvl. § 33).`,
+          `En klage kan ikke tas under behandling som klagesak dersom det er gått mer enn ett år siden vedtaket ble truffet (fvl. § 31).`
+        ],
+        basis: `Delegeringsreglement for Vennesla kommune §§ 1-6, 1-7, 2-6; Forvaltningsloven §§ 28, 31, 32, 33, 34.`,
+        followUps: [`Hva gjelder for delegering til eksterne rettssubjekter eller vertskommune?`, `Hva er godtgjørelsen for utvalgsledere og medlemmer?`]
+      },
+      {
+        id: `delegering-ekstern-kontroll`,
+        category: `Delegering (Vennesla)`,
+        title: `Ekstern delegering, sekretariat, kontrollutvalg og utvalgsgodtgjørelse`,
+        conclusion: `Delegering av lovpålagte oppgaver til andre rettssubjekter krever særskilt kommunestyrevedtak i hvert enkelt tilfelle. Kontrollutvalget (minst 5 medlemmer) har egen ekstern sekretær, og øvrige utvalg godtgjøres med 0,11 % (leder) eller 0,055 % (medlem) av ordførerlønnen per møte.`,
+        keywords: [`rettssubjekt`, `vertskommune`, `kontrollutvalg`, `kontrollutvalget`, `sekretær`, `sekretariatsbistand`, `godtgjørelse`, `0,11`, `0,055`, `ordfører`, `2-5`, `5-4`, `23-1`],
+        facts: [
+          { k: `Delegering til rettssubjekt`, v: `Særskilt k.styrevedtak (lovpålagt)` },
+          { k: `Kontrollutvalget (kl. § 23-1)`, v: `≥ 5 medlemmer + ekstern sekretær` },
+          { k: `Leder andre utvalg (2023)`, v: `0,11 % av ordførerlønn per møte` },
+          { k: `Øvrige utvalgsmedlemmer`, v: `0,055 % av ordførerlønn per møte` }
+        ],
+        details: [
+          `Kommunedirektøren sørger for sekretariatsbistand til alle kommunale organer, unntatt kontrollutvalget som har egen ekstern sekretær (§ 2-5). Kontrollutvalgets leder kan ikke tilhøre samme parti/gruppe som ordføreren.`,
+          `Ved administrativt vertskommunesamarbeid kan samarbeidskommunen bare delegere ikke-prinsipielle saker ved at kommunestyret instruerer egen kommunedirektør om å delegere til vertskommunens kommunedirektør (kl. § 20-2).`,
+          `Ordføreren er rettslig representant og kommunens representant i eierorgan med varaordfører som vara (§ 6-1).`
+        ],
+        basis: `Delegeringsreglement §§ 2-5, 3-1, 6-1; Folkevalgtes arbeidsvilkår (2023); Kommuneloven §§ 5-4, 20-2, 23-1.`,
+        followUps: [`Hva er kravene til internkontroll og etikk i Vennesla?`]
+      },
+      {
+        id: `okonomi-merforbruk`,
+        category: `Økonomiforvaltning`,
+        title: `Inndekning av merforbruk og strykninger ved årsavslutning`,
+        conclusion: `Merforbruk i kommunekassen skal dekkes inn året etter det oppsto (senest det andre året). Ved merforbruk i årsregnskapet strykes budsjetterte avsetninger og overføringer til investering først, før tilgjengelige midler på disposisjonsfond brukes.`,
+        keywords: [`merforbruk`, `inndekning`, `årsavslutning`, `strykning`, `strykninger`, `disposisjonsfond`, `udekket`, `underskudd`, `14-11`, `14-12`, `4-1`, `5-9`, `899`],
+        facts: [
+          { k: `Kommunekassen (kl. § 14-11)`, v: `Dekkes år +1 (senest år +2)` },
+          { k: `KF / IPR / KO (kl. § 14-12)`, v: `Dekkes år +1 (kassen overtar år +2)` },
+          { k: `Strykninger (forskrift § 5-9)`, v: `Investering → disp.fond → tidligere merf.` },
+          { k: `Fremført merforbruk`, v: `Føres på KOSTRA-funksjon 899` }
+        ],
+        details: [
+          `Rekkefølge ved merforbruk etter § 4-1 og § 5-9: Først strykes budsjettert overføring til investering, avsetning til disposisjonsfond og dekning av tidligere års merforbruk (og bruk av disposisjonsfond korrigeres).`,
+          `Hvis det fortsatt er merforbruk etter strykninger, brukes disposisjonsfond — men den delen av disposisjonsfondet som allerede er vedtatt brukt i neste års opprinnelige driftsbudsjett, kan ikke brukes til å redusere merforbruket.`,
+          `For kommunalt foretak (KF): dersom KF ikke klarer å dekke inn merforbruket året etter, skal kommunekassen overføre resterende beløp i budsjettet for det andre året etter at merforbruket oppsto.`
+        ],
+        basis: `Kommuneloven §§ 14-11 og 14-12; Budsjett- og regnskapsforskriften §§ 4-1 til 4-4 og § 5-9.`,
+        followUps: [`Når havner en kommune i ROBEK, og hva er tiltaksplan-fristene?`, `Hva er Venneslas vedtatte måltall for netto driftsresultat?`]
+      },
+      {
+        id: `okonomi-robek`,
+        category: `Økonomiforvaltning`,
+        title: `ROBEK-registeret, tiltaksplanfrister og utmelding`,
+        conclusion: `Kommer kommunen i ROBEK, må kommunestyret fastsette en tiltaksplan for økonomisk balanse innen 30. juni eller 31. desember avhengig av innmeldingsgrunnlaget. Utmelding ved budsjettmerforbruk (§ 28-1 a) skjer når neste års driftsbudsjett vedtas uten merforbruk.`,
+        keywords: [`robek`, `tiltaksplan`, `ubalanse`, `30. juni`, `31. desember`, `utmelding`, `28-1`, `28-4`, `28-5`],
+        facts: [
+          { k: `Tiltaksplan-frist (a, b, e, g)`, v: `Senest 30. juni` },
+          { k: `Tiltaksplan-frist (c, d, f)`, v: `Senest 31. desember` },
+          { k: `Oversendelse departementet`, v: `Så snart som mulig etter vedtak` },
+          { k: `Utmelding (§ 28-5, pkt. a)`, v: `Driftsbudsjett vedtatt uten merforbruk` }
+        ],
+        details: [
+          `Fristen 30. juni gjelder når innmelding skyldes forhold i kommuneloven § 28-1 første ledd bokstav a, b, e eller g.`,
+          `Fristen 31. desember gjelder ved forhold nevnt i § 28-1 første ledd bokstav c, d eller f.`
+        ],
+        basis: `Kommuneloven §§ 28-1 til 28-5.`,
+        followUps: [`Hvordan dekkes merforbruk i kommunekassen og KF?`, `Hva er fristene for budsjett og årsregnskap?`]
+      },
+      {
+        id: `okonomi-selvkost`,
+        category: `Økonomiforvaltning`,
+        title: `Selvkost og 5-årsregelen for selvkostfond`,
+        conclusion: `Gebyrer på selvkostområder kan ikke overstige direkte og indirekte drifts- og kapitalkostnader. Både avsatte overskudd i selvkostfond og fremførte underskudd må gjøres opp senest i det 5. året etter at de oppsto.`,
+        keywords: [`selvkost`, `selvkostfond`, `gebyr`, `gebyrer`, `5 år`, `fem år`, `femte`, `overskudd`, `underskudd`, `15-1`, `2026`],
+        facts: [
+          { k: `Tilbakeføring overskudd`, v: `Senest i det 5. året etter oppstått` },
+          { k: `Inndekning underskudd`, v: `Senest i det 5. året etter oppstått` },
+          { k: `Kostnadsgrunnlag (§ 2)`, v: `Direkte/indirekte drift + kapital` },
+          { k: `Ikrafttredelse endring`, v: `1. januar 2026 (FOR-2025-09-12-1858)` }
+        ],
+        details: [
+          `Kostnader som påløper uavhengig av tjenesten skal ikke inngå i selvkostgrunnlaget (§ 2).`,
+          `Et årsoverskudd skal først dekke tidligere års underskudd før det avsettes til selvkostfond. Et underskudd skal først dekkes av tilgjengelige midler på selvkostfondet før det fremføres.`,
+          `Unntak fra 5-årsfristen for fremført underskudd gjelder kun hvis lengre fremføring er nødvendig for at brukerne ikke skal betale for fremtidig bruk av gjennomførte investeringer.`
+        ],
+        basis: `Selvkostforskriften §§ 1–2 og fond/fremføringsreglene (endret 12.09.2025 nr. 1858, i kraft 01.01.2026); Kommuneloven § 15-1.`,
+        followUps: [`Hva er reglene for minimumsavdrag på lån?`, `Hvilke KOSTRA-funksjoner gjelder vann, avløp og renovasjon?`]
+      },
+      {
+        id: `okonomi-garantier-finans`,
+        category: `Økonomiforvaltning`,
+        title: `Garantigrense for små beløp, finansreglement og rapportering`,
+        conclusion: `Vennesla kommune har over 10 000 men ikke over 30 000 innbyggere, og dermed er beløpsgrensen for garantier for små beløp 4 000 000 kr. Finansreglementet må vurderes av en uavhengig instans før kommunestyret vedtar det.`,
+        keywords: [`garanti`, `garantier`, `garantigrense`, `beløpsgrense`, `finans`, `finansreglement`, `finansrapport`, `4 000 000`, `4 mill`, `refinansier`, `12 måneder`, `kvalitetssikring`, `lånefond`],
+        facts: [
+          { k: `Garantigrense Vennesla (10–30k innb.)`, v: `4 000 000 kr` },
+          { k: `≤ 3 000 / 3–10k innb.`, v: `800 000 kr / 2 000 000 kr` },
+          { k: `30–100k / > 100k innb.`, v: `7 000 000 kr / 10 000 000 kr` },
+          { k: `Finansrapport (§ 8)`, v: `Lån som forfaller innen 12 mnd` }
+        ],
+        details: [
+          `Innbyggertallet 1. januar året før garantivedtaket avgjør hvilken beløpsgrense som gjelder (§ 4).`,
+          `Kvalitetssikring (§ 7): En uavhengig instans med finans- og gjeldskompetanse skal vurdere om finansreglementet følger kommuneloven §§ 14-1 og 14-13 før vedtak, og skal også vurdere rutinene.`,
+          `Kommunedirektørens finansrapporter til kommunestyret (§ 8) skal opplyse om finansiell risiko og avkastning mot målene, markedsverdi og sammensetning av midler og gjeld, løpetid og lån til refinansiering innen 12 mnd, markedsrenter vs. egne renter, samt eventuelle avvik fra reglementet.`
+        ],
+        basis: `Forskrift om garantier og finans- og gjeldsforvaltning §§ 4, 7 og 8; Kommuneloven §§ 14-1, 14-13.`,
+        followUps: [`Hva er reglene for minimumsavdrag på lån?`, `Hva er Venneslas vedtatte måltall for netto driftsresultat?`]
+      },
+      {
+        id: `okonomi-minimumsavdrag`,
+        category: `Økonomiforvaltning`,
+        title: `Minimumsavdrag på lån og unntak for kommunale foretak`,
+        conclusion: `Kommunekassen, KF, IPR, KO og IKS skal budsjettere og utgiftsføre minst lovpålagt minimumsavdrag i driftsbudsjett og driftsregnskap. Et KF kan bare ha lavere avdrag hvis kommunestyret selv vedtar det og kommunekassen/andre KF betaler tilsvarende mer.`,
+        keywords: [`minimumsavdrag`, `avdrag`, `lån`, `foretak`, `kf`, `iks`, `lånefond`, `2-1`, `2-2`],
+        facts: [
+          { k: `Pliktige enheter (§ 2-1)`, v: `Kommune, KF, IPR, KO, IKS` },
+          { k: `Unntak regnskapslov (§ 2-1)`, v: `KF/IKS etter regnskapsloven` },
+          { k: `Utjevning for KF (§ 2-2)`, v: `Krever vedtak av kommunestyret selv` },
+          { k: `Lånefond mottatte avdrag`, v: `Føres i drift (hvis ikke i invest.)` }
+        ],
+        details: [
+          `Kravet gjelder både årsbudsjettet, hvert år i økonomiplanen og driftsregnskapet.`,
+          `For lånefond (§ 9-1, § 9-2 i budsjett- og regnskapsforskriften): mottatte avdrag på utlån til kommunale virksomheter føres i drift, med mindre låntakeren har ført avdraget i investering.`
+        ],
+        basis: `Forskrift om minimumsavdrag på lån §§ 1-1, 2-1 og 2-2; Budsjett- og regnskapsforskriften §§ 9-1 og 9-2.`,
+        followUps: [`Hvordan dekkes merforbruk i kommunekassen og KF?`, `Hva er garantigrensen og krav til finansrapport i Vennesla?`]
+      },
+      {
+        id: `vennesla-okonomimal`,
+        category: `Vennesla kommune`,
+        title: `Venneslas finansielle måltall, budsjettplan 2027–2030 og demografi`,
+        conclusion: `Kommunestyret har vedtatt at netto driftsresultat bør være minst 1,0 % av driftsinntektene for økonomisk handlefrihet over tid. I økonomiplanperioden 2027–2030 øker innsparingene fra 21,2 mill. kr (2027) til 67,2 mill. kr (2030).`,
+        keywords: [`vennesla`, `måltall`, `netto driftsresultat`, `1 %`, `1,0 %`, `innsparing`, `innsparinger`, `21,2`, `67,2`, `2027`, `2030`, `befolkning`, `pendling`, `sykefravær`, `holtet`, `hægelandsheimen`],
+        facts: [
+          { k: `Måltall netto driftsresultat`, v: `Minst 1,0 % av driftsinntekter` },
+          { k: `Totale innsparinger 2027 → 2030`, v: `21,2 mill. kr → 67,2 mill. kr` },
+          { k: `Helse/omsorg demografistyrking`, v: `Ca. 23 mill. kr i perioden` },
+          { k: `SSB befolkning 2030 / 2050`, v: `16 101 / 17 599 innbyggere` }
+        ],
+        details: [
+          `Større prosjekter i perioden: «De 6 arbeidspakkene» (omstilling), sykehjem for demente på Holtet fra 2030, nye lokaler for hjemmetjenesten i 2027/28, ombygging av Hægelandsheimen, nye legevaktlokaler og 2-årig sykefraværsprosjekt med Vennesla legesenter finansiert av fondsmidler.`,
+          `Arbeidsmarked og pendling (SSB 2025): 4 571 personer pendler ut av Vennesla, mens 1 512 pendler inn. Andel utenfor arbeid/utdanning er 23 % i alderen 20–66 år (19 % nasjonalt) og 11 % i alderen 15–29 år (10 % nasjonalt).`
+        ],
+        basis: `Vennesla kommunestyre 05.11.2026 (budsjettdokumentasjon); SSB Kommunefakta Vennesla (tabell 14746 og 11616).`,
+        followUps: [`Hva er fristene for økonomiplan, budsjett og årsregnskap?`, `Hvordan beregnes realistisk innsparing i oppvekst?`]
+      },
+      {
+        id: `frister-budsjett-regnskap`,
+        category: `Frister & Rapportering`,
+        title: `Lovbestemte frister for budsjett, regnskap, årsberetning og KOSTRA`,
+        conclusion: `Økonomiplan og årsbudsjett må vedtas før årsskiftet (innstilling offentlig ≥ 14 dager før). Årsregnskapet skal avlegges og sendes KOSTRA innen 22. februar, med frist for korrigerte tall 15. april og kommunestyrevedtak senest 30. juni.`,
+        keywords: [`frist`, `frister`, `budsjett`, `årsregnskap`, `årsberetning`, `15. januar`, `15. februar`, `22. februar`, `15. april`, `30. juni`, `14 dager`, `altinn`, `kostra-portalen`],
+        facts: [
+          { k: `Budsjettinnstilling offentlig`, v: `Minst 14 dager før møtet` },
+          { k: `KOSTRA sensitive tjenestedata`, v: `15. januar` },
+          { k: `KOSTRA øvrige tjenestedata`, v: `15. februar` },
+          { k: `Avleggelse & KOSTRA årsregnskap`, v: `22. februar` },
+          { k: `Korrigerte tall til KOSTRA`, v: `15. april` },
+          { k: `Vedtak regnskap & årsberetning`, v: `Senest 6 mnd etter årsslutt (30.06.)` }
+        ],
+        details: [
+          `For rapporteringsåret 2026 (innsending i 2027) skjer KOSTRA-rapportering både i KOSTRA-portalen (skjema.ssb.no) og Altinn (Altinn.no). Testinnsending er åpen 2.–20. november 2026, portalen åpner 1. desember 2026, og ordinær innsending starter 4. januar 2027.`,
+          `Årsberetningen (kl. § 14-7) skal redegjøre for økonomisk handleevne, vesentlige budsjettavvik, måloppnåelse, etikk-tiltak, kjønnslikestilling og arbeidsgivers aktivitetsplikt etter likestillingsloven § 26.`
+        ],
+        basis: `Kommuneloven §§ 14-3, 14-6 og 14-7; KOSTRA-rapportering 2026 (kap. 1.5); SSB KOSTRA innrapportering.`,
+        followUps: [`Hva er reglene og toleransene for avskrivninger og 290 i KOSTRA?`, `Hva er kravet til filformat ved manuell KOSTRA-fil?`]
+      },
+      {
+        id: `kostra-kontroller`,
+        category: `KOSTRA & Kontering`,
+        title: `KOSTRA-kontroller, toleransegrenser, art 590/990 og funksjon 290`,
+        conclusion: `Kritiske feil blokkerer innsending til SSB. Avskrivninger (sum art 590) må balansere mot motpost art 990 på funksjon 860 innenfor 30 000 kr, funksjon 290 må gå i 0 innenfor 30 000 kr, og balanse/memoriakonti må stemme innenfor 10 000 kr.`,
+        keywords: [`kostra`, `kontroll`, `kontroller`, `kritisk feil`, `advarsel`, `toleranse`, `avskrivning`, `avskrivninger`, `590`, `990`, `860`, `290`, `465`, `balanse`, `memoria`, `48`, `notisblokk`, `ipr`],
+        facts: [
+          { k: `Avskrivning (art 590 vs 860/990)`, v: `Maks avvik 30 000 kr (30')` },
+          { k: `Interkommunalt (funk. 290/465)`, v: `Skal gå i 0 (maks avvik 30 000 kr)` },
+          { k: `Balanse & memoriakonti`, v: `Maks avvik 10 000 kr (10')` },
+          { k: `Manuell filoppbygging`, v: `Nøyaktig 48 tegn/rad med SPACE` }
+        ],
+        details: [
+          `For funksjon 860 (Motpost avskrivninger) er kun art 990 gyldig. Avskrivningskostnadene føres på tjenestefunksjon med art 590.`,
+          `Hvis kommunen bruker funksjon 290 som dummy-funksjon i internregnskapet, må utgifter (art 010–590) og inntekter (art 600–990) gå i 0 slik at intet nettobeløp blir stående (toleranse 30 000 kr).`,
+          `Interkommunale politiske råd (IPR) og kommunale oppgavefellesskap (KO) som er eget rettssubjekt må meldes til SSB (kostra-kommuneregnskap@ssb.no) med eierandeler; ellers blir hele samarbeidet tilordnet kontorkommunens konsern.`,
+          `Ved manuell KOSTRA-regnskapsfil i Notisblokk skal hver linje være 48 posisjoner med SPACE (aldri tabulator).`
+        ],
+        basis: `KOSTRA-rapportering 2026 (SSB Notat 2026/41, kap. 1.2, 1.8 og filoppbygging).`,
+        followUps: [`Hvilke KOSTRA-funksjoner brukes for administrasjon, bolig og skolelokaler?`, `Hvordan fungerer integrasjonen mellom Framsikt, Xledger og Visma GAT?`]
+      },
+      {
+        id: `kostra-funksjoner`,
+        category: `KOSTRA & Kontering`,
+        title: `KOSTRA-funksjoner: ≥ 20 %-regelen (120), eiendom (121/265) og skolelokaler (222)`,
+        conclusion: `Funksjon 120 følger 20 %-regelen for delt arbeidstid mellom stab/overordnet nivå og tjenesteledelse. Eiendomsforvaltning av kommunale boliger føres på 121 (admin/forsikring/skatt) og 265 (bygningsdrift/investering), mens skolelokalutleie føres på 222.`,
+        keywords: [`funksjon`, `funksjoner`, `120`, `121`, `222`, `257`, `258`, `265`, `281`, `283`, `800`, `840`, `841`, `860`, `880`, `20 %`, `bolig`, `skolelokaler`, `hospits`],
+        facts: [
+          { k: `20 %-regel (funksjon 120)`, v: `Fordel andel hvis arbeid ≥ 20 %` },
+          { k: `Funksjon 121`, v: `Overordnet eiendom (admin/forsikring)` },
+          { k: `Funksjon 265`, v: `Kommunale boliger & driftet hospits` },
+          { k: `Funksjon 222`, v: `Skolelokaler (inkl. leieinntekter)` }
+        ],
+        details: [
+          `20 %-regelen: Hvis tjenesteleder på laveste nivå yter minst 20 % til stab/støtte/overordnet leder, føres andelen til funksjon 120. Hvis administrativ leder i 120 yter minst 20 % til tjenesteområdet (utenom ren lederoppfølging), fordeles andelen til tjenestefunksjonene.`,
+          `Boligskille: Forvaltningsutgifter (admin, byggforsikring, pålagte skatter/avgifter) → 121. Bistand til etablering/opprettholdelse av egen bolig → 283. Klientbasert hospitsstøtte etter sosialtjenesteloven → 281. Selve kommunalt driftet hospits (byggdrift/vedlikehold) → 265. Tjenester ytt i bolig og pleieinventar → 257 eller 258.`,
+          `Andre nøkkelfunksjoner: Skatt (800), rammetilskudd (840), mva-kompensasjon investering (841), integrering/flyktninger (850), renter/utbytte/lån (870), avsetninger og overføring drift→investering (880), merforbruk (899).`
+        ],
+        basis: `KOSTRA-veileder kapittel 7 (innholdet i funksjonene); KOSTRA-forskriften; Rutine for fakturering/utleie.`,
+        followUps: [`Hvordan faktureres utleie av lokaler, mva og pedagoger?`, `Hva er reglene og toleransene for avskrivninger og 290 i KOSTRA?`]
+      },
+      {
+        id: `fakturering-utleie`,
+        category: `Fakturering & MVA`,
+        title: `Fakturering av utleie (lokaler, mva, bruttoføring) og utleie av pedagoger`,
+        conclusion: `Ekstern utleie krever ordinær faktura fra økonomisystemet med KID til kommunens konto (EHF til offentlige/bedrifter). Utleie av fast eiendom er som hovedregel unntatt mva, inntekter skal aldri nettoføres mot strøm/renhold, og utleie av pedagoger skal prises til full selvkost per time.`,
+        keywords: [`fakturering`, `faktura`, `ehf`, `kid`, `utleie`, `lokaler`, `lokale`, `mva`, `merverdiavgift`, `nettoføring`, `brutto`, `pedagog`, `pedagoger`, `statsstøtte`, `underpris`],
+        facts: [
+          { k: `Ekstern faktura`, v: `EHF til bedrift/offentlig, KID til konto` },
+          { k: `Mva fast eiendom`, v: `Unntatt (sjekk vakthold/utstyr/mat)` },
+          { k: `Bruttoprinsipp`, v: `Ingen nettoføring mot strøm/renhold` },
+          { k: `Pedagog timepris`, v: `(Lønn+AGA+pensjon+feriep.+sos.) / timer` }
+        ],
+        details: [
+          `Det er ikke tillatt å fakturere utenfor økonomisystemet, ta imot betaling på egen konto eller bruke lokal kasse uten godkjenning. Merinntekter kan ikke brukes uten budsjettjustering/avtale med økonomi.`,
+          `Kommersiell utleie til underpris kan utløse ulovlig statsstøtte og konkurransevridning — bruk vedtatte leiesatser og skill mellom lag/foreninger og kommersielle aktører.`,
+          `Selv om fast eiendom er unntatt mva (kommunen bruker normalt mva-kompensasjon fremfor frivillig registrering), kan tilleggsleveranser som vakthold, teknisk utstyr eller servering gjøre deler av fakturaen mva-pliktig.`,
+          `Utleie av pedagog til annen arbeidsgiver krever samtykke/avtale med arbeidstaker og evt. tillitsvalgte etter tariff/hovedavtale.`
+        ],
+        basis: `Rutine for fakturering av tjenester og utleie; Merverdiavgiftsloven; KOSTRA funksjon 222.`,
+        followUps: [`Hvilke KOSTRA-funksjoner brukes for administrasjon, bolig og skolelokaler?`]
+      },
+      {
+        id: `systemer-integrasjon`,
+        category: `Systemer & Internkontroll`,
+        title: `Dataflyt mellom Framsikt, Xledger og Visma GAT`,
+        conclusion: `Xledger sender regnskapstall, kontoplan og kontostruktur til Framsikt, mens Framsikt sender vedtatt detaljbudsjett og budsjettendringer tilbake til Xledger. Visma GAT integreres enten direkte eller indirekte via Xledger.`,
+        keywords: [`framsikt`, `xledger`, `visma`, `gat`, `integrasjon`, `dataflyt`, `kontoplan`, `budsjett`, `stillingsdata`, `sykefravær`, `api`],
+        facts: [
+          { k: `Xledger → Framsikt`, v: `Regnskapstall, kontoplan, struktur` },
+          { k: `Framsikt → Xledger`, v: `Detaljbudsjett & budsjettendringer` },
+          { k: `Visma GAT → Framsikt`, v: `Egen integrasjon eller via Xledger` },
+          { k: `Sikkerhet/kontroll`, v: `Kryptering, logging, avstemming` }
+        ],
+        details: [
+          `Krav til integrasjonsforvaltning: logging av alle overføringer, feilvarsling, mulighet for re-kjøring, kontroll mot dupliserte transaksjoner og avstemming mellom kilde- og målsystem.`,
+          `Sikkerhetskrav: kryptert overføring, separate integrasjonsbrukere, rolle- og tilgangsstyring, dataminimering og databehandleravtaler.`
+        ],
+        basis: `Dokumentasjon om systemintegrasjon Framsikt–GAT–Xledger.`,
+        followUps: [`Hva er kravene til internkontroll og etikk i Vennesla?`]
+      },
+      {
+        id: `internkontroll-etikk-innsyn`,
+        category: `Systemer & Internkontroll`,
+        title: `Internkontroll, etikk (pengegaver), innsyn og digital sikkerhet`,
+        conclusion: `Kommunedirektøren skal rapportere til kommunestyret om internkontroll og statlig tilsyn minst én gang i året. Pengegaver er under ingen omstendigheter tillatt i Vennesla kommune, og innsynskrav skal avgjøres uten ugrunna opphald.`,
+        keywords: [`internkontroll`, `etikk`, `etiske`, `gave`, `gaver`, `pengegave`, `korrupsjon`, `habilitet`, `varsling`, `compilo`, `innsyn`, `offentleglova`, `taushetsplikt`, `personvern`, `gdpr`, `digitalsikkerhet`, `25-1`, `25-2`],
+        facts: [
+          { k: `Internkontrollrapport (§ 25-2)`, v: `Minst 1 gang i året til kommunestyret` },
+          { k: `Pengegaver (etikk § 8.1)`, v: `Totalforbud — aldri tillatt` },
+          { k: `Innsynskrav (offentlegl. § 29)`, v: `Skriftlig/muntlig; uten ugrunna opphald` },
+          { k: `Varsling i Vennesla`, v: `Lav terskel; rutine i Compilo` }
+        ],
+        details: [
+          `Internkontroll (kl. § 25-1): Skal være systematisk med beskrivelse av hovedoppgaver/mål, rutiner/prosedyrer, avviks- og risikooppfølging, dokumentasjon og jevnlig evaluering.`,
+          `Etikk (§ 8.1 & § 8.3): Kun gaver av lav verdi som reklamemateriell, blomster og konfekt kan aksepteres. Personlige interesser som kan påvirke saksbehandling skal tas opp med leder, selv utenfor forvaltningslovens strenge habilitetsgrenser.`,
+          `Digital sikkerhet (§ 11): Betydelige hendelser på digitale tjenester skal varsles uten unødig opphold og uten hinder av taushetsplikt.`
+        ],
+        basis: `Kommuneloven §§ 25-1 og 25-2; Etiske retningslinjer for Vennesla kommune §§ 1, 7, 8.1, 8.3; Offentleglova §§ 3, 28, 29; Digitalsikkerhetsloven § 11.`,
+        followUps: [`Hva gjelder for Hovedtariffavtalen 2026–2028 og særaldersgrense?`, `Hvordan fungerer integrasjonen mellom Framsikt, Xledger og Visma GAT?`]
+      },
+      {
+        id: `hta-lonn-ferie`,
+        category: `HR & Tariff (KS)`,
+        title: `Hovedtariffavtalen 2026–2028: Ferie, ansiennitet og nye stillingskoder`,
+        conclusion: `Avtalefestet ferie utgjør 5 virkedager (feriepenger 12,0 %, eller 14,3 % over 60 år). Fra 2026 innføres bl.a. stillingskode 7677 Miljøterapeut med spesialisering (særaldersgrense 65 år) og kode 8220 Sykepleier med spesialistgodkjenning i kapittel 5.`,
+        keywords: [`hta`, `hovedtariffavtalen`, `tariff`, `ferie`, `feriepenger`, `12,0`, `14,3`, `60 år`, `7677`, `8220`, `særaldersgrense`, `65 år`, `ansiennitet`, `lønn`, `miljøterapeut`, `sykepleier`],
+        facts: [
+          { k: `Avtalefestet ferie (HTA § 7.4)`, v: `5 virkedager (4 skift for skiftarb.)` },
+          { k: `Feriepenger (under / over 60 år)`, v: `12,0 % / 14,3 %` },
+          { k: `Ny kode 7677 Miljøterapeut spes.`, v: `4-årig U/H (240 sp), særalder 65 år` },
+          { k: `Kode 8220 Sykepleier spes.godkj.`, v: `Stillingskode i kapittel 5` }
+        ],
+        details: [
+          `Sykdom i ferie (§ 7.1): Minst 1 virkedag arbeidsuførhet dokumentert med legeattest gir rett til ny ferie.`,
+          `Ledere med vesentlige arbeidsgiverfunksjoner skal avlønnes høyere enn dem de leder, med unntak ved bl.a. spisskompetanse, HTA vedlegg 2 eller retrettstilling (§ 4.0 pkt. 6).`,
+          `Gjennomført relevant videreutdanning etter avtale i tråd med lokal kompetanseutviklingsplan gir opprykk til høyere stillingsgruppe dersom kravene oppfylles.`
+        ],
+        basis: `Hovedtariffavtalen 2026–2028 (§§ 4.0, 5.3, 6.8, 7.1, 7.4); Hovedtariffoppgjøret 2026 — iverksetting og kommentarer.`,
+        followUps: [`Hvordan faktureres utleie av lokaler, mva og pedagoger?`]
+      },
+      {
+        id: `oppvekst-innsparing`,
+        category: `Vennesla kommune`,
+        title: `Beregning av mulig innsparingspotensial i oppvekstsektoren`,
+        conclusion: `Potensialet beregnes som (avvik per elev/barn) × antall plasser, men bare den uforklarte delen av avviket (skolestruktur, gruppedeling, vikar/overtid, sykefravær) gir realistisk innsparing. Presenter alltid tre tall: samlet avvik, forklart avvik og uforklart avvik.`,
+        keywords: [`oppvekst`, `skole`, `barnehage`, `innsparingspotensial`, `utgiftsbehov`, `avvik per elev`, `forklart avvik`, `uforklart avvik`, `barnehageloven`],
+        facts: [
+          { k: `Formel`, v: `(Avvik per elev/barn) × antall plasser` },
+          { k: `Påvirkbare faktorer`, v: `Struktur, grupper, vikar, sykefravær` },
+          { k: `Ikke-påvirkbart (forklart)`, v: `Spesialundervisning & bosetting` },
+          { k: `Presentasjonskrav`, v: `Samlet, forklart og uforklart avvik` }
+        ],
+        details: [
+          `Avvik som skyldes lovpålagte spesialundervisningsbehov eller bosettingsmønster kan ikke regnes som innsparingspotensial uten at lovpålagte rettigheter berøres (opplæringslova § 11-1 / § 11-2 om tilpasset opplæring).`,
+          `Kommunen er både eier av kommunale barnehager og lokal barnehagemyndighet med veilednings- og tilsynsplikt (barnehageloven §§ 7 og 10).`
+        ],
+        basis: `Kostnadsanalyse av oppvekstsektoren i Vennesla; Opplæringslova §§ 11-1, 11-2; Barnehageloven §§ 7, 10.`,
+        followUps: [`Hva er Venneslas finansielle måltall og økonomiplan 2027–2030?`]
+      }
+    ];
+
+    // =========================================================================
+    // 2. QUICK-LOOKUP TABLES DATA (Grounded in Sources)
+    // =========================================================================
+    const TABLE_ANSKAFFELSER = [
+      {
+        rule: `Lovens nedre virkeområde`,
+        threshold: `100 000 kr`,
+        detail: `Anskaffelsesloven gjelder (grunnleggende prinsipper om konkurranse, likebehandling og etterprøvbarhet).`,
+        basis: `Anskaffelsesloven § 2`,
+        query: `Hva er alle terskelverdiene i offentlige anskaffelser?`
+      },
+      {
+        rule: `Forskriftens virkeområde (Del I)`,
+        threshold: `500 000 kr`,
+        detail: `Endret fra 100 000 kr ved forskrift 14.04.2026 nr. 617 (i kraft 01.07.2026). Gjelder varer, tjenester, bygg/anlegg og konkurranser.`,
+        basis: `FOA §§ 1-1 og 5-1 (1)`,
+        query: `Hva er alle terskelverdiene i offentlige anskaffelser?`
+      },
+      {
+        rule: `Nasjonal terskel (Del II) — varer/tjenester/særlige`,
+        threshold: `1 300 000 kr`,
+        detail: `Kunngjøring på Doffin opp til EØS-terskel. Gjelder også særlige tjenester (Vedlegg 2) fra 1,3 mill. kr.`,
+        basis: `FOA § 5-1 (2)`,
+        query: `Hva er alle terskelverdiene i offentlige anskaffelser?`
+      },
+      {
+        rule: `Plan- og designkonkurranser (Del V)`,
+        threshold: `1 630 000 kr`,
+        detail: `Del V gjelder fra 1,63 mill. kr (nasjonal kunngjøring fra 1,3 mill. kr, EØS-kunngjøring fra 2,5 mill. kr for kommuner).`,
+        basis: `FOA §§ 5-1 (5), 31-2`,
+        query: `Hva er alle terskelverdiene i offentlige anskaffelser?`
+      },
+      {
+        rule: `EØS-terskel vare & tjeneste (Kommune / Del III)`,
+        threshold: `2 500 000 kr`,
+        detail: `Full EØS-kunngjøring i TED/Doffin for kommuner («andre oppdragsgivere»). Statlige myndigheter: 1 630 000 kr.`,
+        basis: `FOA § 5-3 (1) b`,
+        query: `Hva er alle terskelverdiene i offentlige anskaffelser?`
+      },
+      {
+        rule: `EØS-terskel særlige tjenester & helse/sosial (Del IV)`,
+        threshold: `8 700 000 kr`,
+        detail: `Del IV gjelder helse- og sosialtjenester ≥ 8,7 mill. kr. Særlige tjenester følger egne kunngjøringsregler over 8,7 mill. kr.`,
+        basis: `FOA §§ 5-1 (4), 5-3 (2)`,
+        query: `Hva er alle terskelverdiene i offentlige anskaffelser?`
+      },
+      {
+        rule: `EØS-terskel bygge- og anleggskontrakter (Del III)`,
+        threshold: `62 900 000 kr`,
+        detail: `Gjelder alle oppdragsgivere. Fra 1,3 mill. kr til under 62,9 mill. kr følges Del II (nasjonale regler).`,
+        basis: `FOA § 5-3 (1) c`,
+        query: `Hva er alle terskelverdiene i offentlige anskaffelser?`
+      },
+      {
+        rule: `Subsidierte bygg/anlegg (> 50 % direkte tilskudd)`,
+        threshold: `8,7 mill. / 2,5 mill. kr`,
+        detail: `Tilskuddsmottaker blir oppdragsgiver ved ≥ 8,7 mill. kr (bygg/anlegg) og ≥ 2,5 mill. kr (tilknyttede tjenester). Kommunen må varsle ved tildeling.`,
+        basis: `FOA § 1-3`,
+        query: `Hva er alle terskelverdiene i offentlige anskaffelser?`
+      },
+      {
+        rule: `Delkontrakt-unntak i EØS-anskaffelse`,
+        threshold: `932k / 11,6 mill. (≤ 20 %)`,
+        detail: `Kun Del I for vare/tjeneste-del under 932 000 kr og kun Del II for bygg-del under 11,6 mill. kr hvis delkontrakten ≤ 20 % av totalsum.`,
+        basis: `FOA § 5-4 (8)`,
+        query: `Hvordan beregnes kontraktens verdi etter § 5-4?`
+      },
+      {
+        rule: `Kontraktsendringer uten ny konkurranse`,
+        threshold: `10 % / 15 % / 50 %`,
+        detail: `Bagatell: < EØS og < 10 % (vare/tjeneste) eller < 15 % (bygg) akkumulert. Nødvendig tillegg / uforutsett: maks 50 % per enkelt endring.`,
+        basis: `FOA § 28-1`,
+        query: `Hvor mye kan en kontrakt endres uten ny konkurranse?`
+      },
+      {
+        rule: `Karensperiode & overtredelsesgebyr`,
+        threshold: `10–15 dager / maks 15 %`,
+        detail: `Karens minst 10 dager elektronisk (15 dager ellers). Ulovlig direkte anskaffelse kan gi inntil 15 % overtredelsesgebyr.`,
+        basis: `Lov § 14 / FOA overgang`,
+        query: `Hvor mye kan en kontrakt endres uten ny konkurranse?`
+      }
+    ];
+
+    const TABLE_DELEGERING = [
+      {
+        organ: `Kommunestyret`,
+        authority: `Øverste organ: vedtar overordnede planer, forskrifter, økonomiplan, årsbudsjett, årsregnskap, finansielle måltall, økonomi- og finansreglement.`,
+        limits: `Kan forlange enhver sak fremlagt til orientering/avgjørelse og omgjøre underliggende vedtak (kl. § 22-1). Ekstern delegering av lovpålagte oppgaver krever enkeltvedtak.`,
+        appeal: `Klageinstans for enkeltvedtak fattet av formannskapet (§ 1-7 nr. 2) · Hjemmel: § 3-1 / kl. § 14-2`,
+        query: `Hva bestemmer kommunestyret selv?`
+      },
+      {
+        organ: `Formannskapet`,
+        authority: `Prinsipielle saker innen økonomi, kommuneplan, sektorovergripende saker, eierstyring, investering, utbyggingsavtaler. Innstiller til budsjett/regnskap og skatt. Omdisponerer etter økonomireglementet.`,
+        limits: `Innstilling til økonomiplan/årsbudsjett offentlig ≥ 14 dager før kommunestyret. Hastesaker (kl. § 11-8) må refereres i neste kommunestyre. Kan ikke sprenge vedtatte rammer.`,
+        appeal: `Er selv kommunens særskilte klagenemd (fvl. § 28) og valgstyre · Hjemmel: § 4-1`,
+        query: `Hva kan formannskapet omdisponere og avgjøre?`
+      },
+      {
+        organ: `Kommunedirektøren`,
+        authority: `Behandler og avgjør alle ikke-prinsipielle saker jf. KF delegering, leder administrasjonen, personalforvaltning, økonomiforvaltning og systematisk internkontroll.`,
+        limits: `Må holde seg innenfor vedtatte budsjettrammer og planer. Skal rapportere til kommunestyret om internkontroll og statlig tilsyn minst én gang i året (kl. § 25-2).`,
+        appeal: `Klage på vedtak går til formannskapet (klagenemd) eller statlig instans · Hjemmel: Kap. 7 / § 1-8`,
+        query: `Delegeringssystemet i Vennesla kommune og KF delegering`
+      },
+      {
+        organ: `Videredelegering`,
+        authority: `Delegert myndighet fra kommunestyret til organ eller kommunedirektør kan delegeres videre hvis reglementet ikke stenger for det.`,
+        limits: `Må alltid være skriftlig (§ 1-6 nr. 2). Delegatøren beholder tilsyns-, kontroll- og instruksjonsrett. Kan aldri gis til arbeidsutvalg.`,
+        appeal: `Følger opprinnelig vedtaksmyndighets klagevei · Hjemmel: § 1-6`,
+        query: `Hvilke regler gjelder for videredelegering og arbeidsutvalg?`
+      },
+      {
+        organ: `Arbeidsutvalg`,
+        authority: `Utvalg opprettet etter kl. § 5-7 kan etablere saksforberedende arbeidsutvalg blant sine egne medlemmer.`,
+        limits: `Totalforbud mot å delegere vedtaksmyndighet til arbeidsutvalg (§ 1-6 nr. 4 & § 2-6 nr. 2). Eventuell godtgjøring må vedtas av kommunestyret selv.`,
+        appeal: `Fatter ingen enkeltvedtak · Hjemmel: § 1-6 nr. 4 / § 2-6`,
+        query: `Hvilke regler gjelder for videredelegering og arbeidsutvalg?`
+      },
+      {
+        organ: `Ordføreren`,
+        authority: `Kommunens rettslige representant (hvis ikke tildelt andre) og representant i eierorgan med varaordfører som vara.`,
+        limits: `Kan gi skriftlig fullmakt til annen representant dersom verken ordfører eller varaordfører kan møte i eierorgan.`,
+        appeal: `Hjemmel: § 6-1 / kl. § 6-1`,
+        query: `Hva gjelder for delegering til eksterne rettssubjekter eller vertskommune?`
+      },
+      {
+        organ: `Kontrollutvalget`,
+        authority: `Fører løpende kontroll på kommunestyrets vegne; uttaler seg om årsregnskap og årsberetning før formannskapet innstiller; bestiller forvaltningsrevisjon.`,
+        limits: `Minst 5 medlemmer (minst 1 fra kommunestyret). Leder kan ikke tilhøre samme parti/gruppe som ordfører. Har egen ekstern sekretær (ikke kommunedirektør).`,
+        appeal: `Mottar nummererte brev fra revisor ved misligheter · Hjemmel: § 2-5 / kl. kap. 23`,
+        query: `Hva gjelder for delegering til eksterne rettssubjekter eller vertskommune?`
+      },
+      {
+        organ: `Eldreråd, Råd for funk.nedsettelse & VBUR`,
+        authority: `Rådgivende organer med uttalerett i saker særlig viktige for eldre, mennesker med nedsatt funksjonsevne (inkl. universell utforming) og barn/unge.`,
+        limits: `Rådgivende funksjon uten vedtaksmyndighet. Alle tre rådene plikter å legge fram egen årsmelding for kommunestyret.`,
+        appeal: `Hjemmel: §§ 5-2, 5-3, 5-4`,
+        query: `Delegeringssystemet i Vennesla kommune og KF delegering`
+      }
+    ];
+
+    const TABLE_AVVIK = [
+      {
+        topic: `Merforbruk i kommunekassen`,
+        limit: `År +1 (senest år +2)`,
+        procedure: `Skal dekkes inn året etter at det oppsto; hvis umulig, senest det andre året etter. Fremføres på KOSTRA-funksjon 899.`,
+        basis: `Kommuneloven § 14-11`,
+        query: `Hvordan dekkes merforbruk i kommunekassen og KF?`
+      },
+      {
+        topic: `Merforbruk / udekket i KF, IPR og KO`,
+        limit: `År +1 (kassen overtar år +2)`,
+        procedure: `Foretaket/samarbeidet dekker inn år +1 (drift og investering). Manglende dekning i KF overføres fra kommunekassen i budsjett for år +2.`,
+        basis: `Kommuneloven § 14-12`,
+        query: `Hvordan dekkes merforbruk i kommunekassen og KF?`
+      },
+      {
+        topic: `Årsavslutning: Strykninger & disposisjonsfond`,
+        limit: `Obligatorisk rekkefølge`,
+        procedure: `Ved merforbruk strykes overføring til investering, avsetning til disposisjonsfond og dekning av tidligere merforbruk. Deretter brukes fritt disposisjonsfond (ikke det som finansierer neste års budsjett).`,
+        basis: `Budsjett- og regnskapsforskr. §§ 4-1, 5-9`,
+        query: `Hvordan dekkes merforbruk i kommunekassen og KF?`
+      },
+      {
+        topic: `ROBEK-tiltaksplan & utmelding`,
+        limit: `30.06. eller 31.12.`,
+        procedure: `Kommunestyret vedtar tiltaksplan innen 30.06. (§ 28-1 a,b,e,g) eller 31.12. (c,d,f) og sender departementet snarest. Utmelding ved pkt. a når neste driftsbudsjett vedtas i balanse.`,
+        basis: `Kommuneloven §§ 28-1 til 28-5`,
+        query: `Når havner en kommune i ROBEK, og hva er tiltaksplan-fristene?`
+      },
+      {
+        topic: `Selvkost: Tilbakeføring / inndekning`,
+        limit: `Senest 5. året`,
+        procedure: `Overskudd utover tidligere underskudd avsettes til selvkostfond og tilbakeføres senest i 5. år. Underskudd dekkes av fond eller fremføres og dekkes inn senest i 5. år.`,
+        basis: `Selvkostforskriften (i kraft 01.01.2026)`,
+        query: `Hvordan fungerer 5-årsregelen for selvkostfond?`
+      },
+      {
+        topic: `Garantigrense for små beløp (Vennesla)`,
+        limit: `4 000 000 kr`,
+        procedure: `Gjelder kommuner med 10 001–30 000 innbyggere (pr. 01.01. året før). Finansreglement må kvalitetssikres av uavhengig instans før vedtak.`,
+        basis: `Finans- og garantiforskr. §§ 4, 7, 8`,
+        query: `Hva er garantigrensen og krav til finansrapport i Vennesla?`
+      },
+      {
+        topic: `Minimumsavdrag på lån (KF-unntak)`,
+        limit: `≥ beregnet minimum`,
+        procedure: `Alle driftsbudsjett/regnskap må dekke minimumsavdrag. Et KF kan bare ha lavere avdrag hvis kommunestyret selv vedtar det og annen enhet betaler tilsvarende mer.`,
+        basis: `Minimumsavdragsforskr. §§ 2-1, 2-2`,
+        query: `Hva er reglene for minimumsavdrag på lån?`
+      },
+      {
+        topic: `KOSTRA avskrivningskontroll (art 590 vs 990)`,
+        limit: `Toleranse 30 000 kr`,
+        procedure: `Sum art 590 (på tjenestefunksjon) skal være lik motpost art 990 på funksjon 860. Kun art 990 er gyldig på funksjon 860.`,
+        basis: `KOSTRA-rapportering 2026 kap. 1.8`,
+        query: `Hva er reglene og toleransene for avskrivninger og 290 i KOSTRA?`
+      },
+      {
+        topic: `KOSTRA funksjon 290 (interkomm. samarbeid)`,
+        limit: `Skal gå i 0 (± 30 000 kr)`,
+        procedure: `Utgifter (art 010–590) = inntekter (art 600–990). Dummy-bruk internt må nulles før innsending. Balanse/memoria-toleranse: 10 000 kr.`,
+        basis: `KOSTRA-rapportering 2026 kap. 1.8`,
+        query: `Hva er reglene og toleransene for avskrivninger og 290 i KOSTRA?`
+      },
+      {
+        topic: `KOSTRA-frister 2027 (regnskapsår 2026)`,
+        limit: `15.01 / 15.02 / 22.02 / 15.04`,
+        procedure: `15.01: sensitive data; 15.02: øvrige tjenestedata; 22.02: årsregnskap; 15.04: korrigerte tall. Manuell fil: 48 tegn/rad med SPACE (aldri TAB).`,
+        basis: `KOSTRA-rapportering 2026 kap. 1.5`,
+        query: `Hva er fristene for budsjett, regnskap, årsregnskap og KOSTRA?`
+      },
+      {
+        topic: `Fakturering, bruttoføring & pedagogutleie`,
+        limit: `Ingen nettoføring / full selvkost`,
+        procedure: `Leieinntekter (f.eks. funksjon 222) nettoføres ikke mot strøm/renhold. Pedagogutleie faktureres til full lønns-/sosialkostnad per time via KID/EHF.`,
+        basis: `Faktureringsrutine & mva-loven`,
+        query: `Hvordan faktureres utleie av lokaler, mva og pedagoger?`
+      }
+    ];
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT (notebookAppApi)
+    // =========================================================================
+    let appState = {
+      chatMessages: [],
+      pinnedNotes: [],
+      calcAmount: 1800000,
+      calcType: `vare`
+    };
+    let activeTableCategory = `all`;
+
+    function saveAppStateSafe() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        const trimmedHistory = appState.chatMessages.slice(-14);
+        window.notebookAppApi.setAppState({
+          chatMessages: trimmedHistory,
+          pinnedNotes: appState.pinnedNotes.slice(-30),
+          calcAmount: appState.calcAmount,
+          calcType: appState.calcType
+        }).catch(function () {});
+      }
+    }
+
+    // =========================================================================
+    // 4. CHATBOT QUERY ENGINE (Concrete, Exact Figures + Amount Detection)
+    // =========================================================================
+    function parseNorwegianAmount(rawText) {
+      const cleaned = rawText.toLowerCase().replace(/\s+/g, ` `);
+      const millMatch = cleaned.match(/(\d+(?:[.,]\d+)?)\s*(?:mill(?:ioner)?|mnok)\b/);
+      if (millMatch) {
+        const num = parseFloat(millMatch[1].replace(`,`, `.`));
+        if (!isNaN(num)) return Math.round(num * 1000000);
+      }
+      const kMatch = cleaned.match(/(\d+(?:[.,]\d+)?)\s*(?:k|tusen)\b/);
+      if (kMatch) {
+        const num = parseFloat(kMatch[1].replace(`,`, `.`));
+        if (!isNaN(num)) return Math.round(num * 1000);
+      }
+      const numMatch = cleaned.match(/\b(\d{1,3}(?:[.\s]\d{3})+|\d{5,9})\b/);
+      if (numMatch) {
+        const digits = numMatch[1].replace(/[.\s]/g, ``);
+        const parsed = parseInt(digits, 10);
+        if (!isNaN(parsed) && parsed >= 10000) return parsed;
+      }
+      return null;
+    }
+
+    function formatNOK(val) {
+      return new Intl.NumberFormat(`nb-NO`).format(Math.round(val)) + ` kr`;
+    }
+
+    function evaluateProcurementVerdict(amount, type) {
+      let eeaThreshold = 2500000;
+      let typeLabel = `Vare- og tjenestekontrakt (kommune)`;
+      if (type === `bygg`) {
+        eeaThreshold = 62900000;
+        typeLabel = `Bygge- og anleggskontrakt`;
+      } else if (type === `saerlig`) {
+        eeaThreshold = 8700000;
+        typeLabel = `Særlige tjenester (Vedlegg 2)`;
+      } else if (type === `helse`) {
+        eeaThreshold = 8700000;
+        typeLabel = `Helse- og sosialtjenester (Del IV)`;
+      } else if (type === `plan`) {
+        eeaThreshold = 2500000;
+        typeLabel = `Plan- og designkonkurranse (kommune)`;
+      }
+
+      const changePct = type === `bygg` ? `15 %` : `10 %`;
+      let regime = ``;
+      let tagClass = `stamp-tag--navy`;
+      let summary = ``;
+      const bullets = [];
+
+      if (amount < 100000) {
+        regime = `Under anskaffelseslovens virkeområde (< 100 000 kr)`;
+        tagClass = `stamp-tag--positive`;
+        summary = `Kontraktsverdien (${formatNOK(amount)} ekskl. mva.) ligger under lovens grense på 100 000 kr. Vennesla kommunes egne innkjøpsrutiner og god forvaltningsskikk gjelder.`;
+        bullets.push(`Husk at alle opsjoner og eventuelle forlengelser skal regnes inn etter FOA § 5-4.`);
+        bullets.push(`Regelmessige kjøp må vurderes samlet over 12 måneder (§ 5-4 niende ledd).`);
+      } else if (amount < 500000) {
+        regime = `Kun anskaffelsesloven (100 000 – 499 999 kr)`;
+        tagClass = `stamp-tag--positive`;
+        summary = `Fra 1. juli 2026 gjelder kun anskaffelsesloven (grunnleggende prinsipper om konkurranse, likebehandling og etterprøvbarhet), ikke forskriften, fordi beløpet er under 500 000 kr ekskl. mva.`;
+        bullets.push(`Lovgrunnlag: Anskaffelsesloven § 2 (100 000 kr) og § 4; forskriftsgrense § 1-1 hevet til 500 000 kr (i kraft 01.07.2026).`);
+        bullets.push(`Dokumenter prissammenligning / konkurranse i tråd med kommunens interne krav.`);
+      } else if (type === `helse` && amount < 8700000) {
+        regime = `Forskriftens Del I (500 000 – 8 699 999 kr for helse/sosial)`;
+        summary = `Helse- og sosialtjenester under EØS-terskelen på 8 700 000 kr er unntatt fra Del II (§ 5-1 annet ledd bokstav a) og følger derfor bare Del I (alminnelige bestemmelser).`;
+        bullets.push(`Over 8 700 000 kr inntrer Del IV (egne regler for helse- og sosialtjenester).`);
+        bullets.push(`Bagatellendringer uten ny konkurranse er tillatt inntil 10 % av kontraktsverdi (§ 28-1).`);
+      } else if (amount < 1300000) {
+        regime = `Forskriftens Del I (500 000 – 1 299 999 kr)`;
+        summary = `Anskaffelsen er over forskriftsgrensen på 500 000 kr, men under den nasjonale kunngjøringsterskelen på 1 300 000 kr. Alminnelige bestemmelser i Del I gjelder.`;
+        bullets.push(`Ingen nasjonal kunngjøringsplikt på Doffin etter Del II, men krav til protokoll/dokumentasjon av konkurranse etter Del I.`);
+        bullets.push(`Pass på oppdelingsforbudet i § 5-4 fjerde ledd hvis kjøpet nærmer seg 1 300 000 kr inkludert opsjoner.`);
+      } else if (type === `plan` && amount < 1630000) {
+        regime = `Plan- og designkonkurranse (1 300 000 – 1 629 999 kr)`;
+        summary = `Beløpet er over kunngjøringsgrensen på 1 300 000 kr (§ 31-2 annet ledd), mens de fullstendige reglene i Del V etter § 5-1 femte ledd inntrer ved 1 630 000 kr.`;
+        bullets.push(`Kunngjøres nasjonalt etter § 8-17 første ledd bokstav a.`);
+      } else if (amount < eeaThreshold) {
+        regime = type === `plan`
+          ? `Del V — Nasjonal plan- og designkonkurranse (1,63 – 2,49 mill. kr)`
+          : `Del II — Nasjonal terskelverdi (1,3 mill. – ${formatNOK(eeaThreshold - 1)})`;
+        summary = `${typeLabel} på ${formatNOK(amount)} ekskl. mva. skal gjennomføres etter forskriftens ${type === `plan` ? `Del V (§ 31-2)` : `Del II (nasjonal konkurranse med kunngjøring)`}.`;
+        bullets.push(`EØS-terskel for denne kategorien er ${formatNOK(eeaThreshold)} ekskl. mva. (§ 5-3).`);
+        bullets.push(`Unntak fra Del II gjelder bare ved snevre vilkår i § 5-2 (enebestemt leverandør, uforutsett hast, børs mv.).`);
+        bullets.push(`Ulovlig direkte anskaffelse over nasjonal terskel kan gi overtredelsesgebyr inntil 15 % av kontraktsverdien (lov § 14).`);
+      } else {
+        regime = type === `helse`
+          ? `Del IV — EØS helse- og sosialtjenester (≥ 8 700 000 kr)`
+          : `Del III — Over EØS-terskelverdi (≥ ${formatNOK(eeaThreshold)})`;
+        tagClass = `stamp-tag--error`;
+        summary = `${typeLabel} på ${formatNOK(amount)} ekskl. mva. når eller overstiger EØS-terskelverdien (${formatNOK(eeaThreshold)}) og krever full EØS-kunngjøring etter ${type === `helse` ? `Del IV` : `Del III`}.`;
+        bullets.push(`Karensperiode: minst 10 dager ved elektronisk meddelelse om valg av leverandør (15 dager ved annen kommunikasjon).`);
+        bullets.push(`Kontraktsendring uten ny konkurranse (§ 28-1): bagatellmessig maks ${changePct} (og under ${formatNOK(eeaThreshold)}); nødvendig tillegg / uforutsett maks 50 % per endring.`);
+        if (type === `vare` || type === `bygg`) {
+          const lotLimit = type === `bygg` ? `11 600 000 kr` : `932 000 kr`;
+          const lotRule = type === `bygg` ? `Del II` : `Del I`;
+          bullets.push(`Delkontrakt-unntak (§ 5-4 åttende ledd): delkontrakter under ${lotLimit} som utgjør maks 20 % av totalsummen kan følge bare ${lotRule}.`);
+        }
+      }
+
+      return { regime, tagClass, summary, bullets, eeaThreshold, typeLabel };
+    }
+
+    function detectTypeFromText(lowerText) {
+      if (/(bygg|anlegg|entrepr|skolebygg|vei|asfalt|sykehjem)/.test(lowerText)) return `bygg`;
+      if (/(helse|sosial|omsorg|sykepleie|lege|barnevern)/.test(lowerText)) return `helse`;
+      if (/(særlig|vedlegg 2|hotell|vakthold|kantine)/.test(lowerText)) return `saerlig`;
+      if (/(plan-|designkonkurranse|arkitekt)/.test(lowerText)) return `plan`;
+      return `vare`;
+    }
+
+    function buildNumericAnswer(amount, rawText) {
+      const detectedType = detectTypeFromText(rawText.toLowerCase());
+      const v = evaluateProcurementVerdict(amount, detectedType);
+      return {
+        id: `num-${amount}-${detectedType}`,
+        category: `Beløpsanalyse · Anskaffelser`,
+        title: `Vurdering for ${formatNOK(amount)} ekskl. mva. (${v.typeLabel})`,
+        conclusion: `${v.regime}. ${v.summary}`,
+        facts: [
+          { k: `Oppgitt verdi (ekskl. mva.)`, v: formatNOK(amount) },
+          { k: `EØS-terskel valgt type`, v: formatNOK(v.eeaThreshold) },
+          { k: `Forskrift Del I / Del II`, v: `500 000 kr / 1 300 000 kr` },
+          { k: `Bagatellendring (§ 28-1)`, v: detectedType === `bygg` ? `< 15 %` : `< 10 %` }
+        ],
+        details: v.bullets,
+        basis: `Anskaffelsesloven §§ 2, 14; Anskaffelsesforskriften §§ 1-1 (01.07.2026), 5-1, 5-3 (2026), 5-4 og 28-1.`,
+        followUps: [`Hva er alle terskelverdiene i offentlige anskaffelser?`, `Hvor mye kan en kontrakt endres uten ny konkurranse?`]
+      };
+    }
+
+    function findBestKnowledgeEntry(query) {
+      const q = query.toLowerCase().trim();
+
+      // 1. Check if query contains a specific monetary amount combined with procurement context (or standalone number)
+      const parsedAmount = parseNorwegianAmount(q);
+      const isGarantiOrKostra = /(garanti|innbygger|toleranse|avskrivning|bot|gebyr|selvkost|innsparing)/.test(q);
+      if (parsedAmount !== null && !isGarantiOrKostra) {
+        return buildNumericAnswer(parsedAmount, q);
+      }
+
+      // 2. Score against knowledge base
+      const tokens = q.split(/[\s,.;:!?()]+/).filter(function (t) { return t.length >= 2; });
+      let bestEntry = null;
+      let bestScore = 0;
+
+      for (let i = 0; i < KNOWLEDGE_BASE.length; i++) {
+        const entry = KNOWLEDGE_BASE[i];
+        let score = 0;
+
+        for (let k = 0; k < entry.keywords.length; k++) {
+          const kw = entry.keywords[k];
+          if (q.indexOf(kw) !== -1) {
+            score += kw.length > 5 ? 6 : 4;
+          } else {
+            for (let t = 0; t < tokens.length; t++) {
+              if (kw.indexOf(tokens[t]) !== -1 && tokens[t].length >= 3) {
+                score += 2;
+              }
+            }
+          }
+        }
+
+        const haystack = (entry.title + ` ` + entry.conclusion + ` ` + entry.details.join(` `)).toLowerCase();
+        for (let t = 0; t < tokens.length; t++) {
+          if (tokens[t].length >= 3 && haystack.indexOf(tokens[t]) !== -1) {
+            score += 1.5;
+          }
+        }
+
+        if (score > bestScore) {
+          bestScore = score;
+          bestEntry = entry;
+        }
+      }
+
+      if (bestScore >= 3 && bestEntry) {
+        return bestEntry;
+      }
+
+      return {
+        id: `fallback-${Date.now()}`,
+        category: `Veiledning`,
+        title: `Fant ikke eksakt treff på «${query}»`,
+        conclusion: `Prøv å søke med et konkret stikkord, beløp eller paragraf — for eksempel «terskelverdier», «1,8 mill konsulent», «formannskapet», «klageinstans», «merforbruk», «ROBEK», «selvkost», «garantigrense», «KOSTRA 860» eller «utleie mva».`,
+        facts: [
+          { k: `Anskaffelser (Del I / II / III)`, v: `500k / 1,3M / 2,5M (62,9M bygg)` },
+          { k: `Garantigrense Vennesla`, v: `4 000 000 kr` },
+          { k: `Merforbruk / Selvkost`, v: `År +1 (+2) / 5-årsregel` },
+          { k: `KOSTRA årsregnskap`, v: `Frist 22.02. (toleranse 30'/10')` }
+        ],
+        details: [
+          `Du kan også skrive et kronebeløp rett i chatten (f.eks. «750 000 kr» eller «14 mill bygg») for å få automatisk regelverksvurdering.`,
+          `Alle hurtigoppslagstabellene nederst på siden kan filtreres direkte på ord eller tall.`
+        ],
+        basis: `Dekker Venneslas delegeringsreglement (30.10.2025), anskaffelsesregelverket (2026), kommuneloven, økonomiforskriften og KOSTRA 2026.`,
+        followUps: [`Hva er alle terskelverdiene i offentlige anskaffelser?`, `Hva kan formannskapet omdisponere og avgjøre?`, `Hva er reglene og toleransene for avskrivninger og 290 i KOSTRA?`]
+      };
+    }
+
+    // =========================================================================
+    // 5. RENDERING FUNCTIONS
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    function renderChatLog() {
+      const logEl = document.getElementById(`chat-log`);
+      if (!logEl) return;
+
+      if (appState.chatMessages.length === 0) {
+        // Seed with a clear initial briefing message from the assistant
+        const welcomeEntry = KNOWLEDGE_BASE[0];
+        appState.chatMessages.push({
+          role: `assistant`,
+          time: `Klar for oppslag`,
+          entry: welcomeEntry
+        });
+      }
+
+      let html = ``;
+      for (let i = 0; i < appState.chatMessages.length; i++) {
+        const msg = appState.chatMessages[i];
+        if (msg.role === `user`) {
+          html += `
+            <div class="chat-msg chat-msg--user">
+              <div class="msg-meta">
+                <span>Økonomirådgiver</span>
+                <span>${escapeHtml(msg.time || ``)}</span>
+              </div>
+              <div>${escapeHtml(msg.text)}</div>
+            </div>
+          `;
+        } else {
+          const e = msg.entry;
+          let factsHtml = ``;
+          if (e.facts && e.facts.length > 0) {
+            factsHtml = `<div class="msg-fact-grid">`;
+            for (let f = 0; f < e.facts.length; f++) {
+              factsHtml += `
+                <div class="msg-fact-item">
+                  <span class="msg-fact-key">${escapeHtml(e.facts[f].k)}</span>
+                  <span class="msg-fact-val">${escapeHtml(e.facts[f].v)}</span>
+                </div>
+              `;
+            }
+            factsHtml += `</div>`;
+          }
+
+          let detailsHtml = ``;
+          if (e.details && e.details.length > 0) {
+            detailsHtml = `<ul class="msg-list">`;
+            for (let d = 0; d < e.details.length; d++) {
+              detailsHtml += `<li>${escapeHtml(e.details[d])}</li>`;
+            }
+            detailsHtml += `</ul>`;
+          }
+
+          let followUpsHtml = ``;
+          if (e.followUps && e.followUps.length > 0) {
+            for (let u = 0; u < e.followUps.length; u++) {
+              const qStr = e.followUps[u];
+              followUpsHtml += `<button type="button" class="prompt-chip" onclick="askFollowUp(${i}, ${u})">${escapeHtml(qStr)}</button>`;
+            }
+          }
+
+          html += `
+            <article class="chat-msg chat-msg--assistant">
+              <div class="msg-meta">
+                <span class="stamp-tag">${escapeHtml(e.category)}</span>
+                <span>${escapeHtml(msg.time || ``)}</span>
+              </div>
+              <h3 class="msg-title">${escapeHtml(e.title)}</h3>
+              <div class="msg-conclusion">${escapeHtml(e.conclusion)}</div>
+              ${factsHtml}
+              ${detailsHtml}
+              <div class="msg-basis"><strong>Hjemmel:</strong> ${escapeHtml(e.basis)}</div>
+              <div class="msg-actions">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="pinMessageToWorkspace(${i})">
+                  Fest til arbeidsnotat
+                </button>
+                ${followUpsHtml}
+              </div>
+            </article>
+          `;
+        }
+      }
+
+      logEl.innerHTML = html;
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function renderPinnedNotes() {
+      const container = document.getElementById(`pinned-list`);
+      if (!container) return;
+
+      if (!appState.pinnedNotes || appState.pinnedNotes.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <strong>Ingen festede arbeidsnotater ennå.</strong><br>
+            Klikk «Fest til arbeidsnotat» under et svar i chatten eller legg inn et eget saksnotat nedenfor for å samle beløpsgrenser og paragrafer til saksfremlegget ditt.
+          </div>
+        `;
+        return;
+      }
+
+      let html = ``;
+      for (let i = 0; i < appState.pinnedNotes.length; i++) {
+        const note = appState.pinnedNotes[i];
+        html += `
+          <div class="pinned-item">
+            <div class="pinned-item-head">
+              <span class="pinned-title">${escapeHtml(note.title)}</span>
+              <button type="button" class="row-action-btn" onclick="removePinnedNote(${i})" aria-label="Fjern notat">Fjern</button>
+            </div>
+            <div>${escapeHtml(note.summary)}</div>
+            ${note.basis ? `<div class="figure-label">${escapeHtml(note.basis)}</div>` : ``}
+          </div>
+        `;
+      }
+      container.innerHTML = html;
+    }
+
+    function renderTables() {
+      const searchEl = document.getElementById(`table-search`);
+      const query = searchEl ? searchEl.value.trim().toLowerCase() : ``;
+
+      // Table 1
+      const tbody1 = document.getElementById(`tbody-anskaffelser`);
+      if (tbody1) {
+        let rows1 = ``;
+        for (let i = 0; i < TABLE_ANSKAFFELSER.length; i++) {
+          const r = TABLE_ANSKAFFELSER[i];
+          const hay = (r.rule + ` ` + r.threshold + ` ` + r.detail + ` ` + r.basis).toLowerCase();
+          if (query && hay.indexOf(query) === -1) continue;
+          rows1 += `
+            <tr>
+              <td class="code-cell">${escapeHtml(r.rule)}</td>
+              <td class="num-col">${escapeHtml(r.threshold)}</td>
+              <td>${escapeHtml(r.detail)}</td>
+              <td>${escapeHtml(r.basis)}</td>
+              <td><button type="button" class="row-action-btn" onclick="askTableQuery('anskaffelser', ${i})">Forklar i chat</button></td>
+            </tr>
+          `;
+        }
+        tbody1.innerHTML = rows1 || `<tr><td colspan="5">Ingen rader i anskaffelsestabellen matcher søket «${escapeHtml(query)}».</td></tr>`;
+      }
+
+      // Table 2
+      const tbody2 = document.getElementById(`tbody-delegering`);
+      if (tbody2) {
+        let rows2 = ``;
+        for (let i = 0; i < TABLE_DELEGERING.length; i++) {
+          const r = TABLE_DELEGERING[i];
+          const hay = (r.organ + ` ` + r.authority + ` ` + r.limits + ` ` + r.appeal).toLowerCase();
+          if (query && hay.indexOf(query) === -1) continue;
+          rows2 += `
+            <tr>
+              <td class="code-cell">${escapeHtml(r.organ)}</td>
+              <td>${escapeHtml(r.authority)}</td>
+              <td>${escapeHtml(r.limits)}</td>
+              <td>${escapeHtml(r.appeal)}</td>
+              <td><button type="button" class="row-action-btn" onclick="askTableQuery('delegering', ${i})">Forklar i chat</button></td>
+            </tr>
+          `;
+        }
+        tbody2.innerHTML = rows2 || `<tr><td colspan="5">Ingen rader i delegeringstabellen matcher søket «${escapeHtml(query)}».</td></tr>`;
+      }
+
+      // Table 3
+      const tbody3 = document.getElementById(`tbody-avvik`);
+      if (tbody3) {
+        let rows3 = ``;
+        for (let i = 0; i < TABLE_AVVIK.length; i++) {
+          const r = TABLE_AVVIK[i];
+          const hay = (r.topic + ` ` + r.limit + ` ` + r.procedure + ` ` + r.basis).toLowerCase();
+          if (query && hay.indexOf(query) === -1) continue;
+          rows3 += `
+            <tr>
+              <td class="code-cell">${escapeHtml(r.topic)}</td>
+              <td class="num-col">${escapeHtml(r.limit)}</td>
+              <td>${escapeHtml(r.procedure)}</td>
+              <td>${escapeHtml(r.basis)}</td>
+              <td><button type="button" class="row-action-btn" onclick="askTableQuery('avvik', ${i})">Forklar i chat</button></td>
+            </tr>
+          `;
+        }
+        tbody3.innerHTML = rows3 || `<tr><td colspan="5">Ingen rader i avvikstabellen matcher søket «${escapeHtml(query)}».</td></tr>`;
+      }
+
+      // Category section visibility
+      const sections = document.querySelectorAll(`[data-table-section]`);
+      for (let s = 0; s < sections.length; s++) {
+        const sec = sections[s];
+        const cat = sec.getAttribute(`data-table-section`);
+        if (activeTableCategory === `all` || activeTableCategory === cat) {
+          sec.style.display = ``;
+        } else {
+          sec.style.display = `none`;
+        }
+      }
+    }
+
+    // =========================================================================
+    // 6. INTERACTIVE HANDLERS (Hoisted Function Declarations)
+    // =========================================================================
+    function formatTimeNow() {
+      const d = new Date();
+      const hh = String(d.getHours()).padStart(2, `0`);
+      const mm = String(d.getMinutes()).padStart(2, `0`);
+      return `${hh}:${mm}`;
+    }
+
+    function submitQuestionText(text) {
+      const trimmed = text.trim();
+      const feedback = document.getElementById(`chat-feedback`);
+      if (!trimmed) {
+        if (feedback) feedback.textContent = `Skriv inn et spørsmål, en paragraf eller et kronebeløp før du sender.`;
+        return;
+      }
+      if (feedback) feedback.textContent = ``;
+
+      const timeStr = formatTimeNow();
+      appState.chatMessages.push({
+        role: `user`,
+        text: trimmed,
+        time: timeStr
+      });
+
+      const answer = findBestKnowledgeEntry(trimmed);
+      appState.chatMessages.push({
+        role: `assistant`,
+        entry: answer,
+        time: timeStr
+      });
+
+      renderChatLog();
+      saveAppStateSafe();
+    }
+
+    function handleChatSubmit(event) {
+      if (event) event.preventDefault();
+      const input = document.getElementById(`chat-input`);
+      if (!input) return;
+      const val = input.value;
+      submitQuestionText(val);
+      if (val.trim()) input.value = ``;
+    }
+
+    function askPreset(questionText) {
+      const input = document.getElementById(`chat-input`);
+      if (input) input.value = ``;
+      submitQuestionText(questionText);
+      const chatLog = document.getElementById(`chat-log`);
+      if (chatLog) chatLog.scrollIntoView({ behavior: `smooth`, block: `nearest` });
+    }
+
+    function askFollowUp(msgIndex, followIdx) {
+      const msg = appState.chatMessages[msgIndex];
+      if (!msg || !msg.entry || !msg.entry.followUps) return;
+      const qText = msg.entry.followUps[followIdx];
+      if (qText) askPreset(qText);
+    }
+
+    function askTableQuery(tableName, rowIndex) {
+      let rows = null;
+      if (tableName === `anskaffelser`) rows = TABLE_ANSKAFFELSER;
+      else if (tableName === `delegering`) rows = TABLE_DELEGERING;
+      else if (tableName === `avvik`) rows = TABLE_AVVIK;
+      if (!rows || !rows[rowIndex]) return;
+      askPreset(rows[rowIndex].query);
+    }
+
+    function updateProcurementChecker() {
+      const amountEl = document.getElementById(`calc-amount`);
+      const typeEl = document.getElementById(`calc-type`);
+      const resultEl = document.getElementById(`calc-result`);
+      if (!amountEl || !typeEl || !resultEl) return;
+
+      const rawVal = parseFloat(amountEl.value);
+      const amount = isNaN(rawVal) || rawVal < 0 ? 0 : rawVal;
+      const type = typeEl.value || `vare`;
+
+      appState.calcAmount = amount;
+      appState.calcType = type;
+
+      const v = evaluateProcurementVerdict(amount, type);
+      let bulletsHtml = ``;
+      for (let i = 0; i < v.bullets.length; i++) {
+        bulletsHtml += `<li>${escapeHtml(v.bullets[i])}</li>`;
+      }
+
+      resultEl.innerHTML = `
+        <div>
+          <span class="stamp-tag ${v.tagClass}">Gjeldende regime</span>
+        </div>
+        <h4 class="calc-regime">${escapeHtml(v.regime)}</h4>
+        <p class="calc-summary">${escapeHtml(v.summary)}</p>
+        <ul class="calc-detail-list">${bulletsHtml}</ul>
+      `;
+
+      saveAppStateSafe();
+    }
+
+    function loadCalcPreset(amount, type) {
+      const amountEl = document.getElementById(`calc-amount`);
+      const typeEl = document.getElementById(`calc-type`);
+      if (amountEl) amountEl.value = String(amount);
+      if (typeEl) typeEl.value = type;
+      updateProcurementChecker();
+    }
+
+    function pinMessageToWorkspace(msgIndex) {
+      const msg = appState.chatMessages[msgIndex];
+      if (!msg || !msg.entry) return;
+      const e = msg.entry;
+
+      // Avoid exact duplicate title
+      for (let i = 0; i < appState.pinnedNotes.length; i++) {
+        if (appState.pinnedNotes[i].title === e.title && appState.pinnedNotes[i].summary === e.conclusion) {
+          const fb = document.getElementById(`note-feedback`);
+          if (fb) fb.textContent = `Dette punktet ligger allerede i arbeidsnotatene dine.`;
+          return;
+        }
+      }
+
+      appState.pinnedNotes.unshift({
+        title: e.title,
+        summary: e.conclusion,
+        basis: e.basis
+      });
+      const fb = document.getElementById(`note-feedback`);
+      if (fb) fb.textContent = ``;
+      renderPinnedNotes();
+      saveAppStateSafe();
+    }
+
+    function addCustomNote(event) {
+      if (event) event.preventDefault();
+      const input = document.getElementById(`custom-note-input`);
+      const fb = document.getElementById(`note-feedback`);
+      if (!input) return;
+      const val = input.value.trim();
+      if (!val) {
+        if (fb) fb.textContent = `Skriv inn en kort tekst før du lagrer saksnotatet.`;
+        return;
+      }
+      if (fb) fb.textContent = ``;
+      appState.pinnedNotes.unshift({
+        title: `Eget saksnotat (${formatTimeNow()})`,
+        summary: val,
+        basis: `Registrert av økonomirådgiver`
+      });
+      input.value = ``;
+      renderPinnedNotes();
+      saveAppStateSafe();
+    }
+
+    function removePinnedNote(index) {
+      appState.pinnedNotes.splice(index, 1);
+      renderPinnedNotes();
+      saveAppStateSafe();
+    }
+
+    function handleClearNotes(btn) {
+      if (!appState.pinnedNotes.length) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Bekreft tømming`;
+        setTimeout(function () {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Tøm liste`;
+          }
+        }, 4000);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Tøm liste`;
+      appState.pinnedNotes = [];
+      renderPinnedNotes();
+      saveAppStateSafe();
+    }
+
+    function handleResetChat(btn) {
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Klikk igjen for å nullstille`;
+        setTimeout(function () {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Tilbakestill samtale`;
+          }
+        }, 4000);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Tilbakestill samtale`;
+      appState.chatMessages = [];
+      renderChatLog();
+      saveAppStateSafe();
+    }
+
+    function setTableCategory(cat, btn) {
+      activeTableCategory = cat;
+      const buttons = document.querySelectorAll(`.filter-btn`);
+      for (let i = 0; i < buttons.length; i++) {
+        buttons[i].classList.remove(`is-active`);
+      }
+      if (btn) btn.classList.add(`is-active`);
+      renderTables();
+    }
+
+    function filterAllTables() {
+      renderTables();
+    }
+
+    function exportWorkspaceNotes() {
+      const lines = [
+        `VENNESLA KOMMUNE — ØKONOMIRÅDGIVERENS ARBEIDSNOTAT`,
+        `Eksportert: ` + new Date().toLocaleDateString(`nb-NO`),
+        `============================================================`,
+        ``
+      ];
+
+      if (appState.pinnedNotes.length === 0) {
+        lines.push(`Ingen festede arbeidsnotater valgt. Se nøkkelsatser under:`);
+        lines.push(`- Forskriftsterskel Del I (fra 01.07.2026): 500 000 kr ekskl. mva. (lov fra 100 000 kr)`);
+        lines.push(`- Del II nasjonal terskel: 1 300 000 kr ekskl. mva.`);
+        lines.push(`- EØS-terskel kommune (Del III): 2 500 000 kr (vare/tjeneste) / 62 900 000 kr (bygg)`);
+        lines.push(`- Garantigrense små beløp (Vennesla): 4 000 000 kr`);
+        lines.push(`- Vedtatt måltall netto driftsresultat: >= 1,0 %`);
+      } else {
+        for (let i = 0; i < appState.pinnedNotes.length; i++) {
+          const n = appState.pinnedNotes[i];
+          lines.push(`${i + 1}. ${n.title}`);
+          lines.push(`   ${n.summary}`);
+          if (n.basis) lines.push(`   Hjemmel: ${n.basis}`);
+          lines.push(``);
+        }
+      }
+
+      const content = lines.join(`\n`);
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `vennesla-okonomi-arbeidsnotat.txt`
+        });
+      }
+    }
+
+    // =========================================================================
+    // 7. INITIALIZATION
+    // =========================================================================
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (Array.isArray(saved.chatMessages)) appState.chatMessages = saved.chatMessages;
+            if (Array.isArray(saved.pinnedNotes)) appState.pinnedNotes = saved.pinnedNotes;
+            if (typeof saved.calcAmount === `number`) appState.calcAmount = saved.calcAmount;
+            if (typeof saved.calcType === `string`) appState.calcType = saved.calcType;
+          }
+        } catch (err) {
+          // Proceed cleanly with default state
+        }
+      }
+
+      const amountEl = document.getElementById(`calc-amount`);
+      const typeEl = document.getElementById(`calc-type`);
+      if (amountEl) amountEl.value = String(appState.calcAmount);
+      if (typeEl) typeEl.value = appState.calcType;
+
+      renderChatLog();
+      renderPinnedNotes();
+      updateProcurementChecker();
+      renderTables();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>

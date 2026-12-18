@@ -1,0 +1,22 @@
+/* Felles modulmeny for regelverksassistenten og økonomimodulen. */
+.appnav {
+  background: #0e182d;
+  display: flex;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0 1rem;
+  font-family: Inter, "Segoe UI", sans-serif;
+}
+.appnav a {
+  color: #cfd5e2;
+  text-decoration: none;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  padding: 0.75rem 1.25rem;
+  min-height: 44px;
+  border-bottom: 3px solid transparent;
+}
+.appnav a:hover { color: #fff; }
+.appnav a:focus-visible { outline: 2px solid #f7f4ec; outline-offset: -4px; }
+.appnav a[aria-current="page"] { color: #fff; border-bottom-color: #b08d57; }
+@media print { .appnav { display: none; } }

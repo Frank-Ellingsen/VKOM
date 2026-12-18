@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Økonomi: rapporter og tiltak</title>
+  <link rel="stylesheet" href="/static/skall.css">
+  <link rel="stylesheet" href="/static/okonomi.css">
+</head>
+<body>
+  <nav class="appnav" aria-label="Moduler"><a href="/">Regelverk</a><a href="/okonomi" aria-current="page">Økonomi</a></nav>
+
+  <header class="topp">
+    <div class="bredde">
+      <div>
+        <h1>Økonomi: rapporter og tiltak</h1>
+        <p id="undertittel">Henter tall …</p>
+      </div>
+      <form class="filter" id="filter">
+        <label>Enhet <select id="enhet"><option value="">Alle enheter</option></select></label>
+        <label>Regnskap til og med <select id="maaned"></select></label>
+      </form>
+    </div>
+  </header>
+
+  <div class="faner" role="tablist" aria-label="Rapportsider">
+    <button role="tab" id="fane-status" aria-controls="side-status">Status</button>
+    <button role="tab" id="fane-prognose" aria-controls="side-prognose">Årsprognose</button>
+    <button role="tab" id="fane-detaljer" aria-controls="side-detaljer">Detaljer</button>
+    <button role="tab" id="fane-simulering" aria-controls="side-simulering">Simulering</button>
+    <button role="tab" id="fane-anbefalinger" aria-controls="side-anbefalinger">Anbefalinger</button>
+  </div>
+
+  <main class="bredde">
+    <p id="feil" class="melding melding-feil" role="alert" hidden></p>
+
+    <section role="tabpanel" id="side-status" aria-labelledby="fane-status" hidden>
+      <div class="nokkeltall" id="status-tall"></div>
+      <p class="sammendrag" id="status-tekst"></p>
+      <div class="to">
+        <figure class="kort"><figcaption>Regnskap mot budsjett hittil i år</figcaption><div id="status-linje" class="diagram"></div></figure>
+        <figure class="kort"><figcaption>Avvik per enhet hittil i år</figcaption><div id="status-stolper"></div></figure>
+      </div>
+      <div class="kort"><h2>Enheter</h2><div id="status-tabell" class="rull"></div></div>
+    </section>
+
+    <section role="tabpanel" id="side-prognose" aria-labelledby="fane-prognose" hidden>
+      <div class="nokkeltall" id="prognose-tall"></div>
+      <div class="to">
+        <figure class="kort"><figcaption>Årsprognose med lineær framskriving</figcaption><div id="prognose-linje" class="diagram"></div></figure>
+        <figure class="kort"><figcaption>Forventet årsavvik etter metode</figcaption><div id="prognose-metoder"></div></figure>
+      </div>
+      <div class="kort"><h2>Forventet årsavvik per enhet</h2><div id="prognose-tabell" class="rull"></div></div>
+    </section>
+
+    <section role="tabpanel" id="side-detaljer" aria-labelledby="fane-detaljer" hidden>
+      <div class="to">
+        <figure class="kort"><figcaption>Avvik per funksjon</figcaption><div id="detalj-funksjon"></div></figure>
+        <figure class="kort"><figcaption>Avvik per konto</figcaption><div id="detalj-konto"></div></figure>
+      </div>
+      <div class="kort"><h2>Funksjoner</h2><div id="detalj-funksjonstabell" class="rull"></div></div>
+      <div class="kort"><h2>Kontoer</h2><div id="detalj-kontotabell" class="rull"></div></div>
+    </section>
+
+    <section role="tabpanel" id="side-simulering" aria-labelledby="fane-simulering" hidden>
+      <div class="kort verktoy"><label>Tiltakene virker fra <select data-fra></select></label><p id="sim-maaneder"></p></div>
+      <div class="to to-smal">
+        <div class="kort skyvere">
+          <h2>Velg reduksjon</h2>
+          <label>Variabel lønn <output id="ut-variabel_lonn"></output><input type="range" id="sim-variabel_lonn" min="0" max="50" step="1" value="0"></label>
+          <label>Innkjøp <output id="ut-innkjop"></output><input type="range" id="sim-innkjop" min="0" max="30" step="1" value="0"></label>
+          <label>Vakanser av fastlønn <output id="ut-vakanse"></output><input type="range" id="sim-vakanse" min="0" max="10" step="0.5" value="0"></label>
+          <button type="button" class="knapp" id="sim-nullstill">Nullstill</button>
+        </div>
+        <figure class="kort"><figcaption>Årsavvik med valgte tiltak</figcaption><div id="sim-resultat"></div></figure>
+      </div>
+    </section>
+
+    <section role="tabpanel" id="side-anbefalinger" aria-labelledby="fane-anbefalinger" hidden>
+      <div class="kort verktoy">
+        <label>Tiltakene virker fra <select data-fra></select></label>
+        <label>Nivå på kort sikt <select id="niva"><option value="tak">Maksimalt (som i Power BI)</option><option value="realistisk">Realistisk (antakelse)</option></select></label>
+        <label>Underskuddet dekkes inn over <select id="inndekning"><option value="1">1 år</option><option value="2">2 år</option><option value="3">3 år</option></select></label>
+        <button type="button" class="knapp" id="notat">Last ned notatutkast</button>
+      </div>
+
+      <div class="kort ai">
+        <div>
+          <h2>AI-forslag</h2>
+          <p>Modellen foreslår tiltak. Appen regner beløpene og kontrollerer fullmakt og lovkrav mot regelverket.</p>
+        </div>
+        <div class="ai-valg">
+          <label>Modell <select id="modell"></select></label>
+          <button type="button" class="knapp knapp-hoved" id="ai-start">Lag AI-forslag</button>
+          <button type="button" class="knapp" id="ai-avbryt" hidden>Avbryt</button>
+        </div>
+        <p id="ai-info" class="dempet"></p>
+        <p id="ai-status" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="horisonter">
+        <section aria-labelledby="h-kort">
+          <h2 id="h-kort">Kort sikt: balanse ved årsslutt</h2>
+          <div id="kort-balanse"></div>
+          <div id="kort-regel"></div>
+          <div id="kort-ai"></div>
+        </section>
+        <section aria-labelledby="h-lang">
+          <h2 id="h-lang">Lengre sikt: neste års budsjett og politiske vedtak</h2>
+          <div id="lang-balanse"></div>
+          <div id="lang-regel"></div>
+          <div id="lang-ai"></div>
+          <div id="lang-forslag"></div>
+        </section>
+      </div>
+    </section>
+
+    <footer>Beslutningsstøtte. Anbefalingene må vurderes faglig og godkjennes av rett myndighet før de settes i verk.</footer>
+  </main>
+  <div id="tips" role="tooltip" hidden></div>
+  <script src="/static/okonomi.js"></script>
+</body>
+</html>

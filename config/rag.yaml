@@ -1,0 +1,33 @@
+# Innstillinger for regelverkssøket (src/vector_search).
+pdf_mappe: data/pdf
+database: data/vector_db/regelverk.duckdb
+
+ollama:
+  # To Ollama-servere kjører på maskinen. Bare den på [::1] har embeddingmodellen,
+  # mens OLLAMA_HOST peker på 127.0.0.1. Adressen settes derfor eksplisitt.
+  url: http://[::1]:11434
+  modell: nomic-embed-text
+  dimensjon: 768
+  batch: 16
+  timeout_sekunder: 300
+  # nomic-embed-text forventer disse prefiksene.
+  prefiks_dokument: "search_document: "
+  prefiks_sporsmal: "search_query: "
+
+oppdeling:
+  maks_tegn: 1500
+  min_tegn: 150
+
+sok:
+  # Dokumentet der KOSTRA-arter og -funksjoner slås opp direkte («art 429», «funksjon 202»).
+  kostra_kodeverk: veileder_kontoplan_kostra
+  antall: 5
+  # Rangering etter rettskilde: bindende tekst (lov, forskrift, lokale reglementer, tariffavtaler)
+  # foran veiledere, og en innledning/fortale bak artiklene. Faktoren ganges med RRF-poengsummen.
+  # Verdiene er satt etter prinsipp før måling, ikke tilpasset testsettet.
+  vekter:
+    type:
+      veileder: 0.7
+    innledning: 0.5
+  rrf_k: 60
+  kandidater: 50

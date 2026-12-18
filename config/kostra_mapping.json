@@ -1,0 +1,21 @@
+{
+  "kilde": "Veileder til kontoplanen i KOSTRA for 2026, pkt. 10.2.1-10.2.2",
+  "gjelder": "Kommunekassen (kontoklasse 0 og 1)",
+  "regler": [
+    {"dimensjon": "funksjon", "kontoklasse": 1, "nivaa": "ugyldig", "punkt": "10.2.1.1", "side": "218",
+     "koder": ["841"]},
+    {"dimensjon": "funksjon", "kontoklasse": 0, "nivaa": "ugyldig", "punkt": "10.2.1.2", "side": "218",
+     "koder": ["800", "840", "850", "860"]},
+    {"dimensjon": "funksjon", "kontoklasse": 0, "nivaa": "ulogisk", "punkt": "10.2.1.3", "side": "218",
+     "koder": ["100", "400", "110", "410", "121", "421", "170", "470", "171", "471"]},
+    {"dimensjon": "art", "kontoklasse": 1, "nivaa": "ugyldig", "punkt": "10.2.2.1", "side": "219",
+     "koder": ["280", "512", "521", "522", "529", "670", "910", "911", "912", "921", "922", "929", "970"]},
+    {"dimensjon": "art", "kontoklasse": 1, "nivaa": "ulogisk", "punkt": "10.2.2.2", "side": "219",
+     "koder": ["285", "520", "660", "920"]},
+    {"dimensjon": "art", "kontoklasse": 0, "nivaa": "ugyldig", "punkt": "10.2.2.3", "side": "219-220",
+     "koder": ["070", "080", "110", "114", "240", "509", "570", "590", "600", "629", "630", "640", "800",
+               "870", "871", "872", "873", "876", "877", "878", "879", "909", "990"]},
+    {"dimensjon": "art", "kontoklasse": 0, "nivaa": "ulogisk", "punkt": "10.2.2.4", "side": "220",
+     "koder": ["620", "650", "900"]}
+  ]
+}

@@ -1,0 +1,136 @@
+# CLAUDE.md - Developer & Agent Guide for Vennesla AI Office Assistant
+
+## 1. Project Overview & Context
+This repository contains the source code, data pipelines, analytical schemas, and agentic workflows for the **Agentic AI Office Assistant** tailored for the municipal financial advisor (*økonomirådgiver*) in Vennesla kommune.
+
+The assistant combines:
+- **DuckDB**: Fast, in-process OLAP database for Xledger (ERP), Framsikt (budget/prognosis), Visma GAT (payroll/absence), and KOSTRA data.
+- **Regulation search (DuckDB)**: Hybrid keyword and embedding search across municipal regulations, Kommuneloven, Selvkostforskriften, Anskaffelsesforskriften, and Vennesla local bylaws/delegation rules.
+- **Hybrid LLM Gateway**: Local LLM execution via Ollama (Llama 3 / Mistral) for privacy-sensitive data, with fallback/escalation to external cloud APIs (Anthropic Claude, OpenAI, Google Gemini) using API keys.
+- **Reporting Services**: Power BI DirectQuery/Import datasets and automated Excel report generation (`openpyxl` / `XlsxWriter`).
+
+---
+
+## 2. Directory & Repository Structure
+
+```
+├── CLAUDE.md                     # Master developer & Claude Code guidance (this file)
+├── ARCHITECTURE.md               # Technical system architecture specification
+├── DATA_STRUCTURE.md             # DuckDB schema, Vector DB collections & Power BI data model
+├── CLAUDE_PROMPTS_AND_AGENTS.md  # Sub-agent prompts, tool bindings & execution routing
+├── config/
+│   ├── settings.yaml             # Core system configuration (APIs, paths, parameters)
+│   ├── llm_routing.yaml          # Privacy classification & LLM model routing matrix
+│   └── kostra_mapping.json       # SSB KOSTRA art and function validation mappings
+├── data/
+│   ├── duckdb/
+│   │   └── vennesla_okonomi.duckdb # Embedded DuckDB database file
+│   └── vector_db/
+│       └── regelverk.duckdb      # Regulation chunks, keyword index and embeddings
+├── src/
+│   ├── database/                 # DuckDB connection managers, ingestion scripts, SQL views
+│   ├── vector_search/            # PDF extraction, chunking, embeddings & hybrid search
+│   ├── llm_gateway/              # Unified client for Ollama, Anthropic, OpenAI, Gemini
+│   ├── agents/                   # Sub-agent execution engines (Analyst, Compliance, Writer)
+│   └── reporting/                # Power BI semantic model exporters & Excel builders
+├── tests/                        # Unit tests, integration tests & KOSTRA validation tests
+└── requirements.txt              # Python dependencies
+```
+
+---
+
+## 3. Tech Stack & Environment Setup
+
+### Core Python Environment
+- Python 3.11+
+- Key Libraries: `duckdb`, `pymupdf`, `PyYAML`, `ollama`, `anthropic`, `openai`, `google-genai`, `pandas`, `openpyxl`, `pyarrow`, `pydantic`, `fastapi`, `pytest`
+
+### Quick Setup Commands (PowerShell)
+Implemented: the finance database (`src/database/`) and regulation search (`src/vector_search/`). Reporting has one Excel report (`src/reporting/lonnsbudsjett_excel.py`). The local web app (`src/app/`) serves the regulation assistant and the economy module (`src/okonomi/`), with AI proposals from `src/agents/tiltaksagent.py` through `src/llm_gateway/gateway.py`. Other agents are still specifications.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+
+# Synthetic data (refuses to overwrite existing CSV files without --force)
+python -m src.database.generate_synthetic --year 2026 --out data/raw
+
+# Build everything: schema, ingestion and quality checks (exit code 1 on errors)
+python -m src.database.build
+
+# Or step by step
+python -m src.database.init_duckdb --db-path data/duckdb/vennesla_okonomi.duckdb
+python -m src.database.ingest --db-path data/duckdb/vennesla_okonomi.duckdb --raw data/raw
+python -m src.database.quality --db-path data/duckdb/vennesla_okonomi.duckdb
+
+# Salary budget for schools and kindergartens (needs lonn_*.csv in data/raw; exit code 1 if the
+# YTD control fails). The CSV is a draft for manual import into Framsikt, never imported automatically.
+python -m src.database.lonnsbudsjett --aar 2026 --maaned 8 --csv data/lonnsbudsjett/utkast_2026.csv
+# Excel report (summary, control, forecast, months, assumptions) to data/lonnsbudsjett/
+python -m src.reporting.lonnsbudsjett_excel --aar 2026 --maaned 8
+
+# Regulation search: every PDF in data/pdf must be listed in config/rag_kilder.yaml.
+# First run embeds all chunks (hours on CPU); later runs embed only changed chunks.
+python -m src.vector_search.ingest_laws
+python -m src.vector_search.ingest_laws --uten-embedding   # keyword search only, about 1 minute
+python -m src.vector_search.search "Hvor fort må et underskudd dekkes inn?"
+python -m src.vector_search.search "koml § 14-11" --hele-teksten
+
+# Local web app on http://127.0.0.1:8000 (no login, so it only listens on this machine)
+python -m src.app.server
+
+pytest tests/
+```
+
+Economy module rules:
+- The model only picks measure type, units and percentage. Code calculates amounts, applies caps and sets status, deciding body and legal basis from `config/tiltak.yaml`.
+- Every legal basis in `config/tiltak.yaml` must have a quote that exists verbatim in the regulation index. `tests/test_okonomi_app.py` checks this. Unconfirmed quotes give the status "Må avklares".
+- Prompts must never contain unit names or codes. `Tiltaksagent.sjekk_anonym` stops the call if they do.
+- Set `budsjettforslag.vedtatt: true` only after checking the council minutes.
+
+Ollama: two servers listen on port 11434 on this machine. Only `[::1]` has `nomic-embed-text`, so `config/rag.yaml` sets that address explicitly.
+
+---
+
+## 4. Coding Standards & Conventions
+
+### Python Code Style
+- Follow **PEP 8** standards with explicit type annotations (`typing.Dict`, `typing.List`, `Optional`, `Pydantic` models).
+- Use **async/await** for API calls and IO operations.
+- Always encapsulate DuckDB queries inside parametrized parameterized statements to prevent SQL injection or bad formatting.
+- Handle numeric currency values as `Decimal` or `float64` rounded strictly to 2 decimal places (NO currency symbols stored in raw numeric DB columns).
+
+### Norwegian Municipal Financial Domain Rules
+- **Kontostreng**: Consists of standard segments: `Konto` (6 digits), `Ansvar` (4 digits), `Funksjon` (3 digits), `Prosjekt` (6 digits), `Aktivitet` (3 digits).
+- **KOSTRA Regulations**:
+  - Operating expenditures (*driftsregnskap*): Kontoklasse 1 (kasse) / 3 (konsolidert).
+  - Capital investments (*investeringsregnskap*): Kontoklasse 0 (kasse) / 4 (konsolidert).
+  - Balance sheet (*balanseregnskap*): Kontoklasse 2 (kasse) / 5 (konsolidert).
+- **Two-Source Principle**:
+  - `Xledger` is master for actual posted accounting transactions (*bokført regnskap*).
+  - `Framsikt` is master for budget (*opprinnelig budsjett*), budget revisions (*revidert budsjett*), and forecasts (*prognoser*).
+  - `Visma GAT` is master for shift schedules, worked hours, overtime, and absence data.
+
+---
+
+## 5. Security, GDPR & Compliance Guidelines
+
+1. **Strict Data Classification**:
+   - **Public Data** (KOSTRA accounts, public budgets, general tax rates, threshold values): Eligible for external Cloud AI APIs (Anthropic Claude / OpenAI / Google Gemini).
+   - **Internal Non-Sensitive Data** (Internal unit budget variance, aggregated payroll sums per unit): Eligible for cloud APIs with anonymized organization keys, or Local LLM.
+   - **Sensitive Personal Data (GDPR)** (Individual employee sick leave notes, student names, individual social support payments / *ytelse til livsopphold*): **NEVER** transmit to external APIs. Process exclusively via Local Ollama instance or strip PII prior to vector indexing.
+2. **Human-in-the-Loop Constraint**:
+   - The AI Assistant is purely a decision-support tool (*beslutningsstøtte*).
+   - The assistant **CANNOT** directly execute accounting transactions, sign contracts, or submit official reports without explicit advisor approval.
+   - All generated municipal board documents (*saksframlegg*) must highlight delegated authority references (§ 4-1 in Vennesla Delegeringsreglement).
+
+---
+
+## 6. Development Workflow for Claude Code
+
+When working with Claude Code in this repository:
+- Run `pytest` before committing any code changes.
+- Check that DuckDB schema migrations are backward compatible.
+- Verify that vector search queries include proper metadata filters (e.g. `jurisdiction: 'Vennesla'`, `document_type: 'delegeringsreglement'`).
+- Ensure all Excel exports format numbers with Norwegian locale separators (`1 000,00 kr` formatting in Excel XML without destroying underlying raw numeric values).

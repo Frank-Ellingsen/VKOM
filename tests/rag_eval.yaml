@@ -1,0 +1,181 @@
+# Evalueringssett for regelverkssøket. Fasit er kontrollert mot teksten i kildene.
+# Et spørsmål regnes som truffet når minst én forventet tekstbit er blant de fem første.
+# forventet: liste med {dok, paragraf} eller {dok, seksjon} (delstreng) eller {dok, tekst} (delstreng).
+# Spørsmålene er formulert med hverdagsord der det er naturlig, ikke med lovens ordlyd.
+sporsmal:
+  # Kommuneloven: økonomi
+  - sporsmal: Hvordan beregnes kalkylerenten for selvkost?
+    forventet: [{dok: selvkostforskriften, paragraf: "5"}]
+  - sporsmal: Hvor lenge kan overskudd på gebyrer stå på fond før det må tilbake til innbyggerne?
+    forventet: [{dok: selvkostforskriften, paragraf: "8"}]
+  - sporsmal: Når skal kommunestyret vedta økonomiplan og årsbudsjett?
+    forventet: [{dok: kommuneloven, paragraf: "14-3"}]
+  - sporsmal: Kan vi bruke lån til å dekke driftsutgifter?
+    forventet: [{dok: kommuneloven, paragraf: "14-14"}, {dok: kommuneloven, paragraf: "14-15"}]
+  - sporsmal: Hvor fort må et underskudd dekkes inn?
+    forventet: [{dok: kommuneloven, paragraf: "14-11"}]
+  - sporsmal: Når havner en kommune på ROBEK-lista?
+    forventet: [{dok: kommuneloven, paragraf: "28-1"}]
+  - sporsmal: Hvor ofte skal kommunedirektøren rapportere om budsjettet gjennom året?
+    forventet: [{dok: kommuneloven, paragraf: "14-5"}]
+  - sporsmal: Hvem kan treffe vedtak når det haster?
+    forventet: [{dok: kommuneloven, paragraf: "11-8"}]
+  - sporsmal: Hvor mye må kommunen betale ned på gjelden hvert år?
+    forventet: [{dok: kommuneloven, paragraf: "14-18"}, {dok: avdragsforskriften}]
+  - sporsmal: Må kommunestyret vedta finansielle måltall?
+    forventet: [{dok: kommuneloven, paragraf: "14-2"}]
+  - sporsmal: Hvem vedtar regler for finans- og gjeldsforvaltningen?
+    forventet: [{dok: kommuneloven, paragraf: "14-13"}, {dok: finansforskriften}]
+  - sporsmal: Når må årsregnskapet være avlagt?
+    forventet: [{dok: kommuneloven, paragraf: "14-6"}, {dok: kommuneloven, paragraf: "14-3"}]
+  - sporsmal: Hva skal årsberetningen inneholde?
+    forventet: [{dok: kommuneloven, paragraf: "14-7"}]
+  - sporsmal: Hvilken myndighet har kommunedirektøren?
+    forventet: [{dok: kommuneloven, paragraf: "13-1"}]
+  - sporsmal: Hva er kontrollutvalgets oppgaver?
+    forventet: [{dok: kommuneloven, paragraf: "23-1"}, {dok: kommuneloven, paragraf: "23-2"}]
+  - sporsmal: Når kan et møte i kommunestyret lukkes?
+    forventet: [{dok: kommuneloven, paragraf: "11-5"}]
+  - sporsmal: Hva er et representantskap i et interkommunalt politisk råd?
+    forventet: [{dok: kommuneloven, paragraf: "18-3"}]
+
+  # Selvkost, budsjett og regnskap
+  - sporsmal: Kan lønn til ordføreren tas med i selvkost?
+    forventet: [{dok: selvkostforskriften, paragraf: "4"}]
+  - sporsmal: Hva regnes som selvkost?
+    forventet: [{dok: selvkostforskriften, paragraf: "2"}]
+  - sporsmal: Hvor mange år skal et skolebygg avskrives over?
+    forventet: [{dok: budsjett_regnskapsforskriften, paragraf: "3-4"}, {dok: veileder_brf, seksjon: "3-4"}]
+
+  # Anskaffelser
+  - sporsmal: Fra hvilket beløp gjelder anskaffelsesforskriften?
+    forventet: [{dok: anskaffelsesforskriften, paragraf: "1-1"}, {dok: terskelverdier}]
+  - sporsmal: Kan vi kjøpe tjenester fra et selskap vi eier sammen med andre kommuner uten konkurranse?
+    forventet: [{dok: anskaffelsesforskriften, paragraf: "3-1"}, {dok: anskaffelsesforskriften, paragraf: "3-2"},
+                {dok: anskaffelsesforskriften, paragraf: "3-3"}]
+  - sporsmal: Hva er EØS-terskelverdiene for kommunale innkjøp?
+    forventet: [{dok: terskelverdier, seksjon: "EØS"}, {dok: anskaffelsesforskriften, paragraf: "5-3"}]
+
+  # Forvaltning, innsyn og personvern
+  - sporsmal: Når er en saksbehandler inhabil?
+    forventet: [{dok: forvaltningsloven_1967, paragraf: "6"}, {dok: kommuneloven, paragraf: "11-10"}]
+  - sporsmal: Hva er fristen for å klage på et vedtak?
+    forventet: [{dok: forvaltningsloven_1967, paragraf: "29"}]
+  - sporsmal: Har alle rett til innsyn i kommunens dokumenter?
+    forventet: [{dok: offentleglova, paragraf: "3"}]
+  - sporsmal: Kan interne arbeidsdokumenter holdes unna innsyn?
+    forventet: [{dok: offentleglova, paragraf: "14"}]
+  - sporsmal: Når er det lovlig å behandle personopplysninger?
+    forventet: [{dok: personvernforordningen, paragraf: "art6"}]
+  - sporsmal: Hva må en databehandleravtale inneholde?
+    forventet: [{dok: personvernforordningen, paragraf: "art28"}]
+
+  # Mva, ferie, barnehage
+  - sporsmal: Er undervisningstjenester fritatt for merverdiavgift?
+    forventet: [{dok: merverdiavgiftsloven, paragraf: "3-5"}]
+  - sporsmal: Hvor mange prosent er feriepengene?
+    forventet: [{dok: ferieloven, paragraf: "10"}]
+  - sporsmal: Hvor mange feriedager har en arbeidstaker krav på?
+    forventet: [{dok: ferieloven, paragraf: "5"}]
+  - sporsmal: Hva er reglene for foreldrebetaling i barnehage?
+    forventet: [{dok: barnehageloven, paragraf: "20"}]
+
+  # Vennesla kommune
+  - sporsmal: Hvem kan omdisponere budsjettmidler mellom virksomheter i Vennesla?
+    forventet: [{dok: delegeringsreglementet, paragraf: "4-1"}, {dok: okonomireglementet, seksjon: "Delegering av budsjettmyndighet"}]
+  - sporsmal: Hvem kan attestere og anvise utbetalinger?
+    forventet: [{dok: okonomireglementet, seksjon: "attestasjon og anvisning"}]
+  - sporsmal: Kan ansatte ta imot gaver fra leverandører?
+    forventet: [{dok: etiske_retningslinjer, seksjon: "gaver"}]
+  - sporsmal: Hvor mye får folkevalgte i møtegodtgjørelse?
+    forventet: [{dok: folkevalgtes_arbeidsvilkar, seksjon: "Møtegodtgjørelse"}]
+
+  # KOSTRA
+  - sporsmal: Hvilken frist gjelder for KOSTRA-rapportering?
+    forventet: [{dok: kostra_forskriften, paragraf: "4"}, {dok: veileder_kostra_forskriften}, {dok: kostra_rapportering_2026}]
+  - sporsmal: Hva skal føres på art 429?
+    forventet: [{dok: veileder_kontoplan_kostra, seksjon: "429"}]
+  - sporsmal: Hvilke utgifter hører til funksjon 202 grunnskole?
+    forventet: [{dok: veileder_kontoplan_kostra, seksjon: "202 Grunnskole"}]
+  - sporsmal: Hvilke kombinasjoner av art og kontoklasse er ugyldige?
+    forventet: [{dok: veileder_kontoplan_kostra, seksjon: "10.2"}]
+
+  # Tariff
+  - sporsmal: Har ansatte i kommunen gruppelivsforsikring?
+    # Svaret står i HTA § 10.5 «Forsikring» («Kommunen plikter å tegne gruppelivsforsikring»), ikke bare i en
+    # seksjon med Gruppeliv i tittelen. Fasiten ble utvidet etter første evaluering.
+    forventet: [{dok: hovedtariffavtalen, tekst: "gruppelivsforsikring"}]
+
+  # --- Kontrollsett -------------------------------------------------------------
+  # Skrevet etter at synonymlisten og vektingen av kildetyper ble laget, og ikke brukt til å
+  # justere dem. Flere av spørsmålene har svar i veiledere, så det synes hvis vektingen koster der.
+  - sporsmal: Må kommunen ha internkontroll?
+    sett: kontroll
+    forventet: [{dok: kommuneloven, paragraf: "25-1"}]
+  - sporsmal: Kan kommunen stille garanti for lån til et idrettslag?
+    sett: kontroll
+    forventet: [{dok: kommuneloven, paragraf: "14-19"}, {dok: finansforskriften}]
+  - sporsmal: Hva skal økonomiplanen vise?
+    sett: kontroll
+    forventet: [{dok: kommuneloven, paragraf: "14-4"}]
+  - sporsmal: Hvem velger revisor for kommunen?
+    sett: kontroll
+    forventet: [{dok: kommuneloven, paragraf: "24-1"}]
+  - sporsmal: Hvilke oppgaver har ordføreren?
+    sett: kontroll
+    forventet: [{dok: kommuneloven, paragraf: "6-1"}]
+  - sporsmal: Hvor raskt må vi svare på et innsynskrav?
+    sett: kontroll
+    forventet: [{dok: offentleglova, paragraf: "29"}]
+  - sporsmal: Hva er særlige kategorier av personopplysninger?
+    sett: kontroll
+    forventet: [{dok: personvernforordningen, paragraf: "art9"}]
+  - sporsmal: Har innbyggere rett til å få slettet opplysninger om seg?
+    sett: kontroll
+    forventet: [{dok: personvernforordningen, paragraf: "art17"}]
+  - sporsmal: Hvor raskt må et avvik med personopplysninger meldes til Datatilsynet?
+    sett: kontroll
+    forventet: [{dok: personvernforordningen, paragraf: "art33"}]
+  - sporsmal: Hva er den alminnelige mva-satsen?
+    sett: kontroll
+    forventet: [{dok: merverdiavgiftsloven, paragraf: "5-1"}]
+  - sporsmal: Når utbetales feriepenger?
+    sett: kontroll
+    forventet: [{dok: ferieloven, paragraf: "11"}]
+  - sporsmal: Når har et barn rett til barnehageplass?
+    sett: kontroll
+    forventet: [{dok: barnehageloven, paragraf: "16"}]
+  - sporsmal: Hvordan skal selvkostberegningen dokumenteres?
+    sett: kontroll
+    forventet: [{dok: selvkostforskriften, paragraf: "9"}]
+  - sporsmal: Hvilke regnskap skal rapporteres til KOSTRA?
+    sett: kontroll
+    forventet: [{dok: kostra_forskriften, paragraf: "5"}, {dok: veileder_kostra_forskriften, seksjon: "§ 5"}]
+  - sporsmal: Hvordan beregnes minimumsavdraget?
+    sett: kontroll
+    forventet: [{dok: avdragsforskriften, paragraf: "3-1"}, {dok: kommuneloven, paragraf: "14-18"}]
+  - sporsmal: Hvordan skal premieavvik på pensjon føres?
+    sett: kontroll
+    forventet: [{dok: budsjett_regnskapsforskriften, paragraf: "3-5"}, {dok: veileder_brf, tekst: "premieavvik"}]
+  - sporsmal: Kan kommunedirektøren delegere videre myndighet han har fått?
+    sett: kontroll
+    forventet: [{dok: delegeringsreglementet, paragraf: "1-6"}, {dok: kommuneloven, paragraf: "13-1"}]
+  - sporsmal: Hvem innstiller i saker til kommunestyret i Vennesla?
+    sett: kontroll
+    forventet: [{dok: delegeringsreglementet, paragraf: "1-3"}, {dok: delegeringsreglementet, paragraf: "4-1"}]
+  - sporsmal: Hvordan behandler Vennesla tap på kundefordringer?
+    sett: kontroll
+    forventet: [{dok: okonomireglementet, seksjon: "Tap på fordringer"}]
+  - sporsmal: Hvordan varsler en ansatt om kritikkverdige forhold?
+    sett: kontroll
+    forventet: [{dok: etiske_retningslinjer, seksjon: "Varsling"}]
+  # Svar bare i veiledere:
+  - sporsmal: På hvilken funksjon føres utgifter til administrasjon?
+    sett: kontroll
+    forventet: [{dok: veileder_kontoplan_kostra, seksjon: "120 Administrasjon"}]
+  - sporsmal: Hva er utvidet egenregi?
+    sett: kontroll
+    forventet: [{dok: anskaffelsesforskriften, paragraf: "3-1"}]
+  - sporsmal: Hvordan skal pensjonsforpliktelser vises i regnskapet?
+    sett: kontroll
+    forventet: [{dok: veileder_brf, seksjon: "pensjonsforpliktelser"}, {dok: budsjett_regnskapsforskriften, paragraf: "3-5"}]

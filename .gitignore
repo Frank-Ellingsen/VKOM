@@ -1,0 +1,19 @@
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Hemmeligheter
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Data skal aldri i versjonskontroll (kan inneholde persondata).
+# Hele mappen er utenfor, slik at nye datamapper ikke blir med ved en feil.
+/data/
+*.duckdb
+*.duckdb.wal
+
+# Claude Code, lokalt
+.claude/settings.local.json

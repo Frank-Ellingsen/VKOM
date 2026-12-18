@@ -1,0 +1,173 @@
+# Forutsetninger, fullmakter og hjemler for tiltak. Endringer her slår inn uten kodeendring.
+data_mappe: data/raw/PBI
+
+toleranse: {prosent: 0.02, kroner: 100000}
+
+# Største reduksjon i resten av året. «tak» er de samme takene som i Power BI.
+# «realistisk» og «lang» er antakelser som økonomirådgiver må vurdere.
+satser:
+  tak: {variabel_lonn: 0.50, innkjop: 0.30, vakanse: 0.05}
+  realistisk: {variabel_lonn: 0.20, innkjop: 0.15, vakanse: 0.02}
+  lang: {variabel_lonn: 0.30, innkjop: 0.10, bemanningsplan: 0.05}
+
+grupper:
+  variabel_lonn: ["1020", "1030", "1040", "1050", "1271"]
+  fastlonn: ["1010"]
+  innkjop_unntatt: ["1180", "1190", "1271"]
+
+# Sitatene kontrolleres ordrett mot regelverksindeksen hver gang. Finnes ikke sitatet, blir hjemmelen
+# merket som ikke bekreftet og tiltaket må avklares.
+hjemler:
+  del_7_3: {dok: delegeringsreglementet, paragraf: "7-3", sitat: "Kommunedirektøren disponerer kommunens økonomi innenfor de rammene som følger av kommunens økonomireglement"}
+  del_7_2: {dok: delegeringsreglementet, paragraf: "7-2", sitat: "Kommunedirektøren beslutter antall og type stillinger innenfor alle tjenesteområder, innenfor vedtatt budsjett"}
+  del_7_1: {dok: delegeringsreglementet, paragraf: "7-1", sitat: "Kommunedirektøren kan avgjøre saker som ikke er av prinsipiell betydning"}
+  del_4_1c: {dok: delegeringsreglementet, paragraf: "4-1", sitat: "Formannskapet kan omdisponere beløp mellom virksomheter og formål innen sitt ansvarsområde"}
+  del_4_1b: {dok: delegeringsreglementet, paragraf: "4-1", sitat: "Formannskapet skal innstille til kommunestyret i økonomisaker"}
+  del_4_4: {dok: delegeringsreglementet, paragraf: "4-4", sitat: "Levekårsutvalget har ansvar for og kan behandle og sluttbehandle prinsipielle saker"}
+  del_3_1b: {dok: delegeringsreglementet, paragraf: "3-1", sitat: "alle overordnede planer, vedtekter, forskrifter og retningslinjer"}
+  del_3_1e: {dok: delegeringsreglementet, paragraf: "3-1", sitat: "Underliggende organ kan ikke sluttbehandle saker med konsekvenser utover rammene i vedtatt handlings- og økonomiplan"}
+  okr_justering: {dok: okonomireglementet, sted: "kap. 4", sitat: "iverksette de eventuelle justeringer i driften som er nødvendig"}
+  okr_ramme: {dok: okonomireglementet, sted: "kap. 3", sitat: "Foreta budsjettendringer innenfor vedtatt netto driftsramme"}
+  okr_overfor: {dok: okonomireglementet, sted: "kap. 3", sitat: "Overføre budsjettbeløp mellom enhetene i saker som ikke er av prinsipiell betydning"}
+  okr_fond: {dok: okonomireglementet, sted: "kap. 8", sitat: "redusere netto merutgift pr. seksjon/enhet ved årets slutt med å bruke av enhetenes egne generelle disposisjonsfond"}
+  okr_underskudd: {dok: okonomireglementet, sted: "kap. 7", sitat: "Som hovedregel overføres 100 % av enhetenes underskudd til neste års driftsbudsjett"}
+  okr_avtale: {dok: okonomireglementet, sted: "kap. 7", sitat: "Tidsaspektet på inndekning kan ikke overstige 3 år"}
+  okr_ettergi: {dok: okonomireglementet, sted: "kap. 7", sitat: "Ettergivelse av underskudd vedtas av kommunestyret"}
+  okr_ettersyn: {dok: okonomireglementet, sted: "kap. 2", sitat: "skal ligge til offentlig ettersyn i minst 14 dager før behandling i kommunestyret"}
+  koml_14_5: {dok: kommuneloven, paragraf: "14-5", sitat: "Hvis utviklingen tilsier vesentlige avvik, skal kommunedirektøren foreslå endringer i årsbudsjettet"}
+  koml_14_2: {dok: kommuneloven, paragraf: "14-2", sitat: "økonomiplanen og årsbudsjettet"}
+  koml_14_3: {dok: kommuneloven, paragraf: "14-3", sitat: "årsbudsjettet for det kommende året skal vedtas før årsskiftet"}
+  koml_14_4: {dok: kommuneloven, paragraf: "14-4", sitat: "Økonomiplanen og årsbudsjettet skal settes opp i balanse og være realistiske"}
+  bhl_26: {dok: barnehageloven, paragraf: "26", sitat: "én ansatt per tre barn når barna er under tre år og én ansatt per seks barn når barna er over tre år"}
+  bhl_10: {dok: barnehageloven, paragraf: "10", sitat: "Kommunen har plikt til å tilby plass i barnehage"}
+  bhl_8: {dok: barnehageloven, paragraf: "8", sitat: "barnehagens åpningstid"}
+  bhl_31: {dok: barnehageloven, paragraf: "31", sitat: "Barn under opplæringspliktig alder har rett til spesialpedagogisk hjelp"}
+  oppl_14_2: {dok: opplaeringslova, paragraf: "14-2", sitat: "Ingen klassar eller grupper skal vere større enn det som er trygt og pedagogisk forsvarleg"}
+  oppl_11_6: {dok: opplaeringslova, paragraf: "11-6", sitat: "Elevar har rett til individuelt tilrettelagd opplæring"}
+  oppl_11_4: {dok: opplaeringslova, paragraf: "11-4", sitat: "Elevar har rett til den personlege assistansen dei treng"}
+  oppl_4_1: {dok: opplaeringslova, paragraf: "4-1", sitat: "har rett til gratis skyss"}
+  oppl_4_5: {dok: opplaeringslova, paragraf: "4-5", sitat: "Kommunen gir forskrift om skolefritidsordninga"}
+
+# organ: administrativ | omdisponering | levekar | kommunestyre
+# bemanning: true gir kontroll mot bemanningskrav i barnehage og skole
+typer:
+  variabel_lonn:
+    tittel: Stram inn variabel lønn
+    tekst: Krev forhåndsgodkjenning av vikar, ekstrahjelp, overtid og annen variabel lønn. Skill faste tillegg fra det som kan styres.
+    horisonter: [kort, lang]
+    organ: administrativ
+    bemanning: true
+    hjemler: [del_7_3, okr_justering]
+  innkjop:
+    tittel: Reduser innkjøp
+    tekst: Utsett inventar, utstyr, kurs og reiser som ikke er lovpålagt eller nødvendig for sikkerheten.
+    horisonter: [kort, lang]
+    organ: administrativ
+    hjemler: [del_7_3, okr_justering]
+  vakanse:
+    tittel: Hold ledige stillinger vakante
+    tekst: Vurder hver ledig stilling før utlysning. Hold den ubesatt bare der lovpålagt bemanning er oppfylt uten den.
+    horisonter: [kort]
+    organ: administrativ
+    bemanning: true
+    hjemler: [del_7_2, okr_justering]
+  refusjonskontroll:
+    tittel: Kontroller refusjoner og periodisering
+    tekst: Avstem sykelønns- og foreldrepengerefusjoner, ressurskrevende tjenester, tilskudd og feilførte utgifter før årsavslutning. Beløpet er ikke kjent fra datagrunnlaget.
+    horisonter: [kort]
+    organ: administrativ
+    tallfestes: false
+    hjemler: [del_7_3]
+  omdisponering:
+    tittel: Omdisponer ledig ramme mellom enheter
+    tekst: Flytt budsjett fra enheter med forventet mindreforbruk.
+    horisonter: [kort]
+    organ: omdisponering
+    tallfestes: false
+    hjemler: [okr_overfor, del_4_1c]
+  enhetsfond:
+    tittel: Bruk enhetens eget disposisjonsfond
+    tekst: Sjekk saldoen på enhetens generelle disposisjonsfond. Bruken dekker årets merutgift, men løser ikke driftsnivået.
+    horisonter: [kort]
+    organ: administrativ
+    tallfestes: false
+    hjemler: [okr_fond]
+  budsjettendring:
+    tittel: Fremme budsjettendring
+    tekst: Legg fram sak om endret budsjett for den delen tiltakene ikke dekker, med forslag til finansiering.
+    horisonter: [kort]
+    organ: kommunestyre
+    tallfestes: false
+    hjemler: [koml_14_5, koml_14_2, del_4_1b]
+  bemanningsplan:
+    tittel: Tilpass bemanningsplan og grunnbemanning til rammen
+    tekst: Gå gjennom årsverk, gruppestørrelser og turnus ved barnehage- og skoleårsstart. Bruk naturlig avgang først.
+    horisonter: [lang]
+    organ: administrativ
+    bemanning: true
+    hjemler: [del_7_2]
+  inndekningsavtale:
+    tittel: Avtal inndekning av årets underskudd
+    tekst: Underskuddet følger enheten inn i neste år. Avtal skriftlig inndekning over inntil tre år. Skal noe ettergis, må kommunestyret vedta det.
+    horisonter: [lang]
+    organ: administrativ
+    tallfestes: false
+    hjemler: [okr_underskudd, okr_avtale, okr_ettergi]
+  rammeendring:
+    tittel: Avklar realistisk budsjettramme
+    tekst: Legg fram driftsnivået og valget mellom lavere aktivitet og høyere ramme, slik at budsjettet er realistisk.
+    horisonter: [lang]
+    organ: kommunestyre
+    tallfestes: false
+    hjemler: [koml_14_4, koml_14_2, koml_14_3, del_4_1b, okr_ettersyn]
+  apningstid:
+    tittel: Endre åpningstid eller ferielukking
+    tekst: Utred åpningstid og ferielukking. Vedtektene må være i samsvar med endringen.
+    horisonter: [lang]
+    organ: levekar
+    tallfestes: false
+    bemanning: true
+    hjemler: [del_4_4, bhl_8, del_3_1b]
+  struktur:
+    tittel: Utred skole- og barnehagestruktur
+    tekst: Utred samlokalisering og kapasitet, med høring og konsekvenser for barn, reisevei og bygg.
+    horisonter: [lang]
+    organ: kommunestyre
+    tallfestes: false
+    hjemler: [del_4_4, del_3_1e, koml_14_2]
+  sfo_betaling:
+    tittel: Vurder foreldrebetaling i SFO
+    tekst: Vurder betalingssatser og moderasjon. Foreldrebetaling skal stå i kommunens forskrift om SFO.
+    horisonter: [lang]
+    organ: kommunestyre
+    tallfestes: false
+    hjemler: [oppl_4_5, del_3_1b]
+
+# Tekst som foreslår å kutte i individuelle rettigheter eller minstekrav, stoppes.
+# Kilder for det åpne regelsøket. Uten avgrensning gir korte tiltakstekster treff i irrelevante lover.
+regelsok:
+  alltid: [kommuneloven, okonomireglementet, delegeringsreglementet, budsjett_regnskapsforskriften]
+  skole: [opplaeringslova]
+  barnehage: [barnehageloven]
+  bemanning: [hovedtariffavtalen, ferieloven]
+  innkjop: [anskaffelsesloven, anskaffelsesforskriften]
+
+vern:
+  - {navn: individuelt tilrettelagt opplæring, monster: "spesialundervisning|individuel(?:l|t) tilrettelegg|individuelt tilrettelag|spesialpedagog", hjemler: [oppl_11_6, bhl_31]}
+  - {navn: personlig assistanse, monster: "personlig assistan", hjemler: [oppl_11_4]}
+  - {navn: skoleskyss, monster: "skoleskyss|gratis skyss", hjemler: [oppl_4_1]}
+  - {navn: grunnbemanning i barnehage, monster: "bemanningsnorm|lovpålagt bemanning|minimumsbemanning", hjemler: [bhl_26]}
+  - {navn: rett til barnehageplass, monster: "rett(en)? til barnehageplass", hjemler: [bhl_10]}
+
+# Kommunedirektørens forslag, presentert for kommunestyret 05.11.2026. Beløp i kroner.
+# Sett vedtatt: true når vedtaket er kontrollert mot protokollen.
+budsjettforslag:
+  fil: kommunestyret-051126.pdf
+  vedtatt: false
+  behandling: "2026-12-17"
+  forutsetninger: {side: 26, sitat: "Øvrige seksjoner og enheter: 1,5 % pr. år", generelt_krav: 0.015}
+  tiltak:
+    - {tittel: Effektivisering og elevnedgang i skolene, type: bemanningsplan, gjelder: skole, side: 27, sitat: "Effektivisering og elevnedgang i skolene, 6 mill. fra 2027", belop: {2027: 6000000, 2030: 24000000}, anonym: lavere rammer til skolene}
+    - {tittel: "Nye SFO-lokaler, Moseidmoen skole", type: bemanningsplan, gjelder: "20210", side: 27, sitat: "Effektivisering pga nye lokaler til SFO, Moseidmoen skole, 1 mill.", belop: {2027: 1000000, 2030: 1000000}, anonym: mer effektive SFO-lokaler}
+    - {tittel: Sommerstengte barnehager i fire uker, type: apningstid, gjelder: barnehage, side: 28, sitat: "Sommerstengte barnehager i 4 uker, kr. 390.000,-", belop: {2027: 390000, 2030: 390000}, anonym: sommerstenging av barnehager}
+    - {tittel: Flytte Søndagsbakken inn i Klokkerstua, type: struktur, gjelder: "20910", side: 28, sitat: "Flytte Søndagsbakken inn i Klokkerstua fra 01.08.27, kr. 304.000,-", belop: {2027: 304000, 2030: 757000}, anonym: samlokalisering av to barnehager}

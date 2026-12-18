@@ -1,0 +1,22 @@
+# Språkmodeller for AI-forslag. Bare summer per enhet med nøytrale nøkler (E1, E2 ...) sendes til modellen,
+# også lokalt. Persondata skal aldri inn her.
+standard: lokal
+leverandorer:
+  lokal:
+    navn: Gemma 4 (lokal)
+    # Eksplisitt adresse: to Ollama-servere lytter på port 11434, og bare [::1] har gemma4.
+    url: http://[::1]:11434
+    modell: gemma4:latest
+    num_ctx: 8192
+    maks_tokens: 1800
+    timeout_sekunder: 1800
+  claude:
+    navn: Claude Opus 5.5 (sky)
+    modell: claude-opus-5-5
+    innsats: medium
+    maks_tokens: 16000
+    timeout_sekunder: 300
+# Antall ganger modellen får erstatte forslag som kontrollen har stanset.
+maks_nye_runder: 1
+logg: data/audit_logs/assistant_audit.jsonl
+resultater: data/anbefalinger

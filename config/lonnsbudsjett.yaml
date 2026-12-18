@@ -1,0 +1,9 @@
+# Lønnsbudsjett for skoler og barnehager (src/database/lonnsbudsjett.py).
+# Satser og kontering per år ligger i lonn_parametre_<år>.csv, ikke her.
+
+# Delbare summer (f.eks. til en LLM) viser ikke grupper med færre stillinger enn dette.
+minste_gruppe: 5
+
+# Kontroll: beregnet lønn hittil i år mot regnskap hittil i år, per ansvar, på kontiene
+# som beregnes fra stillinger. Større avvik tyder på manglende eller feil stillinger.
+kontroll_terskel_prosent: 5

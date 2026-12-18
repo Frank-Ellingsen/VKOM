@@ -1,0 +1,344 @@
+# Kildeliste for regelverkssøket. Hver PDF i data/pdf skal stå her nøyaktig én gang
+# (kontrolleres av tests/test_rag.py).
+#
+# type:        lov | forskrift | lokal | veileder | tariff
+# status:      gjeldende | ikke_i_kraft | utgatt
+# versjon:     dato for versjonen PDF-en gjengir (Lovdata: «Sist endret ... fra»)
+# advarsel:    vises sammen med hvert treff fra kilden
+# alias:       navn som kan brukes i paragrafoppslag, f.eks. «koml § 14-11»
+# innledning:  navn på teksten før første paragraf/artikkel/kapittel, f.eks. «Fortale»
+# inkluder: false krever grunn.
+
+kilder:
+  # --- Lover ------------------------------------------------------------------
+  - fil: Lov om kommuner og fylkeskommuner (kommuneloven) - Lovdata.pdf
+    id: kommuneloven
+    tittel: Kommuneloven
+    type: lov
+    versjon: "2026-01-01"
+    alias: [koml, kommuneloven, kl]
+  - fil: Lov om kommuner og fylkeskommuner (kommuneloven) - Femte del. Økonomi - Lovdata.pdf
+    inkluder: false
+    grunn: Samme lovtekst og versjon som hele kommuneloven
+  - fil: Lov om kommuner og fylkeskommuner (kommuneloven) - Kapittel 16. Kommunenes og fylkeskommunenes rapportering til staten - Lovdata.pdf
+    inkluder: false
+    grunn: Samme lovtekst og versjon som hele kommuneloven
+  - fil: Lov om kommuner og fylkeskommuner (kommuneloven) - Kapittel 28. Statlig kontroll med kommuner og fylkeskommuner med økonomisk ubalanse - Lovdata.pdf
+    inkluder: false
+    grunn: Samme lovtekst og versjon som hele kommuneloven
+  - fil: Lov om offentlige anskaffelser (anskaffelsesloven) - Lovdata.pdf
+    id: anskaffelsesloven
+    tittel: Anskaffelsesloven
+    type: lov
+    versjon: "2016-06-17"
+    advarsel: Opprinnelig kunngjort versjon fra 2016. Senere endringer er ikke med; kontroller mot Lovdata.
+    alias: [loa, anskaffelsesloven]
+  - fil: Lov om merverdiavgift (merverdiavgiftsloven) - Lovdata.pdf
+    id: merverdiavgiftsloven
+    tittel: Merverdiavgiftsloven
+    type: lov
+    versjon: "2026-07-01"
+    alias: [mval, merverdiavgiftsloven, mva-loven]
+  - fil: Lov om behandlingsmåten i forvaltningssaker.pdf
+    id: forvaltningsloven_1967
+    tittel: Forvaltningsloven (1967)
+    type: lov
+    versjon: "2026-01-01"
+    advarsel: Erstattes av ny forvaltningslov (LOV-2025-06-20-81) når den trer i kraft.
+    alias: [fvl, forvaltningsloven]
+  - fil: Lov om saksbehandlingen i offentlig forvaltning (forvaltningsloven) - Lovdata.pdf
+    id: forvaltningsloven_2025
+    tittel: Forvaltningsloven (2025)
+    type: lov
+    status: ikke_i_kraft
+    versjon: "2025-06-20"
+    advarsel: Vedtatt, men ikke i kraft. Ventet ikrafttredelse er 2027; gjeldende lov er forvaltningsloven av 1967.
+    alias: [fvl, forvaltningsloven, ny forvaltningslov]
+  - fil: Lov om rett til innsyn i dokument i offentleg.pdf
+    id: offentleglova
+    tittel: Offentleglova
+    type: lov
+    versjon: "2026-07-01"
+    alias: [offl, offentleglova, offentlighetsloven]
+  - fil: Lov om dokumentasjon og arkiv (arkivlova) - Lovdata.pdf
+    id: arkivlova
+    tittel: Arkivlova
+    type: lov
+    versjon: "2026-01-01"
+    alias: [arkivlova, arkivloven]
+  - fil: Lov om dokumentasjon og arkiv (arkivlova) - Kapittel 2. Forvaltninga av dokumentasjon og arkiv - Lovdata.pdf
+    inkluder: false
+    grunn: Utdrag av arkivlova, som er med i sin helhet
+  - fil: Lov om interkommunale selskaper (IKS-loven).pdf
+    id: iks_loven
+    tittel: IKS-loven
+    type: lov
+    versjon: "2024-01-01"
+    alias: [iksl, iks-loven]
+  - fil: Lov om behandling av personopplysninger (personopplysningsloven) - EUROPAPARLAMENTS- OG RÅDSFORORDNING (EU).pdf
+    id: personvernforordningen
+    tittel: Personvernforordningen (GDPR)
+    type: lov
+    versjon: "2016-04-27"
+    advarsel: Gjelder bare selve forordningen; personopplysningslovens norske paragrafer er ikke med.
+    innledning: Fortale
+    alias: [gdpr, personvernforordningen, pvf]
+  - fil: Lov om digital sikkerhet (digitalsikkerhetsloven) - Lovdata.pdf
+    id: digitalsikkerhetsloven
+    tittel: Digitalsikkerhetsloven
+    type: lov
+    versjon: "2025-10-01"
+    alias: [digitalsikkerhetsloven]
+  - fil: Lov om ferie [ferieloven] - Lovdata.pdf
+    id: ferieloven
+    tittel: Ferieloven
+    type: lov
+    versjon: "2024-01-01"
+    alias: [ferieloven, fl]
+  - fil: Lov om arbeidsmiljø, arbeidstid og stillingsvern mv. (arbeidsmiljøloven) - Lovdata.pdf
+    inkluder: false
+    grunn: Bare innholdsfortegnelsen (2 sider). Last ned hele loven fra Lovdata.
+  - fil: Lov om barnehager (barnehageloven) - Lovdata.pdf
+    id: barnehageloven
+    tittel: Barnehageloven
+    type: lov
+    versjon: "2026-08-01"
+    alias: [bhl, barnehageloven]
+  - fil: Lov om grunnskoleopplæringa og den vidaregåande opplæringa (opplæringslova) - Lovdata.pdf
+    id: opplaeringslova
+    tittel: Opplæringslova
+    type: lov
+    versjon: "2023-06-09"
+    advarsel: Opprinnelig kunngjort versjon fra 2023. Senere endringer er ikke med; kontroller mot Lovdata.
+    alias: [oppll, opplæringslova, opplæringsloven]
+
+  # --- Forskrifter ------------------------------------------------------------
+  - fil: Forskrift om økonomiplan, årsbudsjett, årsregnskap og årsberetning for kommuner og fylkeskommuner mv. (budsjett- og regnskapsforskriften for kommuner og fylkeskommuner mv.) - Lovdata.pdf
+    id: budsjett_regnskapsforskriften
+    tittel: Budsjett- og regnskapsforskriften
+    type: forskrift
+    versjon: "2026-01-01"
+    alias: [brf, budsjett- og regnskapsforskriften, budsjettforskriften, regnskapsforskriften]
+  - fil: Forskrift om økonomiplan, årsbudsjett, årsregnskap og årsberetning for kommuner og fylkeskommuner mv..pdf
+    inkluder: false
+    grunn: Samme forskrift og versjon som budsjett- og regnskapsforskriften
+  - fil: Forskrift om beregning av samlet selvkost for kommunale og fylkeskommunale gebyrer (selvkostforskriften) - Lovdata.pdf
+    id: selvkostforskriften
+    tittel: Selvkostforskriften
+    type: forskrift
+    versjon: "2026-01-01"
+    alias: [selvkostforskriften]
+  - fil: Forskrift om garantier og finans- og gjeldsforvaltning i kommuner og fylkeskommuner - Lovdata.pdf
+    id: finansforskriften
+    tittel: Forskrift om garantier og finans- og gjeldsforvaltning
+    type: forskrift
+    versjon: "2020-01-01"
+    alias: [finansforskriften, garantiforskriften]
+  - fil: Forskrift om minimumsavdrag på lån for kommuner, fylkeskommuner, kommunale og fylkeskommunale foretak, interkommunale samarbeid og interkommunale selskaper - Lovdata.pdf
+    id: avdragsforskriften
+    tittel: Forskrift om minimumsavdrag
+    type: forskrift
+    versjon: "2025-01-01"
+    alias: [avdragsforskriften, minimumsavdragsforskriften]
+  - fil: Forskrift om rapportering fra kommuner og fylkeskommuner mv. (KOSTRA-forskriften) - Lovdata.pdf
+    id: kostra_forskriften
+    tittel: KOSTRA-forskriften
+    type: forskrift
+    versjon: "2026-01-01"
+    alias: [kostra-forskriften, rapporteringsforskriften]
+  - fil: Forskrift om offentlige anskaffelser (anskaffelsesforskriften) - Lovdata.pdf
+    id: anskaffelsesforskriften
+    tittel: Anskaffelsesforskriften
+    type: forskrift
+    versjon: "2026-07-01"
+    alias: [foa, anskaffelsesforskriften]
+  - fil: Forskrift om digital sikkerhet (digitalsikkerhetsforskriften) - Lovdata.pdf
+    id: digitalsikkerhetsforskriften
+    tittel: Digitalsikkerhetsforskriften
+    type: forskrift
+    versjon: "2025-10-01"
+    alias: [digitalsikkerhetsforskriften]
+  - fil: Forskrift om utførelse av arbeid, psykososialt arbeidsmiljø, bruk av arbeidsutstyr og tilhørende tekniske krav (forskrift om utførelse av arbeid) - Lovdata.pdf
+    inkluder: false
+    grunn: Bare innholdsfortegnelsen (2 sider). Last ned hele forskriften fra Lovdata.
+
+  # --- Vennesla kommune -------------------------------------------------------
+  - fil: Delegeringsreglement for Vennesla kommune.PDF
+    id: delegeringsreglementet
+    tittel: Delegeringsreglement for Vennesla kommune
+    type: lokal
+    jurisdiksjon: Vennesla kommune
+    versjon: "2025-10-30"
+    alias: [delegeringsreglementet, delegeringsreglement]
+  - fil: Okonomireglement.pdf
+    id: okonomireglementet
+    tittel: Økonomireglement for Vennesla kommune
+    type: lokal
+    jurisdiksjon: Vennesla kommune
+    versjon: "2018-05-24"
+    advarsel: Vedtatt 2018 og viser delvis til gammel kommunelov (1992), f.eks. § 47. Kontroller mot kommuneloven 2018.
+    alias: [økonomireglementet, økonomireglement]
+  - fil: Reglement for saksbehandling i folkevalgte organer i Vennesla kommune.pdf
+    id: saksbehandlingsreglementet
+    tittel: Reglement for saksbehandling i folkevalgte organer
+    type: lokal
+    jurisdiksjon: Vennesla kommune
+    versjon: "2022-03-31"
+    alias: [saksbehandlingsreglementet]
+  - fil: FOLKEVALGTES ARBEIDSVILKÅR - VEDTATT REGLEMENT 2023.pdf
+    id: folkevalgtes_arbeidsvilkar
+    tittel: Reglement for folkevalgtes arbeidsvilkår
+    type: lokal
+    jurisdiksjon: Vennesla kommune
+    versjon: "2023-06-22"
+    alias: [godtgjørelsesreglementet]
+  - fil: Etiske retningslinjer for folkevalgte og ansatte i Vennesla kommune.pdf
+    id: etiske_retningslinjer
+    tittel: Etiske retningslinjer for folkevalgte og ansatte
+    type: lokal
+    jurisdiksjon: Vennesla kommune
+    advarsel: Vedtaksdato står ikke i dokumentet.
+    alias: [etiske retningslinjer]
+
+  # --- Veiledere --------------------------------------------------------------
+  - fil: veileder-til-budsjett-og-regnskapsforskriften-versjon-til-publisering-host-25.pdf
+    id: veileder_brf
+    tittel: Veileder til budsjett- og regnskapsforskriften (H-2455)
+    type: veileder
+    versjon: "2025-09-19"
+  - fil: veileder-til-kontoplanen-i-kostra-for-2026.pdf
+    id: veileder_kontoplan_kostra
+    tittel: Veileder til kontoplanen i KOSTRA 2026
+    type: veileder
+    versjon: "2026-01-01"
+  - fil: Opplærings-_veiledningsmateriell.pdf
+    inkluder: false
+    grunn: Identisk med veileder til kontoplanen i KOSTRA 2026
+  - fil: kapittel-7-innholdet-i-funksjonene-kommunene.pdf
+    inkluder: false
+    grunn: Utdrag (kapittel 7) av veileder til kontoplanen i KOSTRA 2026
+  - fil: veileder-til-kostra-forskriften.pdf
+    id: veileder_kostra_forskriften
+    tittel: Veileder til KOSTRA-forskriften (H-2463)
+    type: veileder
+    versjon: "2020-05-01"
+    advarsel: Fra 2020. KOSTRA-forskriften er endret senere.
+  - fil: KOSTRA-rapportering 2026.pdf
+    id: kostra_rapportering_2026
+    tittel: KOSTRA-rapportering 2026 (SSB Notater 2026/41)
+    type: veileder
+    versjon: "2026-11-02"
+  - fil: NOT2026-41.pdf
+    inkluder: false
+    grunn: Identisk med KOSTRA-rapportering 2026
+  - fil: Terskelverdier for offentlige anskaffelser _ Anskaffelser.no.pdf
+    id: terskelverdier
+    tittel: Terskelverdier for offentlige anskaffelser (Anskaffelser.no)
+    type: veileder
+  - fil: Anskaffelsesprosessen – hvordan gjøre en anskaffelse _ Anskaffelser.no.pdf
+    id: anskaffelsesprosessen
+    tittel: Anskaffelsesprosessen (Anskaffelser.no)
+    type: veileder
+  - fil: Skriv ut veiledermal _ Anskaffelser.no.pdf
+    inkluder: false
+    grunn: 910 sider og 26 % av all tekst; utsatt til senere fase
+
+  # --- Tariff -----------------------------------------------------------------
+  - fil: hovedtariffavtalen-2026-2028---interaktiv-til-nettsiden.pdf
+    id: hovedtariffavtalen
+    tittel: Hovedtariffavtalen 2026–2028 (KS)
+    type: tariff
+    versjon: "2026-05-01"
+    alias: [hta, hovedtariffavtalen]
+  - fil: Hovedtariffoppgjøret 2026 - iverksetting og kommentarer.pdf
+    id: ks_b_11_2026
+    tittel: KS B-rundskriv B/11-2026 – iverksetting av hovedtariffoppgjøret
+    type: tariff
+    versjon: "2026-06-25"
+  - fil: Garantilønnstabell for KS’ tariffområde.pdf
+    id: garantilonn_ks
+    tittel: Garantilønnstabell for KS’ tariffområde
+    type: tariff
+    versjon: "2026-11-23"
+  - fil: veileder-til-sfs-2201-om-arbeidstid-i-sfo-og-skole.pdf
+    id: veileder_sfs_2201
+    tittel: Veileder til SFS 2201 om arbeidstid i SFO og skole
+    type: tariff
+    advarsel: Utarbeidet etter forhandlingene i 2022. Kontroller mot gjeldende SFS 2201 (2026–2027).
+  - fil: sfs-2201-protokoll-og-avtaletekst-1.1.2026-31.12.2027.pdf
+    inkluder: false
+    grunn: Skannet uten tekstlag; krever OCR
+  - fil: sfs-2213---avtaletekst-01.01.2024-31.12.2025.pdf
+    inkluder: false
+    grunn: Utgått avtale (2024–2025)
+  - fil: vedlegg-1-til-sfs-2213-justert-pr.-010821.pdf
+    inkluder: false
+    grunn: Vedlegg til utgått avtale
+
+  # --- Ikke regelverk ---------------------------------------------------------
+  - fil: 0299_001.pdf
+    inkluder: false
+    grunn: Skannet uten tekstlag; innholdet er ukjent
+  - fil: Datauttrekk.pdf
+    inkluder: false
+    grunn: Arbeidsnotat om dataintegrasjon, ikke regelverk
+  - fil: Framsikt integrasjon.pdf
+    inkluder: false
+    grunn: Systemnotat, ikke regelverk
+  - fil: Framsikt-GAT-Xledger.pdf
+    inkluder: false
+    grunn: Systemnotat, ikke regelverk
+  - fil: Framsikt.pdf
+    inkluder: false
+    grunn: Systemnotat, ikke regelverk
+  - fil: Kostnadsanalyse av oppvekstsektoren i Vennesla - Claude.pdf
+    inkluder: false
+    grunn: KI-generert analyse, ikke en autoritativ kilde
+  - fil: støtteordninger.pdf
+    inkluder: false
+    grunn: KI-generert oversikt, ikke en autoritativ kilde
+  - fil: Fakturering tjenester-utleie.pdf
+    inkluder: false
+    grunn: Utkast til mal (versjon 1.0), ikke vedtatt regelverk
+  - fil: Driftstilskudd og tilskuddsordninger 2026.pdf
+    inkluder: false
+    grunn: Gjelder Kristiansand kommune
+  - fil: Forutsetninger for å lykkes.pdf
+    inkluder: false
+    grunn: Gjelder Kristiansand kommune
+  - fil: Åseral barne- og ungdomskule.pdf
+    inkluder: false
+    grunn: Gjelder Åseral kommune
+  - fil: KOSTRA innrapportering – SSB.pdf
+    inkluder: false
+    grunn: Nettside om innrapporteringsportal, ikke regelverk
+  - fil: Kommunefakta Vennesla – SSB.pdf
+    inkluder: false
+    grunn: Statistikk, ikke regelverk
+  - fil: Globale endringer og bærekraftig utvikling.pdf
+    inkluder: false
+    grunn: Planbakgrunn, ikke regelverk
+  - fil: Rammeverk for kvalitet i Venneslaskolen 2025.pdf
+    inkluder: false
+    grunn: Pedagogisk rammeverk, ikke regelverk
+  - fil: Oppvekt Vennesla.pdf
+    inkluder: false
+    grunn: Analysegrunnlag, ikke regelverk
+  - fil: oppvekst_Vennesla.pdf
+    inkluder: false
+    grunn: Analysegrunnlag, ikke regelverk
+  - fil: barnehagebehovsplan-2025-2034_020225.pdf
+    inkluder: false
+    grunn: Plan, ikke regelverk; inneholder e-postadresser til ansatte
+  - fil: Vedtatt budsjett og økonomiplan 2024-2027, oppdaterte økonomitabeller_2_Vennesla_kommune.pdf
+    inkluder: false
+    grunn: Budsjettdokument, ikke regelverk
+  - fil: kommunestyret-051126.pdf
+    inkluder: false
+    grunn: Presentasjon, ikke regelverk
+  - fil: Slik er Vennesla kommune organisert - Vennesla kommune.pdf
+    inkluder: false
+    grunn: Organisasjonsoversikt med navn på ansatte, ikke regelverk
+  - fil: Rådgiver innen økonomi_Vennesla_Kommune _ FINN.no.pdf
+    inkluder: false
+    grunn: Stillingsannonse
