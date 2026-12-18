@@ -1,5 +1,5 @@
 /// Mappen med undermappene dim og fact. Må slutte med \
-expression DataMappe = "C:\Users\frank\Desktop\kom\data\raw\PBI\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+expression DataMappe = "C:\dev\kom\data\raw\PBI\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
 	lineageTag: 3499c507-f6fc-4da2-bd02-0bd5d2c63547
 
 	annotation PBI_ResultType = Text

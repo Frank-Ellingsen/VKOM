@@ -12,7 +12,7 @@
 All Power BI reports utilize a central 5-dimension Star Schema. Always maintain strict 1-to-many single-directional relationships from Dimension tables (`Dim_*`) to `fact_tbl`.
 
 ### Core Tables & Key Attributes
-Source files: `dim/*.csv` and `fact/fact_tbl.csv` (semicolon-separated, UTF-8). The folder is set by the Power Query parameter `DataMappe`.
+Source files: `data/raw/PBI/dim/*.csv` and `data/raw/PBI/fact/fact_tbl.csv` (semicolon-separated, UTF-8). The folder is set by the Power Query parameter `DataMappe`.
 
 | Table Name | Type | Key | Main Attributes | Description |
 | :--- | :--- | :--- | :--- | :--- |

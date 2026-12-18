@@ -1,4 +1,4 @@
-"""Rapporttall med samme regler som Power BI-modellen i data/raw/PBI.
+"""Rapporttall med samme regler som Power BI-modellen i powerbi/.
 
 Faktatabellen er månedlige øyeblikksbilder: beløpene «hittil i år» er allerede akkumulert, så de leses for én
 måned og summeres aldri over måneder. Avvik = regnskap - budsjett. Positivt avvik er merforbruk.

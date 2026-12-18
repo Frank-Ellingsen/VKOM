@@ -27,6 +27,7 @@ The assistant combines:
 │   │   └── vennesla_okonomi.duckdb # Embedded DuckDB database file
 │   └── vector_db/
 │       └── regelverk.duckdb      # Regulation chunks, keyword index and embeddings
+├── powerbi/                      # Power BI project (PBIP). Reads the CSV files in data/raw/PBI
 ├── src/
 │   ├── database/                 # DuckDB connection managers, ingestion scripts, SQL views
 │   ├── vector_search/            # PDF extraction, chunking, embeddings & hybrid search
