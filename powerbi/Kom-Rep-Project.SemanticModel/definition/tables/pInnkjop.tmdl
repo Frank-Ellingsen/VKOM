@@ -1,0 +1,15 @@
+/// Skyveknapp: reduksjon i innkjøp
+table pInnkjop
+	lineageTag: 844840b5-e708-46a1-80ae-e7067758127d
+
+	column Value
+		dataType: double
+		formatString: 0%
+		lineageTag: d9913319-b9c6-480c-9101-3ba8e11c4429
+		summarizeBy: none
+		sourceColumn: [Value]
+
+	partition pInnkjop = calculated
+		mode: import
+		source = GENERATESERIES(0, 0.3, 0.01)
+

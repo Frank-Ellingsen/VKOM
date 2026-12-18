@@ -1,0 +1,27 @@
+/// Frittstående tabell for fossefallet på tiltakssiden.
+table Tiltakstrinn
+	lineageTag: 227427f2-c47f-47df-ad31-ef59db33c311
+
+	column Nr
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: db1e9499-6a10-46bc-89a8-7a611d09dcd7
+		summarizeBy: none
+		sourceColumn: Nr
+
+	column Trinn
+		dataType: string
+		lineageTag: bfc2efb9-7130-4217-991b-941352ae0c2a
+		summarizeBy: none
+		sourceColumn: Trinn
+		sortByColumn: Nr
+
+	partition Tiltakstrinn = m
+		mode: import
+		source =
+				let
+					Kilde = #table(type table [Nr = Int64.Type, Trinn = text], {{1, "Uten tiltak"}, {2, "Variabel lønn"}, {3, "Innkjøp"}, {4, "Vakanser"}})
+				in
+					Kilde
+

@@ -1,0 +1,186 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 882.34407011107874,
+            "y": 350.22625662113819
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "9b767e8c-5c08-467c-a908-5e36217184b3",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 648.333833183924,
+            "y": 542.0899625647412
+          },
+          "nodeIndex": "Dim_Ansvar",
+          "nodeLineageTag": "5e6270dc-b7c1-4dca-80d1-55ae8372bf37",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 648.34407011107862,
+            "y": 95.726965294287425
+          },
+          "nodeIndex": "Dim_Dato",
+          "nodeLineageTag": "8e7af972-44a6-4de6-a556-0ce25048bb66",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 215.35146764184253,
+            "y": 650.45251324227638
+          },
+          "nodeIndex": "Dim_Funksjon",
+          "nodeLineageTag": "dfaaf3c0-8296-49cf-855b-e86ff79ff295",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 280.76610349397538,
+            "y": -50
+          },
+          "nodeIndex": "Dim_Konto",
+          "nodeLineageTag": "d053748f-c79b-47a7-a436-15788da08ae5",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 300.22679749924293
+          },
+          "nodeIndex": "Dim_Prosjekt",
+          "nodeLineageTag": "c659d985-7208-4a64-9777-07a7ce055203",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 364.15358478205803,
+            "y": 300.24465989392735
+          },
+          "nodeIndex": "fact_tbl",
+          "nodeLineageTag": "b3c9f6ce-f77d-4744-b929-69d2df1b226a",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1116.3440701110787,
+            "y": 436.22625662113819
+          },
+          "nodeIndex": "Prognosemetode",
+          "nodeLineageTag": "d790959f-fe18-40e6-bf8c-77e3e0a1d91e",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1350.3440701110787,
+            "y": 400.22625662113819
+          },
+          "nodeIndex": "pForsinkelse",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1634.3440701110787,
+            "y": 400.22625662113819
+          },
+          "nodeIndex": "pInnkjop",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1918.3440701110787,
+            "y": 400.22625662113819
+          },
+          "nodeIndex": "pVakanse",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2202.3440701110785,
+            "y": 400.22625662113819
+          },
+          "nodeIndex": "pVariabelLonn",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2486.3440701110785,
+            "y": 436.22625662113819
+          },
+          "nodeIndex": "Tiltakstrinn",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

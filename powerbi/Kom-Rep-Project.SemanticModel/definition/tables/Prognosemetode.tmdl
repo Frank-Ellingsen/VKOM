@@ -1,0 +1,27 @@
+/// Frittstående tabell uten relasjoner. Velger metode i Årsprognose per metode.
+table Prognosemetode
+	lineageTag: d790959f-fe18-40e6-bf8c-77e3e0a1d91e
+
+	column Nr
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 092332c4-4536-4bc2-a4e2-faa0708b3d45
+		summarizeBy: none
+		sourceColumn: Nr
+
+	column Metode
+		dataType: string
+		lineageTag: a5594f64-4ac2-4788-bc4e-404dd2ecf363
+		summarizeBy: none
+		sourceColumn: Metode
+		sortByColumn: Nr
+
+	partition Prognosemetode = m
+		mode: import
+		source =
+				let
+					Kilde = #table(type table [Nr = Int64.Type, Metode = text], {{1, "Regnskap + restbudsjett"}, {2, "Lineær framskriving"}, {3, "Normalmåneder (uten juni og juli)"}})
+				in
+					Kilde
+

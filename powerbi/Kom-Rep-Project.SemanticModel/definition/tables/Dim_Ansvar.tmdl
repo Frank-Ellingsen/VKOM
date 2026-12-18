@@ -1,0 +1,81 @@
+/// Ansvarssteder
+table Dim_Ansvar
+	lineageTag: 5e6270dc-b7c1-4dca-80d1-55ae8372bf37
+
+	column Ansvar_Kode
+		dataType: string
+		isHidden
+		isKey
+		lineageTag: ab092a1d-7b9d-44ef-92c6-f7927cecaf95
+		summarizeBy: none
+		sourceColumn: Ansvar_Kode
+
+	column Enhet_Navn
+		dataType: string
+		lineageTag: b38bd808-7616-4a84-9ec3-465db11c1464
+		summarizeBy: none
+		sourceColumn: Enhet_Navn
+
+	column Ansvar_Navn
+		dataType: string
+		lineageTag: c1af3069-34eb-4c91-bb10-20bd213799ab
+		summarizeBy: none
+		sourceColumn: Ansvar_Navn
+
+	column Omrade_Kode
+		dataType: string
+		lineageTag: 673cda29-5180-4945-9f3e-6fde63839f71
+		summarizeBy: none
+		sourceColumn: Omrade_Kode
+
+	column Omrade_Navn
+		dataType: string
+		lineageTag: 3d7925be-6d1a-4d34-982e-bef8ad52bc87
+		summarizeBy: none
+		sourceColumn: Omrade_Navn
+
+	column Omrade_Kode_Navn
+		dataType: string
+		lineageTag: b364b29b-b057-4550-b7a3-ca900507d153
+		summarizeBy: none
+		sourceColumn: Omrade_Kode_Navn
+
+	column Ansvar_Kode_Navn
+		dataType: string
+		lineageTag: 3ba63958-0bda-4c59-a2ac-ce5d2e8fd165
+		summarizeBy: none
+		sourceColumn: Ansvar_Kode_Navn
+
+	column Enhet_Type
+		dataType: string
+		lineageTag: b60b6bbd-2537-4510-9f0b-63adc7077856
+		summarizeBy: none
+		sourceColumn: Enhet_Type
+
+	column Er_Aktiv
+		dataType: boolean
+		lineageTag: 0b6d1e59-1f5d-4d66-9d68-7ffc81a4c901
+		summarizeBy: none
+		sourceColumn: Er_Aktiv
+
+	hierarchy Organisasjon
+		lineageTag: b4807b56-ff0f-454b-a2f3-46b9e29da172
+
+		level Omrade_Navn
+			lineageTag: 8f6c7d50-5cbe-42ed-bc0b-3c1c6bb3904c
+			column: Omrade_Navn
+
+		level Ansvar_Kode_Navn
+			lineageTag: fd6bd3a7-972a-4f03-adeb-86a697ae42e9
+			column: Ansvar_Kode_Navn
+
+	partition Dim_Ansvar = m
+		mode: import
+		source =
+				let
+					Kilde = Csv.Document(File.Contents(DataMappe & "dim\dim_ansvar.csv"), [Delimiter = ";", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Overskrifter = Table.PromoteHeaders(Kilde, [PromoteAllScalars = true]),
+					Typer = Table.TransformColumnTypes(Overskrifter, {{"Ansvar_Kode", type text}, {"Enhet_Navn", type text}, {"Ansvar_Navn", type text}, {"Omrade_Kode", type text}, {"Omrade_Navn", type text}, {"Omrade_Kode_Navn", type text}, {"Ansvar_Kode_Navn", type text}, {"Enhet_Type", type text}, {"Er_Aktiv", type logical}}, "en-US")
+				in
+					Typer
+

@@ -1,0 +1,20 @@
+relationship fact_Ansvar
+	fromColumn: fact_tbl.Ansvar
+	toColumn: Dim_Ansvar.Ansvar_Kode
+
+relationship fact_Funksjon
+	fromColumn: fact_tbl.Funksjon
+	toColumn: Dim_Funksjon.KOSTRA_Funksjon_ID
+
+relationship fact_Konto
+	fromColumn: fact_tbl.Konto
+	toColumn: Dim_Konto.Kontokode_6Siffer
+
+relationship fact_Prosjekt
+	fromColumn: fact_tbl.Prosjekt
+	toColumn: Dim_Prosjekt.Prosjekt_Kode
+
+relationship fact_Dato
+	fromColumn: fact_tbl.Dato
+	toColumn: Dim_Dato.Dato
+

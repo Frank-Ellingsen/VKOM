@@ -17,3 +17,7 @@ __pycache__/
 
 # Claude Code, lokalt
 .claude/settings.local.json
+
+# Power BI: lokale innstillinger og importerte data
+**/.pbi/localSettings.json
+**/.pbi/cache.abf

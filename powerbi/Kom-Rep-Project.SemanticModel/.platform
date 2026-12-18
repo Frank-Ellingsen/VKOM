@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Kom-Rep-Project"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "f6fc86b8-99f9-44e5-8f97-3937f15d395c"
+  }
+}

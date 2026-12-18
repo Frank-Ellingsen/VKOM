@@ -1,0 +1,108 @@
+/// Kalender
+table Dim_Dato
+	lineageTag: 8e7af972-44a6-4de6-a556-0ce25048bb66
+	dataCategory: Time
+
+	column Dato
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: b2df0d53-1772-4f72-b05f-20c0798a5e0b
+		summarizeBy: none
+		sourceColumn: Dato
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column DatoNokkel
+		dataType: int64
+		formatString: 0
+		lineageTag: 2a15d47a-14a4-44d8-bdba-2510daab76b3
+		summarizeBy: none
+		sourceColumn: DatoNokkel
+
+	column Aar
+		dataType: int64
+		formatString: 0
+		lineageTag: 48517c21-6b62-4907-a2ef-a1b72c28e901
+		summarizeBy: none
+		sourceColumn: Aar
+
+	column Kvartal
+		dataType: string
+		lineageTag: 2e1ce7d6-85ef-44be-a337-c2a49a018d78
+		summarizeBy: none
+		sourceColumn: Kvartal
+
+	column Maned
+		dataType: int64
+		formatString: 0
+		lineageTag: f0d935d5-ad4e-4eca-8c86-03d6616fdaa7
+		summarizeBy: none
+		sourceColumn: Maned
+
+	column Maned_Navn
+		dataType: string
+		lineageTag: 407146ee-dc47-4898-9453-555bc3667e51
+		summarizeBy: none
+		sourceColumn: Maned_Navn
+		sortByColumn: Maned
+
+	column PeriodeNokkel
+		dataType: int64
+		formatString: 0
+		lineageTag: 4841a225-6ecf-4faa-99ca-bf2686780fec
+		summarizeBy: none
+		sourceColumn: PeriodeNokkel
+
+	column Aar_Maned
+		dataType: string
+		lineageTag: 4a363fd9-f912-4689-8573-748582c2843a
+		summarizeBy: none
+		sourceColumn: Aar_Maned
+
+	column Uke
+		dataType: int64
+		formatString: 0
+		lineageTag: a0c661a9-7b91-4d69-92b6-510d98200298
+		summarizeBy: none
+		sourceColumn: Uke
+
+	column Ukedag
+		dataType: int64
+		formatString: 0
+		lineageTag: da343708-e859-47e3-a615-56db8d7c8e7d
+		summarizeBy: none
+		sourceColumn: Ukedag
+
+	column Ukedag_Navn
+		dataType: string
+		lineageTag: 8f6fb768-6a56-4cea-83b3-a13d88ec1933
+		summarizeBy: none
+		sourceColumn: Ukedag_Navn
+		sortByColumn: Ukedag
+
+	column Er_Helg
+		dataType: boolean
+		lineageTag: 31e05001-3ce1-404b-8dd7-fae8bd433939
+		summarizeBy: none
+		sourceColumn: Er_Helg
+
+	column Maanedsslutt
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 1c45c85d-1800-44d4-bfe6-55a91ecaa6a4
+		summarizeBy: none
+		sourceColumn: Maanedsslutt
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Dim_Dato = m
+		mode: import
+		source =
+				let
+					Kilde = Csv.Document(File.Contents(DataMappe & "dim\Dim_Dato.csv"), [Delimiter = ";", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Overskrifter = Table.PromoteHeaders(Kilde, [PromoteAllScalars = true]),
+					Typer = Table.TransformColumnTypes(Overskrifter, {{"Dato", type date}, {"DatoNokkel", Int64.Type}, {"Aar", Int64.Type}, {"Kvartal", type text}, {"Maned", Int64.Type}, {"Maned_Navn", type text}, {"PeriodeNokkel", Int64.Type}, {"Aar_Maned", type text}, {"Uke", Int64.Type}, {"Ukedag", Int64.Type}, {"Ukedag_Navn", type text}, {"Er_Helg", type logical}, {"Maanedsslutt", type date}}, "en-US")
+				in
+					Typer
+

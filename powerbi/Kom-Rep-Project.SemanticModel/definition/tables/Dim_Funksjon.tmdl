@@ -1,0 +1,105 @@
+/// KOSTRA-funksjoner
+table Dim_Funksjon
+	lineageTag: dfaaf3c0-8296-49cf-855b-e86ff79ff295
+
+	column KOSTRA_Funksjon_ID
+		dataType: string
+		isHidden
+		isKey
+		lineageTag: 2eebe3ac-baec-4ceb-bee7-27e7c792b311
+		summarizeBy: none
+		sourceColumn: KOSTRA_Funksjon_ID
+
+	column KOSTRA_Funksjon_Navn
+		dataType: string
+		lineageTag: 2b7b59ce-b54b-4424-b6be-eb1c7975fd48
+		summarizeBy: none
+		sourceColumn: KOSTRA_Funksjon_Navn
+
+	column Funksjon_Kode_Navn
+		dataType: string
+		lineageTag: 9d6be3be-a61d-4690-9289-eb7b633f934f
+		summarizeBy: none
+		sourceColumn: Funksjon_Kode_Navn
+
+	column KOSTRA_Funksjonsgruppe_Kode
+		dataType: string
+		lineageTag: 912516bf-ba21-4020-8fcd-b53a7a655560
+		summarizeBy: none
+		sourceColumn: KOSTRA_Funksjonsgruppe_Kode
+
+	column KOSTRA_Funksjonsgruppe_Navn
+		dataType: string
+		lineageTag: ba7416fd-9966-4a47-9b0b-d676ed23b58c
+		summarizeBy: none
+		sourceColumn: KOSTRA_Funksjonsgruppe_Navn
+
+	column Funksjonsgruppe_Kode_Navn
+		dataType: string
+		lineageTag: f4c1fbcb-594b-45a8-b688-500f0e2ad77c
+		summarizeBy: none
+		sourceColumn: Funksjonsgruppe_Kode_Navn
+
+	column Tjenesteomrade_Kode
+		dataType: string
+		lineageTag: ea9a6736-60d6-4f36-987f-499ea9c5bd06
+		summarizeBy: none
+		sourceColumn: Tjenesteomrade_Kode
+
+	column Tjenesteomrade_Navn
+		dataType: string
+		lineageTag: 55244e98-ae59-4b63-90db-b8753a677b98
+		summarizeBy: none
+		sourceColumn: Tjenesteomrade_Navn
+
+	column Tjenesteomrade_Kode_Navn
+		dataType: string
+		lineageTag: afb89707-e707-4742-a9df-ae218da94667
+		summarizeBy: none
+		sourceColumn: Tjenesteomrade_Kode_Navn
+
+	column Hovedfunksjon_Kode
+		dataType: string
+		lineageTag: 6fc1741e-1224-46f2-ab97-9c5c3c944fb4
+		summarizeBy: none
+		sourceColumn: Hovedfunksjon_Kode
+
+	column Hovedfunksjon_Navn
+		dataType: string
+		lineageTag: b74cacda-aa06-471c-8797-35045f9b17ed
+		summarizeBy: none
+		sourceColumn: Hovedfunksjon_Navn
+
+	column Hovedfunksjon_Kode_Navn
+		dataType: string
+		lineageTag: 0f1c3e05-7276-4a00-8bab-f7896c42bc4e
+		summarizeBy: none
+		sourceColumn: Hovedfunksjon_Kode_Navn
+
+	column Regnskapsregel_Beskrivelse
+		dataType: string
+		lineageTag: 5554a551-8fa3-4c7c-bb03-26694b8f3fb9
+		summarizeBy: none
+		sourceColumn: Regnskapsregel_Beskrivelse
+
+	hierarchy Funksjonshierarki
+		lineageTag: d2809270-07b0-4922-b36a-34904d983d14
+
+		level Hovedfunksjon_Kode_Navn
+			lineageTag: 26242e86-bb86-4d61-a2e7-42015f5c0c1b
+			column: Hovedfunksjon_Kode_Navn
+
+		level Funksjon_Kode_Navn
+			lineageTag: 77cb3def-645d-4670-a2b9-15a96405edc6
+			column: Funksjon_Kode_Navn
+
+	partition Dim_Funksjon = m
+		mode: import
+		source =
+				let
+					Kilde = Csv.Document(File.Contents(DataMappe & "dim\dim_funksjon.csv"), [Delimiter = ";", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Overskrifter = Table.PromoteHeaders(Kilde, [PromoteAllScalars = true]),
+					Typer = Table.TransformColumnTypes(Overskrifter, {{"KOSTRA_Funksjon_ID", type text}, {"KOSTRA_Funksjon_Navn", type text}, {"Funksjon_Kode_Navn", type text}, {"KOSTRA_Funksjonsgruppe_Kode", type text}, {"KOSTRA_Funksjonsgruppe_Navn", type text}, {"Funksjonsgruppe_Kode_Navn", type text}, {"Tjenesteomrade_Kode", type text}, {"Tjenesteomrade_Navn", type text}, {"Tjenesteomrade_Kode_Navn", type text}, {"Hovedfunksjon_Kode", type text}, {"Hovedfunksjon_Navn", type text}, {"Hovedfunksjon_Kode_Navn", type text}, {"Regnskapsregel_Beskrivelse", type text}}, "en-US")
+				in
+					Typer
+

@@ -1,0 +1,15 @@
+/// Skyveknapp: reduksjon i variabel lønn
+table pVariabelLonn
+	lineageTag: a31ea2cd-5734-4bd1-9975-79ff84d37c4a
+
+	column Value
+		dataType: double
+		formatString: 0%
+		lineageTag: b5e7cde7-a8f5-40de-9a9f-0f540d33523b
+		summarizeBy: none
+		sourceColumn: [Value]
+
+	partition pVariabelLonn = calculated
+		mode: import
+		source = GENERATESERIES(0, 0.5, 0.01)
+

@@ -1,0 +1,32 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DevMode"]
+
+annotation PBI_QueryOrder = ["_Measures","fact_tbl","Dim_Ansvar","Dim_Funksjon","Dim_Konto","Dim_Prosjekt","Dim_Dato","Prognosemetode","Tiltakstrinn","DataMappe"]
+
+ref table _Measures
+ref table fact_tbl
+ref table Dim_Ansvar
+ref table Dim_Funksjon
+ref table Dim_Konto
+ref table Dim_Prosjekt
+ref table Dim_Dato
+ref table Prognosemetode
+ref table pVariabelLonn
+ref table pInnkjop
+ref table pVakanse
+ref table pForsinkelse
+ref table Tiltakstrinn
+
+ref cultureInfo en-US
+

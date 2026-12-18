@@ -1,0 +1,704 @@
+/// Alle DAX-mål
+table _Measures
+	lineageTag: 9b767e8c-5c08-467c-a908-5e36217184b3
+
+	/// Siste månedsslutt i utvalget som har regnskap. Blank når hele utvalget ligger etter siste avsluttede måned.
+	measure Rapportdato =
+			VAR _Forste = MIN ( Dim_Dato[Dato] )
+			VAR _Valgt = MAX ( Dim_Dato[Maanedsslutt] )
+			VAR _Lukket = CALCULATE ( MAX ( fact_tbl[Regnskap_tilgjengelig_tom] ), REMOVEFILTERS () )
+			RETURN
+				IF ( _Forste <= _Lukket, MIN ( _Valgt, _Lukket ) )
+		formatString: yyyy-mm-dd
+		displayFolder: Hjelpemål
+		lineageTag: 30b1322b-0220-4d17-a5ab-b75ea8a8e5e9
+
+	/// Regnskap hittil i år per Rapportdato.
+	measure 'Regnskap HIÅ' =
+			VAR _Dato = [Rapportdato]
+			RETURN
+				CALCULATE (
+					SUM ( fact_tbl[Regnskap hiå. 2026] ),
+					REMOVEFILTERS ( Dim_Dato ),
+					Dim_Dato[Dato] = _Dato
+				)
+		formatString: #,##0 "NOK"
+		displayFolder: Hittil i år
+		lineageTag: 307b8e13-a25b-416b-a606-fb5ed64c59f8
+
+	/// Periodisert budsjett hittil i år per Rapportdato.
+	measure 'Budsjett HIÅ' =
+			VAR _Dato = [Rapportdato]
+			RETURN
+				CALCULATE (
+					SUM ( fact_tbl[Budsjett_HIA] ),
+					REMOVEFILTERS ( Dim_Dato ),
+					Dim_Dato[Dato] = _Dato
+				)
+		formatString: #,##0 "NOK"
+		displayFolder: Hittil i år
+		lineageTag: 22d97d7a-3583-4f9a-8046-93d2c53c4c82
+
+	/// Regnskap minus budsjett. Positivt = merforbruk, negativt = mindreforbruk.
+	measure 'Avvik HIÅ kr' = [Regnskap HIÅ] - [Budsjett HIÅ]
+		formatString: #,##0 "NOK"
+		displayFolder: Hittil i år
+		lineageTag: ee92b12e-5cc5-4d09-9a0a-c17ba0cca913
+
+	/// Regnskap i prosent av periodisert budsjett.
+	measure 'Forbruks %' = DIVIDE ( [Regnskap HIÅ], [Budsjett HIÅ] )
+		formatString: 0.0 %
+		displayFolder: Hittil i år
+		lineageTag: 56f1468d-a8f0-4b00-84f0-5eb98e41220d
+
+	/// Helårsbudsjett, hentet fra én måned fordi det gjentas på alle månedsrader.
+	measure Årsbudsjett =
+			VAR _Dato = MAX ( Dim_Dato[Maanedsslutt] )
+			RETURN
+				CALCULATE (
+					SUM ( fact_tbl[Arsbudsjett] ),
+					REMOVEFILTERS ( Dim_Dato ),
+					Dim_Dato[Dato] = _Dato
+				)
+		formatString: #,##0 "NOK"
+		displayFolder: Helår
+		lineageTag: 92559755-8f9a-4cdb-bba6-3eea52eef7e2
+
+	/// Lineær fremskriving. Tar ikke hensyn til sesongvariasjon, f.eks. feriepenger.
+	measure 'Årsprognose kr' =
+			VAR _Dato = [Rapportdato]
+			RETURN
+				IF ( NOT ISBLANK ( _Dato ), DIVIDE ( [Regnskap HIÅ], MONTH ( _Dato ) ) * 12 )
+		formatString: #,##0 "NOK"
+		displayFolder: Helår
+		lineageTag: 52031686-3284-4611-9169-3e4878eaa6d3
+
+	/// Årsprognose minus årsbudsjett. Positivt = forventet merforbruk.
+	measure 'Forventet Årsavvik kr' =
+			VAR _Prognose = [Årsprognose kr]
+			RETURN
+				IF ( NOT ISBLANK ( _Prognose ), _Prognose - [Årsbudsjett] )
+		formatString: #,##0 "NOK"
+		displayFolder: Helår
+		lineageTag: 5b8bc982-6267-4750-a39e-36c4aa9c18af
+
+	/// Fargekode til betinget formatering: rød ved merforbruk, grønn ved mindreforbruk.
+	measure 'Avvik farge' =
+			VAR _Avvik = [Avvik HIÅ kr]
+			RETURN
+				SWITCH ( TRUE (), ISBLANK ( _Avvik ), BLANK (), _Avvik > 0, "#C00000", _Avvik < 0, "#2E7D32", "#595959" )
+		displayFolder: Hjelpemål
+		lineageTag: aff076db-0f6a-490f-9c00-5eb2c1eceb0a
+
+	/// Avvik i prosent av budsjett hittil i år. Positivt = merforbruk.
+	measure 'Avvik %' = DIVIDE ( [Avvik HIÅ kr], ABS ( [Budsjett HIÅ] ) )
+		formatString: 0.0 %
+		displayFolder: Hittil i år
+		lineageTag: 5d50d3b3-433a-4eee-a694-2f7dd5b9bee5
+
+	/// Merforbruk inntil denne andelen gir gul status.
+	measure 'RAG Toleranse %' = 0.02
+		formatString: 0.0 %
+		displayFolder: RAG
+		lineageTag: b04b1834-6ef9-4577-b68d-c14fa8417b9d
+
+	/// Merforbruk inntil dette beløpet gir gul status.
+	measure 'RAG Toleranse kr' = 100000
+		formatString: #,##0 "NOK"
+		displayFolder: RAG
+		lineageTag: 47e9622d-f8ae-4605-b56a-5a985c9db433
+
+	/// Grønn: ikke merforbruk. Gul: merforbruk innenfor en av toleransene. Rød: over begge.
+	measure 'RAG farge' =
+			SWITCH (
+				TRUE (),
+				ISBLANK ( [Avvik HIÅ kr] ), "#CCCCCC",
+				[Avvik HIÅ kr] <= 0, "#2E7D32",
+				[Avvik %] <= [RAG Toleranse %] || [Avvik HIÅ kr] <= [RAG Toleranse kr], "#FBC02D",
+				"#C62828"
+			)
+		displayFolder: RAG
+		lineageTag: 59d7971a-9cbe-4eea-8ae8-6df16efdf239
+
+	/// Samme regel som RAG farge, som tekst.
+	measure 'RAG status' =
+			SWITCH (
+				TRUE (),
+				ISBLANK ( [Avvik HIÅ kr] ), "Ingen data",
+				[Avvik HIÅ kr] <= 0, "Grønn",
+				[Avvik %] <= [RAG Toleranse %] || [Avvik HIÅ kr] <= [RAG Toleranse kr], "Gul",
+				"Rød"
+			)
+		displayFolder: RAG
+		lineageTag: 4ee3d5bf-9811-4e59-9ec7-aac86faa1956
+
+	/// Valgt periode, enhet, funksjon og konto.
+	measure 'Narrativ kontekst' =
+			VAR _Ansvar =
+				IF (
+					NOT ISFILTERED ( Dim_Ansvar ),
+					"Alle enheter",
+					IF (
+						COUNTROWS ( VALUES ( Dim_Ansvar[Enhet_Navn] ) ) <= 3,
+						CONCATENATEX ( VALUES ( Dim_Ansvar[Enhet_Navn] ), Dim_Ansvar[Enhet_Navn], ", ", Dim_Ansvar[Enhet_Navn], ASC ),
+						COUNTROWS ( VALUES ( Dim_Ansvar[Enhet_Navn] ) ) & " enheter valgt"
+					)
+				)
+			VAR _Funksjon =
+				IF (
+					NOT ISFILTERED ( Dim_Funksjon ),
+					"Alle funksjoner",
+					IF (
+						COUNTROWS ( VALUES ( Dim_Funksjon[Funksjon_Kode_Navn] ) ) <= 3,
+						CONCATENATEX ( VALUES ( Dim_Funksjon[Funksjon_Kode_Navn] ), Dim_Funksjon[Funksjon_Kode_Navn], ", ", Dim_Funksjon[Funksjon_Kode_Navn], ASC ),
+						COUNTROWS ( VALUES ( Dim_Funksjon[Funksjon_Kode_Navn] ) ) & " funksjoner valgt"
+					)
+				)
+			VAR _Konto =
+				IF (
+					NOT ISFILTERED ( Dim_Konto ),
+					"Alle kontoer",
+					IF (
+						COUNTROWS ( VALUES ( Dim_Konto[Konto_Kode_Navn] ) ) <= 3,
+						CONCATENATEX ( VALUES ( Dim_Konto[Konto_Kode_Navn] ), Dim_Konto[Konto_Kode_Navn], ", ", Dim_Konto[Konto_Kode_Navn], ASC ),
+						COUNTROWS ( VALUES ( Dim_Konto[Konto_Kode_Navn] ) ) & " kontoer valgt"
+					)
+				)
+			RETURN
+				IF (
+					ISBLANK ( [Rapportdato] ),
+					"Ingen regnskapstall for valgt periode.",
+					"Per " & FORMAT ( [Rapportdato], "dd.MM.yyyy" ) & UNICHAR ( 10 )
+						& "Enhet: " & _Ansvar & UNICHAR ( 10 )
+						& "Funksjon: " & _Funksjon & UNICHAR ( 10 )
+						& "Konto: " & _Konto
+				)
+		displayFolder: Narrativ
+		lineageTag: 186294c9-7dfd-4168-a7e8-cd5e83411feb
+
+	/// Regnskap, budsjett og avvik hittil i år i tekst.
+	measure 'Narrativ hovedstatus' =
+			VAR _Avvik = [Avvik HIÅ kr]
+			VAR _Type =
+				SWITCH (
+					TRUE (),
+					_Avvik > 0, "et merforbruk på " & FORMAT ( ABS ( _Avvik ) / 1000, "#,##0", "nb-NO" ) & " kNOK",
+					_Avvik < 0, "et mindreforbruk på " & FORMAT ( ABS ( _Avvik ) / 1000, "#,##0", "nb-NO" ) & " kNOK",
+					"ingen avvik"
+				)
+			RETURN
+				IF (
+					NOT ISBLANK ( [Rapportdato] ),
+					"Regnskapet er " & FORMAT ( [Regnskap HIÅ] / 1000, "#,##0", "nb-NO" ) & " kNOK"
+						& " mot et periodisert budsjett på " & FORMAT ( [Budsjett HIÅ] / 1000, "#,##0", "nb-NO" ) & " kNOK"
+						& ". Det gir " & _Type
+						& " (forbruk " & FORMAT ( [Forbruks %] * 100, "0.0", "nb-NO" ) & " %, status " & LOWER ( [RAG status] ) & ")."
+				)
+		displayFolder: Narrativ
+		lineageTag: f281b7f2-0c64-44c5-92a8-78a5650dba04
+
+	/// De tre enhetene med størst merforbruk.
+	measure 'Narrativ topp 3 enheter' =
+			VAR _Topp =
+				TOPN ( 3, FILTER ( VALUES ( Dim_Ansvar[Enhet_Navn] ), [Avvik HIÅ kr] > 0 ), [Avvik HIÅ kr], DESC )
+			VAR _Liste =
+				CONCATENATEX (
+					_Topp,
+					"- " & Dim_Ansvar[Enhet_Navn] & ": " & FORMAT ( ABS ( [Avvik HIÅ kr] ) / 1000, "#,##0", "nb-NO" ) & " kNOK",
+					UNICHAR ( 10 ),
+					[Avvik HIÅ kr], DESC
+				)
+			RETURN
+				IF (
+					NOT ISBLANK ( [Rapportdato] ),
+					"Størst merforbruk per enhet:" & UNICHAR ( 10 ) & IF ( ISEMPTY ( _Topp ), "Ingen enheter har merforbruk.", _Liste )
+				)
+		displayFolder: Narrativ
+		lineageTag: 461cadd1-ee0a-49f2-b7f9-0dd8b8e430c6
+
+	/// De tre funksjonene med størst merforbruk.
+	measure 'Narrativ topp 3 funksjoner' =
+			VAR _Topp =
+				TOPN ( 3, FILTER ( VALUES ( Dim_Funksjon[Funksjon_Kode_Navn] ), [Avvik HIÅ kr] > 0 ), [Avvik HIÅ kr], DESC )
+			VAR _Liste =
+				CONCATENATEX (
+					_Topp,
+					"- " & Dim_Funksjon[Funksjon_Kode_Navn] & ": " & FORMAT ( ABS ( [Avvik HIÅ kr] ) / 1000, "#,##0", "nb-NO" ) & " kNOK",
+					UNICHAR ( 10 ),
+					[Avvik HIÅ kr], DESC
+				)
+			RETURN
+				IF (
+					NOT ISBLANK ( [Rapportdato] ),
+					"Størst merforbruk per funksjon:" & UNICHAR ( 10 ) & IF ( ISEMPTY ( _Topp ), "Ingen funksjoner har merforbruk.", _Liste )
+				)
+		displayFolder: Narrativ
+		lineageTag: 6a0125c6-7fd1-45a8-ad09-92d8997bf4d9
+
+	/// De tre kontoene med størst merforbruk.
+	measure 'Narrativ topp 3 kontoer' =
+			VAR _Topp =
+				TOPN ( 3, FILTER ( VALUES ( Dim_Konto[Konto_Kode_Navn] ), [Avvik HIÅ kr] > 0 ), [Avvik HIÅ kr], DESC )
+			VAR _Liste =
+				CONCATENATEX (
+					_Topp,
+					"- " & Dim_Konto[Konto_Kode_Navn] & ": " & FORMAT ( ABS ( [Avvik HIÅ kr] ) / 1000, "#,##0", "nb-NO" ) & " kNOK",
+					UNICHAR ( 10 ),
+					[Avvik HIÅ kr], DESC
+				)
+			RETURN
+				IF (
+					NOT ISBLANK ( [Rapportdato] ),
+					"Størst merforbruk per konto:" & UNICHAR ( 10 ) & IF ( ISEMPTY ( _Topp ), "Ingen kontoer har merforbruk.", _Liste )
+				)
+		displayFolder: Narrativ
+		lineageTag: 4160b539-c9c0-40cf-990f-03a029df3bb1
+
+	/// Lineær årsprognose og nødvendig innsparing per gjenstående måned.
+	measure 'Narrativ prognose' =
+			VAR _Avvik = [Forventet Årsavvik kr]
+			VAR _Igjen = 12 - MONTH ( [Rapportdato] )
+			VAR _Tiltak =
+				IF (
+					_Avvik > 0 && _Igjen > 0,
+					" Balanse ved årsslutt krever " & FORMAT ( DIVIDE ( ABS ( _Avvik ), _Igjen ) / 1000, "#,##0", "nb-NO" ) & " kNOK"
+						& " lavere forbruk per måned enn framskrevet i de " & _Igjen & " gjenstående månedene."
+				)
+			RETURN
+				IF (
+					NOT ISBLANK ( [Rapportdato] ),
+					"Lineær framskriving gir " & FORMAT ( [Årsprognose kr] / 1000, "#,##0", "nb-NO" ) & " kNOK"
+						& " mot et årsbudsjett på " & FORMAT ( [Årsbudsjett] / 1000, "#,##0", "nb-NO" ) & " kNOK"
+						& IF ( _Avvik > 0, ", et forventet merforbruk på ", ", et forventet mindreforbruk på " )
+						& FORMAT ( ABS ( _Avvik ) / 1000, "#,##0", "nb-NO" ) & " kNOK" & "." & _Tiltak
+						& " Framskrivingen tar ikke hensyn til sesongvariasjon."
+				)
+		displayFolder: Narrativ
+		lineageTag: c8d87be3-abc4-4990-9423-3eb72bd6a05f
+
+	/// Alle narrativmålene i ett tekstkort.
+	measure 'Narrativ samlet' =
+			VAR _Skille = UNICHAR ( 10 ) & UNICHAR ( 10 )
+			RETURN
+				IF (
+					ISBLANK ( [Rapportdato] ),
+					"Ingen regnskapstall for valgt periode.",
+					[Narrativ kontekst] & _Skille
+						& [Narrativ hovedstatus] & _Skille
+						& [Narrativ topp 3 enheter] & _Skille
+						& [Narrativ topp 3 funksjoner] & _Skille
+						& [Narrativ topp 3 kontoer] & _Skille
+						& [Narrativ prognose]
+				)
+		displayFolder: Narrativ
+		lineageTag: 38ce22a2-5ad2-4240-b30a-4b029b23b6dd
+
+	/// Tekstfarge som er lesbar oppå RAG farge.
+	measure 'RAG tekstfarge' = IF ( [RAG status] IN { "Grønn", "Rød" }, "#FFFFFF", "#242424" )
+		displayFolder: RAG
+		lineageTag: a641ccf5-95f3-478e-b044-629bdaeab322
+
+	/// Kort tekst til rapportsiden: hovedstatus, topp 3 kontoer og prognose.
+	measure 'Narrativ kort' =
+			VAR _Skille = UNICHAR ( 10 ) & UNICHAR ( 10 )
+			RETURN
+				IF (
+					ISBLANK ( [Rapportdato] ),
+					"Ingen regnskapstall for valgt periode.",
+					"Per " & FORMAT ( [Rapportdato], "dd.MM.yyyy" ) & ": " & [Narrativ hovedstatus] & _Skille
+						& [Narrativ topp 3 kontoer] & _Skille
+						& [Narrativ prognose]
+				)
+		displayFolder: Narrativ
+		lineageTag: a853a9f9-6d85-4964-b3b3-39503c0da512
+
+	/// Siste avsluttede måned, uavhengig av filtre.
+	measure 'Siste regnskapsdato' = CALCULATE ( MAX ( fact_tbl[Regnskap_tilgjengelig_tom] ), REMOVEFILTERS () )
+		formatString: yyyy-mm-dd
+		displayFolder: Hjelpemål
+		lineageTag: 50cb3ed1-15c8-483e-91eb-1b3031dc22b5
+
+	/// Periodisert budsjett for måneden alene.
+	measure 'Budsjett måned' = SUM ( fact_tbl[Periodisert_Budsjett] )
+		formatString: #,##0 "NOK"
+		displayFolder: Måned
+		lineageTag: d5f35d3d-5061-4565-8206-ebb5c88a6672
+
+	/// Regnskap for måneden alene. Blank etter siste avsluttede måned.
+	measure 'Regnskap måned' =
+			VAR _Slutt = MAX ( Dim_Dato[Maanedsslutt] )
+			VAR _Naa = CALCULATE ( SUM ( fact_tbl[Regnskap hiå. 2026] ), REMOVEFILTERS ( Dim_Dato ), Dim_Dato[Dato] = _Slutt )
+			VAR _Forrige =
+				IF ( MONTH ( _Slutt ) > 1, CALCULATE ( SUM ( fact_tbl[Regnskap hiå. 2026] ), REMOVEFILTERS ( Dim_Dato ), Dim_Dato[Dato] = EOMONTH ( _Slutt, -1 ) ) )
+			RETURN
+				IF ( _Slutt <= [Siste regnskapsdato], _Naa - _Forrige )
+		formatString: #,##0 "NOK"
+		displayFolder: Måned
+		lineageTag: 99d5482b-c067-4b99-896b-9b80dd704433
+
+	/// Akkumulert avvik fra siste avsluttede måned og ut året ved lineær framskriving.
+	measure 'Avvik framskrevet' =
+			VAR _Slutt = MAX ( Dim_Dato[Maanedsslutt] )
+			VAR _Lukket = [Siste regnskapsdato]
+			VAR _Regnskap = CALCULATE ( SUM ( fact_tbl[Regnskap hiå. 2026] ), REMOVEFILTERS ( Dim_Dato ), Dim_Dato[Dato] = _Lukket )
+			VAR _Budsjett = CALCULATE ( SUM ( fact_tbl[Budsjett_HIA] ), REMOVEFILTERS ( Dim_Dato ), Dim_Dato[Dato] = _Slutt )
+			RETURN
+				IF (
+					_Slutt >= _Lukket && YEAR ( _Slutt ) = YEAR ( _Lukket ),
+					DIVIDE ( _Regnskap, MONTH ( _Lukket ) ) * MONTH ( _Slutt ) - _Budsjett
+				)
+		formatString: #,##0 "NOK"
+		displayFolder: Prognose
+		lineageTag: 6efdd87b-be13-44ef-91d8-9a13928271c1
+
+	/// Regnskap hittil i år pluss budsjettet for resten av året. Forutsetter at resten av året går i balanse.
+	measure 'Prognose restbudsjett' = IF ( NOT ISBLANK ( [Rapportdato] ), [Regnskap HIÅ] + [Årsbudsjett] - [Budsjett HIÅ] )
+		formatString: #,##0 "NOK"
+		displayFolder: Prognose
+		lineageTag: 292f5d88-715e-4404-a652-dd634d37a85a
+
+	/// Regnskap hittil i år pluss månedssnitt for resten av året. Juni (feriepenger) og juli (ferie) er utelatt fra snittet.
+	measure 'Prognose normalmåneder' =
+			VAR _Dato = [Rapportdato]
+			VAR _Maaneder =
+				CALCULATETABLE (
+					VALUES ( Dim_Dato[Maanedsslutt] ),
+					REMOVEFILTERS ( Dim_Dato ),
+					Dim_Dato[Aar] = YEAR ( _Dato ),
+					Dim_Dato[Dato] <= _Dato
+				)
+			VAR _Normale = FILTER ( _Maaneder, NOT ( MONTH ( Dim_Dato[Maanedsslutt] ) IN { 6, 7 } ) )
+			VAR _Snitt =
+				AVERAGEX (
+					_Normale,
+					VAR _Slutt = Dim_Dato[Maanedsslutt]
+					RETURN
+						CALCULATE ( [Regnskap måned], REMOVEFILTERS ( Dim_Dato ), Dim_Dato[Maanedsslutt] = _Slutt )
+				)
+			RETURN
+				IF ( NOT ISBLANK ( _Dato ), [Regnskap HIÅ] + _Snitt * ( 12 - MONTH ( _Dato ) ) )
+		formatString: #,##0 "NOK"
+		displayFolder: Prognose
+		lineageTag: 6f58107a-dc9a-431f-8647-51561be1d432
+
+	/// Årsprognose for valgt rad i Prognosemetode.
+	measure 'Årsprognose per metode' =
+			SWITCH (
+				SELECTEDVALUE ( Prognosemetode[Nr] ),
+				1, [Prognose restbudsjett],
+				2, [Årsprognose kr],
+				3, [Prognose normalmåneder]
+			)
+		formatString: #,##0 "NOK"
+		displayFolder: Prognose
+		lineageTag: 56486aa3-c4eb-40a4-85e1-e39b92d98e5b
+
+	/// Årsprognose minus årsbudsjett for valgt metode. Positivt = merforbruk.
+	measure 'Årsavvik per metode' =
+			VAR _Prognose = [Årsprognose per metode]
+			RETURN
+				IF ( NOT ISBLANK ( _Prognose ), _Prognose - [Årsbudsjett] )
+		formatString: #,##0 "NOK"
+		displayFolder: Prognose
+		lineageTag: 0717f8ce-bb42-4d43-a436-922fe072154b
+
+	/// Forventet årsavvik (lineært) i prosent av årsbudsjettet.
+	measure 'Forventet årsavvik %' = DIVIDE ( [Forventet Årsavvik kr], ABS ( [Årsbudsjett] ) )
+		formatString: 0.0 %
+		displayFolder: Prognose
+		lineageTag: 0eff6db5-148a-43d3-bf7b-17b97435546b
+
+	/// Lavere forbruk per gjenstående måned som trengs for balanse, mot lineær framskriving. Blank uten forventet merforbruk.
+	measure 'Nødvendig innsparing per måned' =
+			VAR _Avvik = [Forventet Årsavvik kr]
+			VAR _Igjen = 12 - MONTH ( [Rapportdato] )
+			RETURN
+				IF ( _Avvik > 0 && _Igjen > 0, DIVIDE ( _Avvik, _Igjen ) )
+		formatString: #,##0 "NOK"
+		displayFolder: Prognose
+		lineageTag: 9567735b-a95d-42e7-a934-a96c6d6f257c
+
+	/// Navnet på valgt enhet, eller en oppfordring om å velge én.
+	measure 'Valgt enhet' = IF ( HASONEVALUE ( Dim_Ansvar[Ansvar_Kode_Navn] ), SELECTEDVALUE ( Dim_Ansvar[Ansvar_Kode_Navn] ), "Alle enheter: velg én enhet" )
+		displayFolder: Hjelpemål
+		lineageTag: d2eb3d08-e316-4262-b8f4-f4c9b1b2c7c5
+
+	/// Valgt reduksjon på skyveknappen.
+	measure 'Valgt variabel lønn %' = IF ( ISFILTERED ( pVariabelLonn[Value] ), MAX ( pVariabelLonn[Value] ), 0 )
+		formatString: 0.0 %
+		displayFolder: Tiltak\Valg
+		lineageTag: 55da9f63-2162-4b6d-a02f-7199277a9dd8
+
+	/// Valgt reduksjon på skyveknappen.
+	measure 'Valgt innkjøp %' = IF ( ISFILTERED ( pInnkjop[Value] ), MAX ( pInnkjop[Value] ), 0 )
+		formatString: 0.0 %
+		displayFolder: Tiltak\Valg
+		lineageTag: adc4a9e9-99ba-4606-ab14-609b3b2010cf
+
+	/// Valgt vakanse på skyveknappen, i prosent av fastlønn.
+	measure 'Valgt vakanse %' = IF ( ISFILTERED ( pVakanse[Value] ), MAX ( pVakanse[Value] ), 0 )
+		formatString: 0.0 %
+		displayFolder: Tiltak\Valg
+		lineageTag: 42661fd6-73bb-4bed-8827-b1ebc6fff090
+
+	/// Tak for anbefalt reduksjon. Forutsetning som kan endres.
+	measure 'Maks variabel lønn %' = 0.5
+		formatString: 0.0 %
+		displayFolder: Tiltak\Forutsetninger
+		lineageTag: 75fa7641-f040-4460-8591-4cb3fe2eaa08
+
+	/// Tak for anbefalt reduksjon. Forutsetning som kan endres.
+	measure 'Maks innkjøp %' = 0.3
+		formatString: 0.0 %
+		displayFolder: Tiltak\Forutsetninger
+		lineageTag: 279dced9-827d-423f-b1c1-d76b5325918c
+
+	/// Tak for anbefalt vakanse. Forutsetning som kan endres.
+	measure 'Maks vakanse %' = 0.05
+		formatString: 0.0 %
+		displayFolder: Tiltak\Forutsetninger
+		lineageTag: cd58f508-e83b-4d6e-801b-4ac6dfd1cd7d
+
+	/// Måneder igjen av året der tiltakene virker, etter valgt forsinkelse.
+	measure Tiltaksmåneder = IF ( NOT ISBLANK ( [Rapportdato] ), MAX ( 0, 12 - MONTH ( [Rapportdato] ) - IF ( ISFILTERED ( pForsinkelse[Value] ), MAX ( pForsinkelse[Value] ), 0 ) ) )
+		formatString: 0
+		displayFolder: Tiltak\Forutsetninger
+		lineageTag: 9d2c4b3b-5899-4336-ad1e-46980e73cb05
+
+	/// Snitt per måned: vikar, ekstrahjelp, overtid, annen lønn og innleid vikar (art 1020, 1030, 1040, 1050, 1271).
+	measure 'Grunnlag variabel lønn' = DIVIDE ( CALCULATE ( [Regnskap HIÅ], Dim_Konto[KOSTRA_Art_4Siffer] IN { "1020", "1030", "1040", "1050", "1271" } ), MONTH ( [Rapportdato] ) )
+		formatString: #,##0 "NOK"
+		displayFolder: Tiltak\Grunnlag
+		lineageTag: 545a9728-82b4-4dab-8ee7-3b3d34fdd7b6
+
+	/// Snitt per måned: varer og tjenester uten strøm, leie og innleid vikar.
+	measure 'Grunnlag innkjøp' = DIVIDE ( CALCULATE ( [Regnskap HIÅ], Dim_Konto[Hovedkategori_Navn] = "Kjøp av varer og tjenester", NOT ( Dim_Konto[KOSTRA_Art_4Siffer] IN { "1180", "1190", "1271" } ) ), MONTH ( [Rapportdato] ) )
+		formatString: #,##0 "NOK"
+		displayFolder: Tiltak\Grunnlag
+		lineageTag: 72d8b907-1af4-417c-ae59-96b5f7c27af2
+
+	/// Snitt per måned: fastlønn (art 1010). Pensjon og arbeidsgiveravgift er ikke med.
+	measure 'Grunnlag fastlønn' = DIVIDE ( CALCULATE ( [Regnskap HIÅ], Dim_Konto[KOSTRA_Art_4Siffer] = "1010" ), MONTH ( [Rapportdato] ) )
+		formatString: #,##0 "NOK"
+		displayFolder: Tiltak\Grunnlag
+		lineageTag: dad67694-f6c6-474a-b611-c2d1e3056eec
+
+	/// Innsparing med valgt reduksjon.
+	measure 'Sim. variabel lønn kr' = [Grunnlag variabel lønn] * [Valgt variabel lønn %] * [Tiltaksmåneder]
+		formatString: #,##0 "NOK"
+		displayFolder: Tiltak\Simulert
+		lineageTag: f6616c0e-477d-4f54-ad67-3cf88dec9bfb
+
+	/// Innsparing med valgt reduksjon.
+	measure 'Sim. innkjøp kr' = [Grunnlag innkjøp] * [Valgt innkjøp %] * [Tiltaksmåneder]
+		formatString: #,##0 "NOK"
+		displayFolder: Tiltak\Simulert
+		lineageTag: 1e983a3e-1c6e-4dfe-9fc2-82b07b1a360d
+
+	/// Innsparing med valgt vakanse.
+	measure 'Sim. vakanse kr' = [Grunnlag fastlønn] * [Valgt vakanse %] * [Tiltaksmåneder]
+		formatString: #,##0 "NOK"
+		displayFolder: Tiltak\Simulert
+		lineageTag: 1a20e53e-862b-43c6-9433-3745f98fabc5
+
+	/// Sum av de valgte tiltakene.
+	measure 'Simulert innsparing' = [Sim. variabel lønn kr] + [Sim. innkjøp kr] + [Sim. vakanse kr]
+		formatString: #,##0 "NOK"
+		displayFolder: Tiltak\Simulert
+		lineageTag: c7ecd680-a427-4f66-bf8c-9332d0ebcb47
+
+	/// Forventet årsavvik etter valgte tiltak. Positivt = merforbruk.
+	measure 'Simulert årsavvik' = [Forventet Årsavvik kr] - [Simulert innsparing]
+		formatString: #,##0 "NOK"
+		displayFolder: Tiltak\Simulert
+		lineageTag: b26e1f01-cf36-457d-b0b9-e49c5ffd5d2d
+
+	/// Rød ved merforbruk, grønn ved balanse eller mindreforbruk.
+	measure 'Simulert årsavvik farge' = IF ( [Simulert årsavvik] > 0.5, "#C00000", "#2E7D32" )
+		displayFolder: Tiltak\Simulert
+		lineageTag: a54bcac1-8c45-4f21-b2cc-803982ff0be6
+
+	/// Verdi per trinn i fossefallet fra forventet avvik til avvik med valgte tiltak.
+	measure 'Tiltakstrinn kr' =
+			SWITCH (
+				SELECTEDVALUE ( Tiltakstrinn[Nr] ),
+				1, [Forventet Årsavvik kr],
+				2, - [Sim. variabel lønn kr],
+				3, - [Sim. innkjøp kr],
+				4, - [Sim. vakanse kr]
+			)
+		formatString: #,##0 "NOK"
+		displayFolder: Tiltak\Simulert
+		lineageTag: 5779ad28-c523-4d93-85bf-f35f5e31f39c
+
+	/// Forventet merforbruk. Hjelpemål som bare skal brukes per enhet.
+	measure 'Behov per enhet' = IF ( NOT ISBLANK ( [Forventet Årsavvik kr] ), MAX ( 0, [Forventet Årsavvik kr] ) )
+		formatString: #,##0 "NOK"
+		displayFolder: Tiltak\Anbefalt
+		lineageTag: 28c2f2ff-7dd1-4d05-8d91-e3aad523c947
+
+	/// Sum av forventet merforbruk per enhet. Mindreforbruk i én enhet trekkes ikke fra en annen.
+	measure 'Behov for innsparing kr' =
+			SUMX (
+				VALUES ( Dim_Ansvar[Ansvar_Kode] ),
+				[Behov per enhet]
+			)
+		formatString: #,##0 "NOK"
+		displayFolder: Tiltak\Anbefalt
+		lineageTag: f80e3707-9dfa-477e-bb5f-2bfc83903b4b
+
+	/// Sum av forventet mindreforbruk per enhet.
+	measure 'Ledig ramme kr' =
+			SUMX (
+				VALUES ( Dim_Ansvar[Ansvar_Kode] ),
+				MAX ( 0, - [Forventet Årsavvik kr] )
+			)
+		formatString: #,##0 "NOK"
+		displayFolder: Tiltak\Anbefalt
+		lineageTag: 4cd8b8ee-00e1-4eb6-aeec-4d6e45b76fe6
+
+	/// Prioritet 1: dekker behovet inntil taket, per enhet.
+	measure 'Anbefalt variabel lønn kr' =
+			SUMX (
+				VALUES ( Dim_Ansvar[Ansvar_Kode] ),
+				VAR _Rest = MAX ( 0, [Behov per enhet] )
+				VAR _Tak = [Grunnlag variabel lønn] * [Maks variabel lønn %] * [Tiltaksmåneder]
+				RETURN
+					IF ( NOT ISBLANK ( [Forventet Årsavvik kr] ), MIN ( _Rest, _Tak ) )
+			)
+		formatString: #,##0 "NOK"
+		displayFolder: Tiltak\Anbefalt
+		lineageTag: a53a7847-885c-49a1-b3c0-7e3fd4e46a41
+
+	/// Prioritet 2: dekker resten inntil taket, per enhet.
+	measure 'Anbefalt innkjøp kr' =
+			SUMX (
+				VALUES ( Dim_Ansvar[Ansvar_Kode] ),
+				VAR _Rest = MAX ( 0, [Behov per enhet] - [Anbefalt variabel lønn kr] )
+				VAR _Tak = [Grunnlag innkjøp] * [Maks innkjøp %] * [Tiltaksmåneder]
+				RETURN
+					IF ( NOT ISBLANK ( [Forventet Årsavvik kr] ), MIN ( _Rest, _Tak ) )
+			)
+		formatString: #,##0 "NOK"
+		displayFolder: Tiltak\Anbefalt
+		lineageTag: 39519659-61e2-4eb9-a8b8-53341f5b2404
+
+	/// Prioritet 3: dekker resten inntil taket, per enhet.
+	measure 'Anbefalt vakanse kr' =
+			SUMX (
+				VALUES ( Dim_Ansvar[Ansvar_Kode] ),
+				VAR _Rest = MAX ( 0, [Behov per enhet] - [Anbefalt variabel lønn kr] - [Anbefalt innkjøp kr] )
+				VAR _Tak = [Grunnlag fastlønn] * [Maks vakanse %] * [Tiltaksmåneder]
+				RETURN
+					IF ( NOT ISBLANK ( [Forventet Årsavvik kr] ), MIN ( _Rest, _Tak ) )
+			)
+		formatString: #,##0 "NOK"
+		displayFolder: Tiltak\Anbefalt
+		lineageTag: 92a84331-c85c-4361-816d-9e7a4f512a8b
+
+	/// Sum av de anbefalte tiltakene.
+	measure 'Anbefalt innsparing kr' = [Anbefalt variabel lønn kr] + [Anbefalt innkjøp kr] + [Anbefalt vakanse kr]
+		formatString: #,##0 "NOK"
+		displayFolder: Tiltak\Anbefalt
+		lineageTag: b4050e5e-8ab6-4aa7-a7d3-7dae10a77e6b
+
+	/// Behov som gjenstår når alle tiltak er på taket.
+	measure 'Udekket behov kr' = [Behov for innsparing kr] - [Anbefalt innsparing kr]
+		formatString: #,##0 "NOK"
+		displayFolder: Tiltak\Anbefalt
+		lineageTag: 65c86aaf-c8ba-4595-8921-8f3cc1d63853
+
+	/// Anbefalt reduksjon i resten av året.
+	measure 'Anbefalt variabel lønn %' = DIVIDE ( [Anbefalt variabel lønn kr], [Grunnlag variabel lønn] * [Tiltaksmåneder] )
+		formatString: 0.0 %
+		displayFolder: Tiltak\Anbefalt
+		lineageTag: e84734da-6703-4ce3-8935-3295afd42d4f
+
+	/// Anbefalt reduksjon i resten av året.
+	measure 'Anbefalt innkjøp %' = DIVIDE ( [Anbefalt innkjøp kr], [Grunnlag innkjøp] * [Tiltaksmåneder] )
+		formatString: 0.0 %
+		displayFolder: Tiltak\Anbefalt
+		lineageTag: c30cf2a9-d22b-4f30-aed6-f039c3c5c39b
+
+	/// Anbefalt vakanse i prosent av fastlønn i resten av året.
+	measure 'Anbefalt vakanse %' = DIVIDE ( [Anbefalt vakanse kr], [Grunnlag fastlønn] * [Tiltaksmåneder] )
+		formatString: 0.0 %
+		displayFolder: Tiltak\Anbefalt
+		lineageTag: 984bfd89-ceec-4b9a-beab-d60a80112121
+
+	/// Skriftlige anbefalinger for å nå null avvik ved årsslutt. Faste regler i DAX, ingen språkmodell.
+	measure 'Anbefalinger EOY' =
+			VAR _Maaneder = [Tiltaksmåneder]
+			VAR _Behov = [Behov for innsparing kr]
+			VAR _Var = [Anbefalt variabel lønn kr]
+			VAR _Innkjop = [Anbefalt innkjøp kr]
+			VAR _Vakanse = [Anbefalt vakanse kr]
+			VAR _Udekket = [Udekket behov kr]
+			VAR _MerVar = CALCULATE ( [Avvik HIÅ kr], Dim_Konto[KOSTRA_Art_4Siffer] IN { "1020", "1030", "1040", "1050", "1271" } )
+			VAR _Ledig = CALCULATE ( [Ledig ramme kr], REMOVEFILTERS ( Dim_Ansvar ) )
+			VAR _Barnehage = CALCULATE ( [Regnskap HIÅ], Dim_Funksjon[KOSTRA_Funksjon_ID] = "201" )
+			VAR _NL = UNICHAR ( 10 )
+			VAR _Skille = _NL & _NL
+			VAR _Maal =
+				"Mål: hver enhet i balanse 31.12." & YEAR ( [Rapportdato] ) & _NL
+					& "Samlet behov: " & FORMAT ( _Behov / 1000, "#,##0", "nb-NO" ) & " kNOK"
+					& IF ( _Maaneder > 0, ", eller " & FORMAT ( DIVIDE ( _Behov, _Maaneder ) / 1000, "#,##0", "nb-NO" ) & " kNOK" & " per måned i " & _Maaneder & " måneder", "" ) & "."
+			VAR _T1 =
+				IF (
+					_Var > 0,
+					_Skille & "1. Variabel lønn: ned " & FORMAT ( [Anbefalt variabel lønn %] * 100, "0.0", "nb-NO" ) & " %" & " = " & FORMAT ( _Var / 1000, "#,##0", "nb-NO" ) & " kNOK" & _NL
+						& "Krev forhåndsgodkjenning av vikar, ekstrahjelp, overtid og annen variabel lønn."
+						& IF ( _MerVar > 0, " Merforbruket her er " & FORMAT ( _MerVar / 1000, "#,##0", "nb-NO" ) & " kNOK" & " hittil i år.", "" )
+				)
+			VAR _T2 =
+				IF (
+					_Innkjop > 0,
+					_Skille & "2. Innkjøp: ned " & FORMAT ( [Anbefalt innkjøp %] * 100, "0.0", "nb-NO" ) & " %" & " = " & FORMAT ( _Innkjop / 1000, "#,##0", "nb-NO" ) & " kNOK" & _NL
+						& "Utsett inventar, utstyr, kurs og reiser som ikke er lovpålagt eller nødvendig for sikkerheten."
+				)
+			VAR _T3 =
+				IF (
+					_Vakanse > 0,
+					_Skille & "3. Vakanser: fastlønn ned " & FORMAT ( [Anbefalt vakanse %] * 100, "0.0", "nb-NO" ) & " %" & " = " & FORMAT ( _Vakanse / 1000, "#,##0", "nb-NO" ) & " kNOK" & _NL
+						& "Hold ledige stillinger ubesatt der lovpålagt bemanning tillater det."
+						& IF ( _Barnehage > 0, " For barnehagene gjelder kravene i barnehageloven §§ 25 og 26.", "" )
+				)
+			VAR _T4 =
+				IF (
+					_Udekket > 0.5,
+					_Skille & "Ikke dekket: " & FORMAT ( _Udekket / 1000, "#,##0", "nb-NO" ) & " kNOK" & _NL
+						& IF (
+							_Ledig > 0.5,
+							"Andre enheter har forventet mindreforbruk på " & FORMAT ( _Ledig / 1000, "#,##0", "nb-NO" ) & " kNOK" & ". Vurder omdisponering, jf. økonomireglementet kap. 3 og delegeringsreglementet § 4-1 c.",
+							"Ingen enheter har forventet mindreforbruk å omdisponere fra."
+						)
+						& " Ved vesentlige avvik skal kommunedirektøren foreslå budsjettendring, jf. kommuneloven § 14-5.",
+					_Skille & "Tiltakene dekker hele behovet innenfor takene."
+				)
+			RETURN
+				SWITCH (
+					TRUE (),
+					ISBLANK ( [Rapportdato] ), "Ingen regnskapstall for valgt periode.",
+					_Behov <= 0.5, "Ingen enheter i utvalget har forventet merforbruk. Fortsett dagens drift, og følg opp periodiseringen månedlig.",
+					_Maaneder = 0, _Maal & _Skille & "Det er ingen måneder igjen der tiltak kan virke i år. Behovet må løses med budsjettendring, jf. kommuneloven § 14-5, eller dekkes inn etter § 14-11.",
+					_Maal & _T1 & _T2 & _T3 & _T4 & _Skille
+						& "Beslutningsstøtte: beregnet fra lineær prognose. Tiltakene må vurderes faglig og godkjennes før de settes i verk."
+				)
+		displayFolder: Tiltak
+		lineageTag: bc7575ea-b466-46ec-b02e-4c943c5734c4
+
+	column Kolonne
+		dataType: string
+		isHidden
+		lineageTag: 42347f8f-f033-4be1-a2ce-e83637bce531
+		summarizeBy: none
+		sourceColumn: Kolonne
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+					Kilde = #table(type table [Kolonne = text], {})
+				in
+					Kilde
+

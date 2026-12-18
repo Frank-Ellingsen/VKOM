@@ -1,0 +1,129 @@
+/// Månedlige øyeblikksbilder. HIA-kolonnene er akkumulert og Arsbudsjett gjentas hver måned: summer aldri over måneder.
+table fact_tbl
+	lineageTag: b3c9f6ce-f77d-4744-b929-69d2df1b226a
+
+	column Ansvar
+		dataType: string
+		isHidden
+		lineageTag: 65579b40-536f-40a6-a255-b9700a886a61
+		summarizeBy: none
+		sourceColumn: Ansvar
+
+	column Funksjon
+		dataType: string
+		isHidden
+		lineageTag: fbc7769b-e54f-4cb6-a407-8618a5ab4ffd
+		summarizeBy: none
+		sourceColumn: Funksjon
+
+	column Prosjekt
+		dataType: string
+		isHidden
+		lineageTag: 48d7446c-ae76-4f1b-b04f-71dbbb7387b5
+		summarizeBy: none
+		sourceColumn: Prosjekt
+
+	column Aktivitet
+		dataType: string
+		isHidden
+		lineageTag: a11f5372-c30a-4311-9436-4e7496fc0c90
+		summarizeBy: none
+		sourceColumn: Aktivitet
+
+	column Konto
+		dataType: string
+		isHidden
+		lineageTag: 615f55c4-fed0-45c0-89b1-edb16b93671a
+		summarizeBy: none
+		sourceColumn: Konto
+
+	column Periodisert_Budsjett
+		dataType: decimal
+		isHidden
+		formatString: #,##0
+		lineageTag: 59bb83ff-ef3a-4f63-bff6-7a730e133a88
+		summarizeBy: none
+		sourceColumn: Periodisert_Budsjett
+
+	column Budsjett_HIA
+		dataType: decimal
+		isHidden
+		formatString: #,##0
+		lineageTag: b7f39f81-a72c-44be-aecd-c60b89fc78c6
+		summarizeBy: none
+		sourceColumn: Budsjett_HIA
+
+	column Arsbudsjett
+		dataType: decimal
+		isHidden
+		formatString: #,##0
+		lineageTag: f346bf1d-09e6-47f2-b836-daa39fa6fb53
+		summarizeBy: none
+		sourceColumn: Arsbudsjett
+
+	column Dato
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 0f50e3a6-2a20-4306-a542-c9d9e000453d
+		summarizeBy: none
+		sourceColumn: Dato
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Regnskap hiå. 2026'
+		dataType: decimal
+		isHidden
+		formatString: #,##0
+		lineageTag: 1888e488-a09a-43dd-a32e-437733a42245
+		summarizeBy: none
+		sourceColumn: Regnskap hiå. 2026
+
+	column 'Avvik hiå.'
+		dataType: decimal
+		isHidden
+		formatString: #,##0
+		lineageTag: 5d38a54c-25d6-47a9-9231-18d8fa0ddf36
+		summarizeBy: none
+		sourceColumn: Avvik hiå.
+
+	column Regnskap_tilgjengelig_tom
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 27dfbd55-ebbf-4a4e-9988-a62e314a2e66
+		summarizeBy: none
+		sourceColumn: Regnskap_tilgjengelig_tom
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Regnskap_HIA_Status
+		dataType: string
+		isHidden
+		lineageTag: 86e3cb3a-4a14-4009-a6bf-1dfc917d7c35
+		summarizeBy: none
+		sourceColumn: Regnskap_HIA_Status
+
+	column SnapshotDato
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: a94ef430-3e0f-4a31-a00c-a70b51d2659b
+		summarizeBy: none
+		sourceColumn: SnapshotDato
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition fact_tbl = m
+		mode: import
+		source =
+				let
+					Kilde = Csv.Document(File.Contents(DataMappe & "fact\fact_tbl.csv"), [Delimiter = ";", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Overskrifter = Table.PromoteHeaders(Kilde, [PromoteAllScalars = true]),
+					Valgte = Table.SelectColumns(Overskrifter, {"Ansvar", "Funksjon", "Prosjekt", "Aktivitet", "Konto", "Periodisert_Budsjett", "Budsjett_HIA", "Arsbudsjett", "Dato", "Regnskap hiå. 2026", "Avvik hiå.", "Regnskap_tilgjengelig_tom", "Regnskap_HIA_Status", "SnapshotDato"}),
+					// Fakta har prosjekt "0", dimensjonen "0000"
+					Prosjekt = Table.TransformColumns(Valgte, {{"Prosjekt", each Text.PadStart(_, 4, "0"), type text}}),
+					Typer = Table.TransformColumnTypes(Prosjekt, {{"Ansvar", type text}, {"Funksjon", type text}, {"Prosjekt", type text}, {"Aktivitet", type text}, {"Konto", type text}, {"Periodisert_Budsjett", Currency.Type}, {"Budsjett_HIA", Currency.Type}, {"Arsbudsjett", Currency.Type}, {"Dato", type date}, {"Regnskap hiå. 2026", Currency.Type}, {"Avvik hiå.", Currency.Type}, {"Regnskap_tilgjengelig_tom", type date}, {"Regnskap_HIA_Status", type text}, {"SnapshotDato", type date}}, "en-US")
+				in
+					Typer
+

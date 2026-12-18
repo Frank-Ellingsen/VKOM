@@ -1,0 +1,15 @@
+/// Måneder før tiltakene virker
+table pForsinkelse
+	lineageTag: 1e2e76da-4fb5-41e0-b879-a326dedf67ff
+
+	column Value
+		dataType: int64
+		formatString: 0
+		lineageTag: 7e71c172-2387-4fa3-8af7-4d9c0656fda3
+		summarizeBy: none
+		sourceColumn: [Value]
+
+	partition pForsinkelse = calculated
+		mode: import
+		source = GENERATESERIES(0, 3, 1)
+

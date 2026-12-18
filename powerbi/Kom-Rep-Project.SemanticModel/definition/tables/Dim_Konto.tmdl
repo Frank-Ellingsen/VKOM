@@ -1,0 +1,139 @@
+/// Kontoplan
+table Dim_Konto
+	lineageTag: d053748f-c79b-47a7-a436-15788da08ae5
+
+	column Kontokode_6Siffer
+		dataType: string
+		isHidden
+		isKey
+		lineageTag: c9e11e0e-3355-4f4b-b02e-e8c4f430d37f
+		summarizeBy: none
+		sourceColumn: Kontokode_6Siffer
+
+	column Kontonavn
+		dataType: string
+		lineageTag: 32efd186-75e5-46f2-b59d-b84b4aeea2d7
+		summarizeBy: none
+		sourceColumn: Kontonavn
+
+	column Konto_Kode_Navn
+		dataType: string
+		lineageTag: 0430e786-5a99-4f13-ad93-c2d87f30d253
+		summarizeBy: none
+		sourceColumn: Konto_Kode_Navn
+
+	column KOSTRA_Art_4Siffer
+		dataType: string
+		lineageTag: 94f97c95-a67b-42a7-a432-ff72ea87e380
+		summarizeBy: none
+		sourceColumn: KOSTRA_Art_4Siffer
+
+	column KOSTRA_Art_Navn
+		dataType: string
+		lineageTag: e95bbae2-60f4-4b6b-9ad3-9b9baf08a656
+		summarizeBy: none
+		sourceColumn: KOSTRA_Art_Navn
+
+	column KOSTRA_Art_4Siffer_Navn
+		dataType: string
+		lineageTag: 927e2c81-05fb-41c3-94f0-c3ed370af793
+		summarizeBy: none
+		sourceColumn: KOSTRA_Art_4Siffer_Navn
+
+	column KOSTRA_Art_3Siffer
+		dataType: string
+		lineageTag: 6da6c0ec-e83b-4e60-84b3-3ed0960891a9
+		summarizeBy: none
+		sourceColumn: KOSTRA_Art_3Siffer
+
+	column Hovedgruppe_Kode
+		dataType: string
+		lineageTag: 8b002277-c3ac-4acd-8c84-41829ae89e84
+		summarizeBy: none
+		sourceColumn: Hovedgruppe_Kode
+
+	column Hovedgruppe_Navn
+		dataType: string
+		lineageTag: bd93f783-89ff-471a-a86c-102faaae7265
+		summarizeBy: none
+		sourceColumn: Hovedgruppe_Navn
+
+	column Hovedgruppe_Kode_Navn
+		dataType: string
+		lineageTag: bff9590d-a7cb-43b3-be07-d989d9fd1760
+		summarizeBy: none
+		sourceColumn: Hovedgruppe_Kode_Navn
+
+	column Hovedkategori_Kode
+		dataType: string
+		lineageTag: 30eebf5d-8420-486d-8f9d-6e86f80b9b5d
+		summarizeBy: none
+		sourceColumn: Hovedkategori_Kode
+
+	column Hovedkategori_Navn
+		dataType: string
+		lineageTag: abbfb694-c8f9-4ddc-949e-7007dd209c69
+		summarizeBy: none
+		sourceColumn: Hovedkategori_Navn
+
+	column Hovedkategori_Kode_Navn
+		dataType: string
+		lineageTag: a32743eb-a9a3-4e1c-abb5-ef94ed0d6c0d
+		summarizeBy: none
+		sourceColumn: Hovedkategori_Kode_Navn
+
+	column Kontoklasse_ID
+		dataType: string
+		lineageTag: 2bc3a41f-aeb6-4201-b2c3-0e94739de87a
+		summarizeBy: none
+		sourceColumn: Kontoklasse_ID
+
+	column Kontoklasse_Navn
+		dataType: string
+		lineageTag: 22f62bf5-b778-48f4-8d13-cc7962a791f9
+		summarizeBy: none
+		sourceColumn: Kontoklasse_Navn
+
+	column Kontoklasse_Kode_Navn
+		dataType: string
+		lineageTag: 965462b6-62e0-44e8-9e6e-70042ffeaa9f
+		summarizeBy: none
+		sourceColumn: Kontoklasse_Kode_Navn
+
+	column Regnskapsregel_Beskrivelse
+		dataType: string
+		lineageTag: 3217c05e-82e1-4a15-ae0b-36bdd31b1587
+		summarizeBy: none
+		sourceColumn: Regnskapsregel_Beskrivelse
+
+	column Er_Aktiv
+		dataType: boolean
+		lineageTag: 557686e0-2045-49b1-bdbc-0f2ba430568e
+		summarizeBy: none
+		sourceColumn: Er_Aktiv
+
+	hierarchy Kontohierarki
+		lineageTag: b18a3d63-b17c-40f8-8389-d9453da2f30a
+
+		level Hovedkategori_Kode_Navn
+			lineageTag: bb2a05f7-e267-43f8-a5c1-b4ab22fc918e
+			column: Hovedkategori_Kode_Navn
+
+		level Hovedgruppe_Kode_Navn
+			lineageTag: 7da0787f-73fc-49fc-9a63-a4b8db2bb052
+			column: Hovedgruppe_Kode_Navn
+
+		level Konto_Kode_Navn
+			lineageTag: e7faa831-0c43-4fea-8b7b-6d310e66653c
+			column: Konto_Kode_Navn
+
+	partition Dim_Konto = m
+		mode: import
+		source =
+				let
+					Kilde = Csv.Document(File.Contents(DataMappe & "dim\dim_konto.csv"), [Delimiter = ";", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Overskrifter = Table.PromoteHeaders(Kilde, [PromoteAllScalars = true]),
+					Typer = Table.TransformColumnTypes(Overskrifter, {{"Kontokode_6Siffer", type text}, {"Kontonavn", type text}, {"Konto_Kode_Navn", type text}, {"KOSTRA_Art_4Siffer", type text}, {"KOSTRA_Art_Navn", type text}, {"KOSTRA_Art_4Siffer_Navn", type text}, {"KOSTRA_Art_3Siffer", type text}, {"Hovedgruppe_Kode", type text}, {"Hovedgruppe_Navn", type text}, {"Hovedgruppe_Kode_Navn", type text}, {"Hovedkategori_Kode", type text}, {"Hovedkategori_Navn", type text}, {"Hovedkategori_Kode_Navn", type text}, {"Kontoklasse_ID", type text}, {"Kontoklasse_Navn", type text}, {"Kontoklasse_Kode_Navn", type text}, {"Regnskapsregel_Beskrivelse", type text}, {"Er_Aktiv", type logical}}, "en-US")
+				in
+					Typer
+

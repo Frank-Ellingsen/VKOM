@@ -1,0 +1,15 @@
+/// Skyveknapp: vakanse i prosent av fastlønn
+table pVakanse
+	lineageTag: 4c5fd4cf-c741-404e-84a0-12471346fd6e
+
+	column Value
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 76c13d5e-4bfb-4149-acbd-b4faac7c67cc
+		summarizeBy: none
+		sourceColumn: [Value]
+
+	partition pVakanse = calculated
+		mode: import
+		source = GENERATESERIES(0, 0.1, 0.005)
+
