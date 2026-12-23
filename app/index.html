@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Økonomi: rapporter og tiltak</title>
+  <style>
+/* Samme farger som regelverksassistenten. Skrifttypene hentes ikke fra nettet. */
+:root {
+  --bunn: #f7f4ec; --flate: #fffdf8; --flate2: #ece5d4; --blekk: #1c1f26; --dempet: #4f5360;
+  --strek: #d9cfb8; --messing: #b08d57; --navy: #14213d; --navy-lys: #e3e6ee;
+  --mer: #9b2c2c; --mindre: #2d5a4a; --gul: #80601f; --serie: #2a6db0;
+  --overskrift: "Libre Caslon Text", Georgia, serif; --tekst: Inter, "Segoe UI", sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--bunn); color: var(--blekk); font: 400 1rem/1.55 var(--tekst); }
+[hidden] { display: none !important; }
+h1, h2, figcaption { font-family: var(--overskrift); font-weight: 400; line-height: 1.2; }
+h1 { font-size: 1.9rem; margin: 0; }
+h2, figcaption { font-size: 1.25rem; margin: 0 0 1rem; text-wrap: balance; }
+h3 { font-size: 1.05rem; line-height: 1.35; margin: 0; }
+.bredde { max-width: 1360px; margin: 0 auto; padding: 0 1.5rem; }
+:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+
+.topp { background: var(--navy); color: var(--bunn); padding: 1.5rem 0; }
+.topp > div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem 2rem; }
+.topp p { margin: 0.35rem 0 0; color: #cfd5e2; }
+.topp :focus-visible { outline-color: var(--bunn); }
+.filter { display: flex; flex-wrap: wrap; gap: 1rem; }
+label { font-size: 0.875rem; font-weight: 500; }
+select { display: block; margin-top: 0.25rem; min-height: 44px; max-width: 100%; padding: 0.4rem 0.6rem; font: inherit;
+  font-size: 0.9375rem; color: var(--blekk); background: var(--flate); border: 1px solid #8d8775; border-radius: 2px; }
+
+.faner { display: flex; gap: 0.25rem; overflow-x: auto; padding: 0 max(1.5rem, calc((100% - 1360px) / 2 + 1.5rem));
+  border-bottom: 1px solid var(--strek); background: var(--flate); position: sticky; top: 0; z-index: 5; }
+.faner button { font: inherit; font-weight: 500; white-space: nowrap; background: none; border: 0; color: var(--dempet);
+  border-bottom: 3px solid transparent; padding: 0.75rem 1rem; min-height: 48px; cursor: pointer; }
+.faner button:hover { color: var(--blekk); }
+.faner button:focus-visible { outline-offset: -3px; }
+.faner button[aria-selected="true"] { color: var(--navy); border-bottom-color: var(--messing); }
+
+main { padding-top: 1.5rem !important; padding-bottom: 3rem !important; }
+section[role="tabpanel"] { display: grid; gap: 1.25rem; }
+section[role="tabpanel"] > * { min-width: 0; }
+.kort { background: var(--flate); border: 1px solid var(--strek); border-radius: 2px; padding: 1.25rem; margin: 0; min-width: 0; }
+.to { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+.to-smal { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+.nokkeltall { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1.25rem; }
+.tall { background: var(--flate); border: 1px solid var(--strek); border-radius: 2px; padding: 1rem 1.25rem; }
+.tall span { display: block; font-size: 0.875rem; color: var(--dempet); }
+.tall strong { display: block; font: 400 1.7rem/1.3 var(--overskrift); font-variant-numeric: lining-nums tabular-nums; }
+.sammendrag { margin: 0; font-size: 1.0625rem; max-width: 80ch; }
+.dempet { color: var(--dempet); font-size: 0.875rem; }
+.mer { color: var(--mer); } .mindre { color: var(--mindre); }
+
+.rull { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9375rem; font-variant-numeric: lining-nums tabular-nums; }
+th, td { padding: 0.5rem 0.75rem; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--strek); }
+th { font-size: 0.8125rem; color: var(--dempet); font-weight: 600; }
+th:first-child, td:first-child { text-align: left; padding-left: 0; }
+tfoot td { font-weight: 600; border-bottom: 0; }
+.lenke { font: inherit; color: var(--navy); background: none; border: 0; padding: 0.25rem 0; text-decoration: underline;
+  text-underline-offset: 3px; text-decoration-color: var(--messing); cursor: pointer; text-align: left; }
+.merke { display: inline-block; font-size: 0.8125rem; font-weight: 600; line-height: 1.3; padding: 0.2rem 0.5rem; border-radius: 2px; border: 1px solid; }
+.m-gronn, .m-administrativ { color: var(--mindre); background: #e9efe9; }
+.m-gul, .m-vilkar, .m-avklar { color: #6d5118; background: #f6ecd2; }
+.m-rod, .m-stanset { color: var(--mer); background: #f7e6e2; }
+.m-politisk { color: var(--navy); background: var(--navy-lys); }
+
+.diagram svg { display: block; width: 100%; height: auto; }
+.diagram text { font: 12px var(--tekst); fill: var(--dempet); }
+.diagram .sluttverdi { font-weight: 600; fill: var(--blekk); }
+.tegnforklaring { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; font-size: 0.875rem; margin: 0 0 0.5rem; }
+.tegnforklaring i { display: inline-block; width: 20px; vertical-align: middle; margin-right: 0.4rem; border-top: 2px solid; }
+.stolpe { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) 6rem; gap: 0.75rem; align-items: center; min-height: 32px; font-size: 0.9375rem; }
+.stolpe > span:first-child { overflow-wrap: anywhere; line-height: 1.25; }
+.stolpe > span:last-child { text-align: right; font-variant-numeric: lining-nums tabular-nums; }
+.spor { position: relative; height: 18px; }
+.spor::before { content: ""; position: absolute; left: var(--null); top: -7px; bottom: -7px; border-left: 1px solid #9a947f; }
+.spor b { position: absolute; top: 0; bottom: 0; background: var(--mer); border-radius: 0 4px 4px 0; }
+.spor b.neg { background: var(--mindre); border-radius: 4px 0 0 4px; }
+.spor b.navy { background: var(--navy); }
+#tips { position: fixed; z-index: 20; pointer-events: none; background: var(--blekk); color: #fff; font-size: 0.8125rem;
+  line-height: 1.5; padding: 0.5rem 0.7rem; border-radius: 2px; white-space: pre-line; max-width: 260px; }
+
+.verktoy { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem 1.5rem; }
+.verktoy p { margin: 0; flex: 1 1 20rem; }
+.verktoy .knapp { margin-left: auto; }
+.knapp { font: inherit; font-weight: 500; font-size: 0.9375rem; min-height: 44px; padding: 0.5rem 1rem; border-radius: 2px;
+  border: 1px solid var(--navy); background: transparent; color: var(--navy); cursor: pointer; }
+.knapp:hover { background: var(--navy-lys); }
+.knapp-hoved { background: var(--navy); color: var(--bunn); }
+.knapp-hoved:hover { background: #25365c; }
+.knapp:disabled { opacity: 0.5; cursor: not-allowed; }
+.skyvere { display: grid; gap: 1.25rem; align-content: start; }
+.skyvere h2 { margin: 0; }
+.skyvere output { float: right; font-weight: 600; font-variant-numeric: lining-nums tabular-nums; }
+.skyvere input { display: block; width: 100%; min-height: 36px; accent-color: var(--navy); }
+.skyvere .knapp { justify-self: start; }
+
+.ai { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem 2rem; align-items: end; }
+.ai h2 { margin-bottom: 0.25rem; }
+.ai p { margin: 0; }
+.ai-valg { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; }
+#ai-info, #ai-status { grid-column: 1 / -1; }
+#ai-status:empty { display: none; }
+.horisonter { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; align-items: start; }
+.horisonter h4 { font-size: 0.9375rem; margin: 1.75rem 0 0.25rem; }
+.balanse { background: var(--navy); color: var(--bunn); padding: 1.1rem 1.25rem; border-radius: 2px; }
+.balanse dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; margin: 0; }
+.balanse dt { font-size: 0.8125rem; color: #cfd5e2; }
+.balanse dd { margin: 0; font: 400 1.35rem/1.3 var(--overskrift); font-variant-numeric: lining-nums tabular-nums; }
+.balanse p { margin: 0.75rem 0 0; font-size: 0.9375rem; }
+.tiltak { background: var(--flate); border: 1px solid var(--strek); border-radius: 2px; padding: 1.1rem 1.25rem; margin-top: 0.75rem; }
+.tiltak header { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; }
+.tiltak header strong { white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
+.tiltak > p { margin: 0.5rem 0; }
+.tiltak .organ { font-size: 0.9375rem; }
+.tiltak.er-stanset h3, .tiltak.er-stanset > p:not(.organ) { color: var(--dempet); text-decoration: line-through; }
+details { margin-top: 0.6rem; font-size: 0.9375rem; }
+summary { cursor: pointer; font-weight: 500; padding: 0.35rem 0; }
+details ul { margin: 0.25rem 0 0.75rem; padding-left: 1.1rem; }
+details li { margin-bottom: 0.5rem; }
+details q { color: var(--dempet); overflow-wrap: anywhere; }
+.melding { margin: 0 0 1rem; padding: 0.75rem 1rem; border: 1px solid; border-radius: 2px; }
+.melding-feil { color: var(--mer); background: #f7e6e2; }
+footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--strek); font-size: 0.875rem; color: var(--dempet); }
+
+@media (max-width: 900px) {
+  .to, .to-smal, .horisonter, .ai { grid-template-columns: minmax(0, 1fr); }
+  .verktoy .knapp { margin-left: 0; }
+}
+@media (max-width: 560px) {
+  .bredde { padding: 0 1rem; }
+  .faner { padding: 0 0.5rem; }
+  .stolpe { grid-template-columns: minmax(0, 1fr) 6rem; gap: 0.1rem 0.5rem; padding-bottom: 0.5rem; }
+  .stolpe .spor { grid-column: 1 / -1; grid-row: 2; }
+  .balanse dl { grid-template-columns: 1fr 1fr; }
+}
+@media print { .faner, .filter, .verktoy, .ai { display: none; } }
+</style>
+</head>
+<body>
+
+  <header class="topp">
+    <div class="bredde">
+      <div>
+        <h1>Økonomi: rapporter og tiltak</h1>
+        <p id="undertittel">Henter tall …</p>
+      </div>
+      <form class="filter" id="filter">
+        <label>Enhet <select id="enhet"><option value="">Alle enheter</option></select></label>
+        <label>Regnskap til og med <select id="maaned"></select></label>
+      </form>
+    </div>
+  </header>
+
+  <div class="faner" role="tablist" aria-label="Rapportsider">
+    <button role="tab" id="fane-status" aria-controls="side-status">Status</button>
+    <button role="tab" id="fane-prognose" aria-controls="side-prognose">Årsprognose</button>
+    <button role="tab" id="fane-detaljer" aria-controls="side-detaljer">Detaljer</button>
+    <button role="tab" id="fane-simulering" aria-controls="side-simulering">Simulering</button>
+    <button role="tab" id="fane-anbefalinger" aria-controls="side-anbefalinger">Anbefalinger</button>
+  </div>
+
+  <main class="bredde">
+    <p id="feil" class="melding melding-feil" role="alert" hidden></p>
+
+    <section role="tabpanel" id="side-status" aria-labelledby="fane-status" hidden>
+      <div class="nokkeltall" id="status-tall"></div>
+      <p class="sammendrag" id="status-tekst"></p>
+      <div class="to">
+        <figure class="kort"><figcaption>Regnskap mot budsjett hittil i år</figcaption><div id="status-linje" class="diagram"></div></figure>
+        <figure class="kort"><figcaption>Avvik per enhet hittil i år</figcaption><div id="status-stolper"></div></figure>
+      </div>
+      <div class="kort"><h2>Enheter</h2><div id="status-tabell" class="rull"></div></div>
+    </section>
+
+    <section role="tabpanel" id="side-prognose" aria-labelledby="fane-prognose" hidden>
+      <div class="nokkeltall" id="prognose-tall"></div>
+      <div class="to">
+        <figure class="kort"><figcaption>Årsprognose med lineær framskriving</figcaption><div id="prognose-linje" class="diagram"></div></figure>
+        <figure class="kort"><figcaption>Forventet årsavvik etter metode</figcaption><div id="prognose-metoder"></div></figure>
+      </div>
+      <div class="kort"><h2>Forventet årsavvik per enhet</h2><div id="prognose-tabell" class="rull"></div></div>
+    </section>
+
+    <section role="tabpanel" id="side-detaljer" aria-labelledby="fane-detaljer" hidden>
+      <div class="to">
+        <figure class="kort"><figcaption>Avvik per funksjon</figcaption><div id="detalj-funksjon"></div></figure>
+        <figure class="kort"><figcaption>Avvik per konto</figcaption><div id="detalj-konto"></div></figure>
+      </div>
+      <div class="kort"><h2>Funksjoner</h2><div id="detalj-funksjonstabell" class="rull"></div></div>
+      <div class="kort"><h2>Kontoer</h2><div id="detalj-kontotabell" class="rull"></div></div>
+    </section>
+
+    <section role="tabpanel" id="side-simulering" aria-labelledby="fane-simulering" hidden>
+      <div class="kort verktoy"><label>Tiltakene virker fra <select data-fra></select></label><p id="sim-maaneder"></p></div>
+      <div class="to to-smal">
+        <div class="kort skyvere">
+          <h2>Velg reduksjon</h2>
+          <label>Variabel lønn <output id="ut-variabel_lonn"></output><input type="range" id="sim-variabel_lonn" min="0" max="50" step="1" value="0"></label>
+          <label>Innkjøp <output id="ut-innkjop"></output><input type="range" id="sim-innkjop" min="0" max="30" step="1" value="0"></label>
+          <label>Vakanser av fastlønn <output id="ut-vakanse"></output><input type="range" id="sim-vakanse" min="0" max="10" step="0.5" value="0"></label>
+          <button type="button" class="knapp" id="sim-nullstill">Nullstill</button>
+        </div>
+        <figure class="kort"><figcaption>Årsavvik med valgte tiltak</figcaption><div id="sim-resultat"></div></figure>
+      </div>
+    </section>
+
+    <section role="tabpanel" id="side-anbefalinger" aria-labelledby="fane-anbefalinger" hidden>
+      <div class="kort verktoy">
+        <label>Tiltakene virker fra <select data-fra></select></label>
+        <label>Nivå på kort sikt <select id="niva"><option value="tak">Maksimalt (som i Power BI)</option><option value="realistisk">Realistisk (antakelse)</option></select></label>
+        <label>Underskuddet dekkes inn over <select id="inndekning"><option value="1">1 år</option><option value="2">2 år</option><option value="3">3 år</option></select></label>
+        <button type="button" class="knapp" id="notat">Last ned notatutkast</button>
+      </div>
+
+      <div class="kort ai" hidden>
+        <div>
+          <h2>AI-forslag</h2>
+          <p>Modellen foreslår tiltak. Appen regner beløpene og kontrollerer fullmakt og lovkrav mot regelverket.</p>
+        </div>
+        <div class="ai-valg">
+          <label>Modell <select id="modell"></select></label>
+          <button type="button" class="knapp knapp-hoved" id="ai-start">Lag AI-forslag</button>
+          <button type="button" class="knapp" id="ai-avbryt" hidden>Avbryt</button>
+        </div>
+        <p id="ai-info" class="dempet"></p>
+        <p id="ai-status" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="horisonter">
+        <section aria-labelledby="h-kort">
+          <h2 id="h-kort">Kort sikt: balanse ved årsslutt</h2>
+          <div id="kort-balanse"></div>
+          <div id="kort-regel"></div>
+          <div id="kort-ai"></div>
+        </section>
+        <section aria-labelledby="h-lang">
+          <h2 id="h-lang">Lengre sikt: neste års budsjett og politiske vedtak</h2>
+          <div id="lang-balanse"></div>
+          <div id="lang-regel"></div>
+          <div id="lang-ai"></div>
+          <div id="lang-forslag"></div>
+        </section>
+      </div>
+    </section>
+
+    <footer>Nettdemo. Tallene er oppdiktede og enhetsnavnene er erstattet. AI-forslag og kommunedirektørens budsjettforslag er ikke med. Selvstendig demoprosjekt med demonstrasjonstall, ikke på oppdrag fra Vennesla kommune. Beslutningsstøtte. Anbefalingene må vurderes faglig og godkjennes av rett myndighet før de settes i verk.</footer>
+  </main>
+  <div id="tips" role="tooltip" hidden></div>
+  <script type="application/json" id="demodata">{"aar":2026,"siste":8,"i_dag":"2026-09-01","funksjoner":{"201":"Barnehager","202":"Grunnskoleopplæring","211":"Skolefritidstilbud (SFO)","221":"Pedagogisk-psykologisk tjeneste (PPT)","244":"Barnevern"},"kontoer":{"101000":"Fastlønn - ordinære","105000":"Annen lønn og trekkpliktige godtgjørelser","109000":"Pensjon fellesordningen - ordinære (klp)","120000":"Inventar - møbler, madrasser","135000":"Kjøp fra kommuner"},"enheter":{"E01":{"navn":"Skole A","barnehage":false,"skole":true},"E02":{"navn":"Skole B","barnehage":false,"skole":true},"E03":{"navn":"Skole C","barnehage":false,"skole":true},"E04":{"navn":"Oppvekstsenter","barnehage":true,"skole":true},"E05":{"navn":"Skole D","barnehage":false,"skole":true},"E06":{"navn":"Skole E","barnehage":false,"skole":true},"E07":{"navn":"Barnehage A","barnehage":true,"skole":false},"E08":{"navn":"Barnehage B","barnehage":true,"skole":false},"E09":{"navn":"Barnehage C","barnehage":true,"skole":false},"E10":{"navn":"Barnehage D","barnehage":true,"skole":false},"E11":{"navn":"Familieenhet","barnehage":false,"skole":false}},"rader":[{"enhet":"E01","funksjon":"202","konto":"101000","art":"1010","kjop":false,"r":[511613.0,1010664.0,1516888.0,2070936.0,2584837.0,3134878.0,3559237.0,4136851.0,0.0,0.0,0.0,0.0],"b":[508750.0,1017500.0,1526250.0,2035000.0,2543750.0,3052500.0,3561250.0,4070000.0,4578750.0,5087500.0,5596250.0,6105000.0],"a":[6105000.0,6105000.0,6105000.0,6105000.0,6105000.0,6105000.0,6105000.0,6105000.0,6105000.0,6105000.0,6105000.0,6105000.0]},{"enhet":"E01","funksjon":"202","konto":"105000","art":"1050","kjop":false,"r":[140769.0,281538.0,402197.0,536263.0,670329.0,925054.0,938460.0,1072526.0,0.0,0.0,0.0,0.0],"b":[101750.0,203500.0,305250.0,407000.0,508750.0,610500.0,712250.0,814000.0,915750.0,1017500.0,1119250.0,1221000.0],"a":[1221000.0,1221000.0,1221000.0,1221000.0,1221000.0,1221000.0,1221000.0,1221000.0,1221000.0,1221000.0,1221000.0,1221000.0]},{"enhet":"E01","funksjon":"202","konto":"109000","art":"1090","kjop":false,"r":[128569.0,266259.0,381067.0,514103.0,652968.0,790943.0,920019.0,1048129.0,0.0,0.0,0.0,0.0],"b":[127187.0,254375.0,381562.0,508750.0,635937.0,763125.0,890312.0,1017500.0,1144687.0,1271875.0,1399062.0,1526250.0],"a":[1526250.0,1526250.0,1526250.0,1526250.0,1526250.0,1526250.0,1526250.0,1526250.0,1526250.0,1526250.0,1526250.0,1526250.0]},{"enhet":"E01","funksjon":"202","konto":"120000","art":"1200","kjop":true,"r":[63094.0,124592.0,191779.0,253766.0,313340.0,373521.0,438653.0,507222.0,0.0,0.0,0.0,0.0],"b":[67833.0,135666.0,203500.0,271333.0,339166.0,407000.0,474833.0,542666.0,610500.0,678333.0,746166.0,814000.0],"a":[814000.0,814000.0,814000.0,814000.0,814000.0,814000.0,814000.0,814000.0,814000.0,814000.0,814000.0,814000.0]},{"enhet":"E01","funksjon":"202","konto":"135000","art":"1350","kjop":false,"r":[45376.0,87940.0,132367.0,176871.0,217295.0,264315.0,310129.0,356690.0,0.0,0.0,0.0,0.0],"b":[42395.0,84791.0,127187.0,169583.0,211979.0,254375.0,296770.0,339166.0,381562.0,423958.0,466354.0,508750.0],"a":[508750.0,508750.0,508750.0,508750.0,508750.0,508750.0,508750.0,508750.0,508750.0,508750.0,508750.0,508750.0]},{"enhet":"E01","funksjon":"211","konto":"101000","art":"1010","kjop":false,"r":[94104.0,185732.0,281345.0,370642.0,465661.0,551632.0,655614.0,737036.0,0.0,0.0,0.0,0.0],"b":[92500.0,185000.0,277500.0,370000.0,462500.0,555000.0,647500.0,740000.0,832500.0,925000.0,1017500.0,1110000.0],"a":[1110000.0,1110000.0,1110000.0,1110000.0,1110000.0,1110000.0,1110000.0,1110000.0,1110000.0,1110000.0,1110000.0,1110000.0]},{"enhet":"E01","funksjon":"211","konto":"105000","art":"1050","kjop":false,"r":[25594.0,51188.0,73126.0,97502.0,121878.0,168191.0,170629.0,195004.0,0.0,0.0,0.0,0.0],"b":[18500.0,37000.0,55500.0,74000.0,92500.0,111000.0,129500.0,148000.0,166500.0,185000.0,203500.0,222000.0],"a":[222000.0,222000.0,222000.0,222000.0,222000.0,222000.0,222000.0,222000.0,222000.0,222000.0,222000.0,222000.0]},{"enhet":"E01","funksjon":"211","konto":"109000","art":"1090","kjop":false,"r":[23893.0,47051.0,70530.0,95183.0,119135.0,140261.0,165386.0,189925.0,0.0,0.0,0.0,0.0],"b":[23125.0,46250.0,69375.0,92500.0,115625.0,138750.0,161875.0,185000.0,208125.0,231250.0,254375.0,277500.0],"a":[277500.0,277500.0,277500.0,277500.0,277500.0,277500.0,277500.0,277500.0,277500.0,277500.0,277500.0,277500.0]},{"enhet":"E01","funksjon":"211","konto":"120000","art":"1200","kjop":true,"r":[11646.0,22683.0,34256.0,45934.0,57032.0,69543.0,80723.0,92201.0,0.0,0.0,0.0,0.0],"b":[12333.0,24666.0,37000.0,49333.0,61666.0,74000.0,86333.0,98666.0,111000.0,123333.0,135666.0,148000.0],"a":[148000.0,148000.0,148000.0,148000.0,148000.0,148000.0,148000.0,148000.0,148000.0,148000.0,148000.0,148000.0]},{"enhet":"E01","funksjon":"211","konto":"135000","art":"1350","kjop":false,"r":[8070.0,15880.0,23404.0,32425.0,39157.0,47753.0,54859.0,64008.0,0.0,0.0,0.0,0.0],"b":[7708.0,15416.0,23125.0,30833.0,38541.0,46250.0,53958.0,61666.0,69375.0,77083.0,84791.0,92500.0],"a":[92500.0,92500.0,92500.0,92500.0,92500.0,92500.0,92500.0,92500.0,92500.0,92500.0,92500.0,92500.0]},{"enhet":"E02","funksjon":"202","konto":"101000","art":"1010","kjop":false,"r":[875960.0,1760624.0,2660990.0,3640367.0,4466773.0,5457691.0,6246037.0,7084422.0,0.0,0.0,0.0,0.0],"b":[880000.0,1760000.0,2640000.0,3520000.0,4400000.0,5280000.0,6160000.0,7040000.0,7920000.0,8800000.0,9680000.0,10560000.0],"a":[10560000.0,10560000.0,10560000.0,10560000.0,10560000.0,10560000.0,10560000.0,10560000.0,10560000.0,10560000.0,10560000.0,10560000.0]},{"enhet":"E02","funksjon":"202","konto":"105000","art":"1050","kjop":false,"r":[236728.0,473457.0,676368.0,901823.0,1127280.0,1555646.0,1578192.0,1803647.0,0.0,0.0,0.0,0.0],"b":[176000.0,352000.0,528000.0,704000.0,880000.0,1056000.0,1232000.0,1408000.0,1584000.0,1760000.0,1936000.0,2112000.0],"a":[2112000.0,2112000.0,2112000.0,2112000.0,2112000.0,2112000.0,2112000.0,2112000.0,2112000.0,2112000.0,2112000.0,2112000.0]},{"enhet":"E02","funksjon":"202","konto":"109000","art":"1090","kjop":false,"r":[224968.0,454238.0,665309.0,896352.0,1126428.0,1337292.0,1597031.0,1794321.0,0.0,0.0,0.0,0.0],"b":[220000.0,440000.0,660000.0,880000.0,1100000.0,1320000.0,1540000.0,1760000.0,1980000.0,2200000.0,2420000.0,2640000.0],"a":[2640000.0,2640000.0,2640000.0,2640000.0,2640000.0,2640000.0,2640000.0,2640000.0,2640000.0,2640000.0,2640000.0,2640000.0]},{"enhet":"E02","funksjon":"202","konto":"120000","art":"1200","kjop":true,"r":[107923.0,219654.0,323740.0,440835.0,546981.0,647526.0,777064.0,869035.0,0.0,0.0,0.0,0.0],"b":[117333.0,234666.0,352000.0,469333.0,586666.0,704000.0,821333.0,938666.0,1056000.0,1173333.0,1290666.0,1408000.0],"a":[1408000.0,1408000.0,1408000.0,1408000.0,1408000.0,1408000.0,1408000.0,1408000.0,1408000.0,1408000.0,1408000.0,1408000.0]},{"enhet":"E02","funksjon":"202","konto":"135000","art":"1350","kjop":false,"r":[76559.0,148738.0,228393.0,301323.0,377959.0,458053.0,533866.0,598764.0,0.0,0.0,0.0,0.0],"b":[73333.0,146666.0,220000.0,293333.0,366666.0,440000.0,513333.0,586666.0,660000.0,733333.0,806666.0,880000.0],"a":[880000.0,880000.0,880000.0,880000.0,880000.0,880000.0,880000.0,880000.0,880000.0,880000.0,880000.0,880000.0]},{"enhet":"E02","funksjon":"211","konto":"101000","art":"1010","kjop":false,"r":[162588.0,322873.0,486988.0,643906.0,799865.0,981224.0,1126081.0,1265985.0,0.0,0.0,0.0,0.0],"b":[160000.0,320000.0,480000.0,640000.0,800000.0,960000.0,1120000.0,1280000.0,1440000.0,1600000.0,1760000.0,1920000.0],"a":[1920000.0,1920000.0,1920000.0,1920000.0,1920000.0,1920000.0,1920000.0,1920000.0,1920000.0,1920000.0,1920000.0,1920000.0]},{"enhet":"E02","funksjon":"211","konto":"105000","art":"1050","kjop":false,"r":[43041.0,86083.0,122975.0,163968.0,204960.0,282844.0,286944.0,327936.0,0.0,0.0,0.0,0.0],"b":[32000.0,64000.0,96000.0,128000.0,160000.0,192000.0,224000.0,256000.0,288000.0,320000.0,352000.0,384000.0],"a":[384000.0,384000.0,384000.0,384000.0,384000.0,384000.0,384000.0,384000.0,384000.0,384000.0,384000.0,384000.0]},{"enhet":"E02","funksjon":"211","konto":"109000","art":"1090","kjop":false,"r":[40087.0,81492.0,120952.0,161517.0,204182.0,246118.0,285495.0,328076.0,0.0,0.0,0.0,0.0],"b":[40000.0,80000.0,120000.0,160000.0,200000.0,240000.0,280000.0,320000.0,360000.0,400000.0,440000.0,480000.0],"a":[480000.0,480000.0,480000.0,480000.0,480000.0,480000.0,480000.0,480000.0,480000.0,480000.0,480000.0,480000.0]},{"enhet":"E02","funksjon":"211","konto":"120000","art":"1200","kjop":true,"r":[19671.0,39736.0,59671.0,80400.0,99074.0,119703.0,138843.0,158238.0,0.0,0.0,0.0,0.0],"b":[21333.0,42666.0,64000.0,85333.0,106666.0,128000.0,149333.0,170666.0,192000.0,213333.0,234666.0,256000.0],"a":[256000.0,256000.0,256000.0,256000.0,256000.0,256000.0,256000.0,256000.0,256000.0,256000.0,256000.0,256000.0]},{"enhet":"E02","funksjon":"211","konto":"135000","art":"1350","kjop":false,"r":[13908.0,27904.0,41173.0,56266.0,69190.0,82317.0,96281.0,112466.0,0.0,0.0,0.0,0.0],"b":[13333.0,26666.0,40000.0,53333.0,66666.0,80000.0,93333.0,106666.0,120000.0,133333.0,146666.0,160000.0],"a":[160000.0,160000.0,160000.0,160000.0,160000.0,160000.0,160000.0,160000.0,160000.0,160000.0,160000.0,160000.0]},{"enhet":"E03","funksjon":"202","konto":"101000","art":"1010","kjop":false,"r":[1264335.0,2438471.0,3762157.0,4995868.0,6124357.0,7480103.0,8602552.0,10042168.0,0.0,0.0,0.0,0.0],"b":[1237500.0,2475000.0,3712500.0,4950000.0,6187500.0,7425000.0,8662500.0,9900000.0,11137500.0,12375000.0,13612500.0,14850000.0],"a":[14850000.0,14850000.0,14850000.0,14850000.0,14850000.0,14850000.0,14850000.0,14850000.0,14850000.0,14850000.0,14850000.0,14850000.0]},{"enhet":"E03","funksjon":"202","konto":"105000","art":"1050","kjop":false,"r":[355093.0,710186.0,1014552.0,1352736.0,1690920.0,2333469.0,2367288.0,2705472.0,0.0,0.0,0.0,0.0],"b":[247500.0,495000.0,742500.0,990000.0,1237500.0,1485000.0,1732500.0,1980000.0,2227500.0,2475000.0,2722500.0,2970000.0],"a":[2970000.0,2970000.0,2970000.0,2970000.0,2970000.0,2970000.0,2970000.0,2970000.0,2970000.0,2970000.0,2970000.0,2970000.0]},{"enhet":"E03","funksjon":"202","konto":"109000","art":"1090","kjop":false,"r":[312065.0,641820.0,939858.0,1268565.0,1591105.0,1893050.0,2215206.0,2495132.0,0.0,0.0,0.0,0.0],"b":[309375.0,618750.0,928125.0,1237500.0,1546875.0,1856250.0,2165625.0,2475000.0,2784375.0,3093750.0,3403125.0,3712500.0],"a":[3712500.0,3712500.0,3712500.0,3712500.0,3712500.0,3712500.0,3712500.0,3712500.0,3712500.0,3712500.0,3712500.0,3712500.0]},{"enhet":"E03","funksjon":"202","konto":"120000","art":"1200","kjop":true,"r":[153877.0,306797.0,463839.0,615599.0,761235.0,912136.0,1087365.0,1245308.0,0.0,0.0,0.0,0.0],"b":[165000.0,330000.0,495000.0,660000.0,825000.0,990000.0,1155000.0,1320000.0,1485000.0,1650000.0,1815000.0,1980000.0],"a":[1980000.0,1980000.0,1980000.0,1980000.0,1980000.0,1980000.0,1980000.0,1980000.0,1980000.0,1980000.0,1980000.0,1980000.0]},{"enhet":"E03","funksjon":"202","konto":"135000","art":"1350","kjop":false,"r":[108318.0,213150.0,322129.0,431057.0,532296.0,648768.0,759212.0,835902.0,0.0,0.0,0.0,0.0],"b":[103125.0,206250.0,309375.0,412500.0,515625.0,618750.0,721875.0,825000.0,928125.0,1031250.0,1134375.0,1237500.0],"a":[1237500.0,1237500.0,1237500.0,1237500.0,1237500.0,1237500.0,1237500.0,1237500.0,1237500.0,1237500.0,1237500.0,1237500.0]},{"enhet":"E03","funksjon":"211","konto":"101000","art":"1010","kjop":false,"r":[227551.0,454376.0,690797.0,895584.0,1131286.0,1358906.0,1607409.0,1838629.0,0.0,0.0,0.0,0.0],"b":[225000.0,450000.0,675000.0,900000.0,1125000.0,1350000.0,1575000.0,1800000.0,2025000.0,2250000.0,2475000.0,2700000.0],"a":[2700000.0,2700000.0,2700000.0,2700000.0,2700000.0,2700000.0,2700000.0,2700000.0,2700000.0,2700000.0,2700000.0,2700000.0]},{"enhet":"E03","funksjon":"211","konto":"105000","art":"1050","kjop":false,"r":[64562.0,129124.0,184464.0,245952.0,307440.0,424267.0,430416.0,491904.0,0.0,0.0,0.0,0.0],"b":[45000.0,90000.0,135000.0,180000.0,225000.0,270000.0,315000.0,360000.0,405000.0,450000.0,495000.0,540000.0],"a":[540000.0,540000.0,540000.0,540000.0,540000.0,540000.0,540000.0,540000.0,540000.0,540000.0,540000.0,540000.0]},{"enhet":"E03","funksjon":"211","konto":"109000","art":"1090","kjop":false,"r":[57679.0,113972.0,173866.0,226515.0,282630.0,342758.0,405057.0,448366.0,0.0,0.0,0.0,0.0],"b":[56250.0,112500.0,168750.0,225000.0,281250.0,337500.0,393750.0,450000.0,506250.0,562500.0,618750.0,675000.0],"a":[675000.0,675000.0,675000.0,675000.0,675000.0,675000.0,675000.0,675000.0,675000.0,675000.0,675000.0,675000.0]},{"enhet":"E03","funksjon":"211","konto":"120000","art":"1200","kjop":true,"r":[28433.0,55346.0,85744.0,110521.0,140689.0,166239.0,198001.0,224311.0,0.0,0.0,0.0,0.0],"b":[30000.0,60000.0,90000.0,120000.0,150000.0,180000.0,210000.0,240000.0,270000.0,300000.0,330000.0,360000.0],"a":[360000.0,360000.0,360000.0,360000.0,360000.0,360000.0,360000.0,360000.0,360000.0,360000.0,360000.0,360000.0]},{"enhet":"E03","funksjon":"211","konto":"135000","art":"1350","kjop":false,"r":[19399.0,38532.0,57861.0,78729.0,99144.0,117608.0,136017.0,156448.0,0.0,0.0,0.0,0.0],"b":[18750.0,37500.0,56250.0,75000.0,93750.0,112500.0,131250.0,150000.0,168750.0,187500.0,206250.0,225000.0],"a":[225000.0,225000.0,225000.0,225000.0,225000.0,225000.0,225000.0,225000.0,225000.0,225000.0,225000.0,225000.0]},{"enhet":"E04","funksjon":"201","konto":"101000","art":"1010","kjop":false,"r":[219322.0,446229.0,671322.0,901421.0,1111885.0,1334438.0,1547325.0,1783505.0,0.0,0.0,0.0,0.0],"b":[220000.0,440000.0,660000.0,880000.0,1100000.0,1320000.0,1540000.0,1760000.0,1980000.0,2200000.0,2420000.0,2640000.0],"a":[2640000.0,2640000.0,2640000.0,2640000.0,2640000.0,2640000.0,2640000.0,2640000.0,2640000.0,2640000.0,2640000.0,2640000.0]},{"enhet":"E04","funksjon":"201","konto":"105000","art":"1050","kjop":false,"r":[55236.0,110473.0,157819.0,210425.0,263032.0,362984.0,368244.0,420851.0,0.0,0.0,0.0,0.0],"b":[44000.0,88000.0,132000.0,176000.0,220000.0,264000.0,308000.0,352000.0,396000.0,440000.0,484000.0,528000.0],"a":[528000.0,528000.0,528000.0,528000.0,528000.0,528000.0,528000.0,528000.0,528000.0,528000.0,528000.0,528000.0]},{"enhet":"E04","funksjon":"201","konto":"109000","art":"1090","kjop":false,"r":[57030.0,112167.0,166344.0,225855.0,286491.0,335858.0,399482.0,437856.0,0.0,0.0,0.0,0.0],"b":[55000.0,110000.0,165000.0,220000.0,275000.0,330000.0,385000.0,440000.0,495000.0,550000.0,605000.0,660000.0],"a":[660000.0,660000.0,660000.0,660000.0,660000.0,660000.0,660000.0,660000.0,660000.0,660000.0,660000.0,660000.0]},{"enhet":"E04","funksjon":"201","konto":"120000","art":"1200","kjop":true,"r":[27163.0,54070.0,81001.0,109243.0,134478.0,163542.0,191936.0,220654.0,0.0,0.0,0.0,0.0],"b":[29333.0,58666.0,88000.0,117333.0,146666.0,176000.0,205333.0,234666.0,264000.0,293333.0,322666.0,352000.0],"a":[352000.0,352000.0,352000.0,352000.0,352000.0,352000.0,352000.0,352000.0,352000.0,352000.0,352000.0,352000.0]},{"enhet":"E04","funksjon":"201","konto":"135000","art":"1350","kjop":false,"r":[18973.0,37995.0,56972.0,76407.0,94981.0,115427.0,132624.0,155480.0,0.0,0.0,0.0,0.0],"b":[18333.0,36666.0,55000.0,73333.0,91666.0,110000.0,128333.0,146666.0,165000.0,183333.0,201666.0,220000.0],"a":[220000.0,220000.0,220000.0,220000.0,220000.0,220000.0,220000.0,220000.0,220000.0,220000.0,220000.0,220000.0]},{"enhet":"E04","funksjon":"202","konto":"101000","art":"1010","kjop":false,"r":[616004.0,1210211.0,1835574.0,2440612.0,3067575.0,3610858.0,4203031.0,4779202.0,0.0,0.0,0.0,0.0],"b":[605000.0,1210000.0,1815000.0,2420000.0,3025000.0,3630000.0,4235000.0,4840000.0,5445000.0,6050000.0,6655000.0,7260000.0],"a":[7260000.0,7260000.0,7260000.0,7260000.0,7260000.0,7260000.0,7260000.0,7260000.0,7260000.0,7260000.0,7260000.0,7260000.0]},{"enhet":"E04","funksjon":"202","konto":"105000","art":"1050","kjop":false,"r":[151900.0,303801.0,434002.0,578670.0,723338.0,998206.0,1012673.0,1157340.0,0.0,0.0,0.0,0.0],"b":[121000.0,242000.0,363000.0,484000.0,605000.0,726000.0,847000.0,968000.0,1089000.0,1210000.0,1331000.0,1452000.0],"a":[1452000.0,1452000.0,1452000.0,1452000.0,1452000.0,1452000.0,1452000.0,1452000.0,1452000.0,1452000.0,1452000.0,1452000.0]},{"enhet":"E04","funksjon":"202","konto":"109000","art":"1090","kjop":false,"r":[152757.0,308367.0,458696.0,623219.0,775128.0,937061.0,1096261.0,1243996.0,0.0,0.0,0.0,0.0],"b":[151250.0,302500.0,453750.0,605000.0,756250.0,907500.0,1058750.0,1210000.0,1361250.0,1512500.0,1663750.0,1815000.0],"a":[1815000.0,1815000.0,1815000.0,1815000.0,1815000.0,1815000.0,1815000.0,1815000.0,1815000.0,1815000.0,1815000.0,1815000.0]},{"enhet":"E04","funksjon":"202","konto":"120000","art":"1200","kjop":true,"r":[74590.0,148006.0,224449.0,301134.0,375836.0,458546.0,523082.0,598093.0,0.0,0.0,0.0,0.0],"b":[80666.0,161333.0,242000.0,322666.0,403333.0,484000.0,564666.0,645333.0,726000.0,806666.0,887333.0,968000.0],"a":[968000.0,968000.0,968000.0,968000.0,968000.0,968000.0,968000.0,968000.0,968000.0,968000.0,968000.0,968000.0]},{"enhet":"E04","funksjon":"202","konto":"135000","art":"1350","kjop":false,"r":[53340.0,106398.0,154374.0,208148.0,264649.0,312139.0,367676.0,419780.0,0.0,0.0,0.0,0.0],"b":[50416.0,100833.0,151250.0,201666.0,252083.0,302500.0,352916.0,403333.0,453750.0,504166.0,554583.0,605000.0],"a":[605000.0,605000.0,605000.0,605000.0,605000.0,605000.0,605000.0,605000.0,605000.0,605000.0,605000.0,605000.0]},{"enhet":"E04","funksjon":"211","konto":"101000","art":"1010","kjop":false,"r":[111889.0,219506.0,331145.0,435848.0,560740.0,662513.0,770755.0,878118.0,0.0,0.0,0.0,0.0],"b":[110000.0,220000.0,330000.0,440000.0,550000.0,660000.0,770000.0,880000.0,990000.0,1100000.0,1210000.0,1320000.0],"a":[1320000.0,1320000.0,1320000.0,1320000.0,1320000.0,1320000.0,1320000.0,1320000.0,1320000.0,1320000.0,1320000.0,1320000.0]},{"enhet":"E04","funksjon":"211","konto":"105000","art":"1050","kjop":false,"r":[27618.0,55236.0,78909.0,105212.0,131516.0,181492.0,184122.0,210425.0,0.0,0.0,0.0,0.0],"b":[22000.0,44000.0,66000.0,88000.0,110000.0,132000.0,154000.0,176000.0,198000.0,220000.0,242000.0,264000.0],"a":[264000.0,264000.0,264000.0,264000.0,264000.0,264000.0,264000.0,264000.0,264000.0,264000.0,264000.0,264000.0]},{"enhet":"E04","funksjon":"211","konto":"109000","art":"1090","kjop":false,"r":[27706.0,56404.0,83779.0,112696.0,140363.0,171589.0,195856.0,225941.0,0.0,0.0,0.0,0.0],"b":[27500.0,55000.0,82500.0,110000.0,137500.0,165000.0,192500.0,220000.0,247500.0,275000.0,302500.0,330000.0],"a":[330000.0,330000.0,330000.0,330000.0,330000.0,330000.0,330000.0,330000.0,330000.0,330000.0,330000.0,330000.0]},{"enhet":"E04","funksjon":"211","konto":"120000","art":"1200","kjop":true,"r":[13614.0,27540.0,40640.0,55670.0,68476.0,80908.0,96062.0,109223.0,0.0,0.0,0.0,0.0],"b":[14666.0,29333.0,44000.0,58666.0,73333.0,88000.0,102666.0,117333.0,132000.0,146666.0,161333.0,176000.0],"a":[176000.0,176000.0,176000.0,176000.0,176000.0,176000.0,176000.0,176000.0,176000.0,176000.0,176000.0,176000.0]},{"enhet":"E04","funksjon":"211","konto":"135000","art":"1350","kjop":false,"r":[9594.0,19097.0,28407.0,38252.0,47733.0,56934.0,67403.0,76614.0,0.0,0.0,0.0,0.0],"b":[9166.0,18333.0,27500.0,36666.0,45833.0,55000.0,64166.0,73333.0,82500.0,91666.0,100833.0,110000.0],"a":[110000.0,110000.0,110000.0,110000.0,110000.0,110000.0,110000.0,110000.0,110000.0,110000.0,110000.0,110000.0]},{"enhet":"E05","funksjon":"202","konto":"101000","art":"1010","kjop":false,"r":[788701.0,1591139.0,2304393.0,3143941.0,3882959.0,4699388.0,5390457.0,6278555.0,0.0,0.0,0.0,0.0],"b":[770000.0,1540000.0,2310000.0,3080000.0,3850000.0,4620000.0,5390000.0,6160000.0,6930000.0,7700000.0,8470000.0,9240000.0],"a":[9240000.0,9240000.0,9240000.0,9240000.0,9240000.0,9240000.0,9240000.0,9240000.0,9240000.0,9240000.0,9240000.0,9240000.0]},{"enhet":"E05","funksjon":"202","konto":"105000","art":"1050","kjop":false,"r":[201219.0,402438.0,574912.0,766550.0,958188.0,1322299.0,1341463.0,1533100.0,0.0,0.0,0.0,0.0],"b":[154000.0,308000.0,462000.0,616000.0,770000.0,924000.0,1078000.0,1232000.0,1386000.0,1540000.0,1694000.0,1848000.0],"a":[1848000.0,1848000.0,1848000.0,1848000.0,1848000.0,1848000.0,1848000.0,1848000.0,1848000.0,1848000.0,1848000.0,1848000.0]},{"enhet":"E05","funksjon":"202","konto":"109000","art":"1090","kjop":false,"r":[194677.0,392766.0,598997.0,785876.0,976754.0,1172294.0,1386512.0,1540466.0,0.0,0.0,0.0,0.0],"b":[192500.0,385000.0,577500.0,770000.0,962500.0,1155000.0,1347500.0,1540000.0,1732500.0,1925000.0,2117500.0,2310000.0],"a":[2310000.0,2310000.0,2310000.0,2310000.0,2310000.0,2310000.0,2310000.0,2310000.0,2310000.0,2310000.0,2310000.0,2310000.0]},{"enhet":"E05","funksjon":"202","konto":"120000","art":"1200","kjop":true,"r":[95352.0,191567.0,290911.0,374663.0,480226.0,574145.0,673261.0,759724.0,0.0,0.0,0.0,0.0],"b":[102666.0,205333.0,308000.0,410666.0,513333.0,616000.0,718666.0,821333.0,924000.0,1026666.0,1129333.0,1232000.0],"a":[1232000.0,1232000.0,1232000.0,1232000.0,1232000.0,1232000.0,1232000.0,1232000.0,1232000.0,1232000.0,1232000.0,1232000.0]},{"enhet":"E05","funksjon":"202","konto":"135000","art":"1350","kjop":false,"r":[66373.0,133916.0,201592.0,266999.0,340553.0,401837.0,459825.0,548972.0,0.0,0.0,0.0,0.0],"b":[64166.0,128333.0,192500.0,256666.0,320833.0,385000.0,449166.0,513333.0,577500.0,641666.0,705833.0,770000.0],"a":[770000.0,770000.0,770000.0,770000.0,770000.0,770000.0,770000.0,770000.0,770000.0,770000.0,770000.0,770000.0]},{"enhet":"E05","funksjon":"211","konto":"101000","art":"1010","kjop":false,"r":[141582.0,286052.0,421717.0,548610.0,707682.0,853197.0,982792.0,1136548.0,0.0,0.0,0.0,0.0],"b":[140000.0,280000.0,420000.0,560000.0,700000.0,840000.0,980000.0,1120000.0,1260000.0,1400000.0,1540000.0,1680000.0],"a":[1680000.0,1680000.0,1680000.0,1680000.0,1680000.0,1680000.0,1680000.0,1680000.0,1680000.0,1680000.0,1680000.0,1680000.0]},{"enhet":"E05","funksjon":"211","konto":"105000","art":"1050","kjop":false,"r":[36585.0,73170.0,104529.0,139372.0,174216.0,240418.0,243902.0,278745.0,0.0,0.0,0.0,0.0],"b":[28000.0,56000.0,84000.0,112000.0,140000.0,168000.0,196000.0,224000.0,252000.0,280000.0,308000.0,336000.0],"a":[336000.0,336000.0,336000.0,336000.0,336000.0,336000.0,336000.0,336000.0,336000.0,336000.0,336000.0,336000.0]},{"enhet":"E05","funksjon":"211","konto":"109000","art":"1090","kjop":false,"r":[35319.0,71866.0,105783.0,141867.0,179293.0,215195.0,250675.0,284149.0,0.0,0.0,0.0,0.0],"b":[35000.0,70000.0,105000.0,140000.0,175000.0,210000.0,245000.0,280000.0,315000.0,350000.0,385000.0,420000.0],"a":[420000.0,420000.0,420000.0,420000.0,420000.0,420000.0,420000.0,420000.0,420000.0,420000.0,420000.0,420000.0]},{"enhet":"E05","funksjon":"211","konto":"120000","art":"1200","kjop":true,"r":[17346.0,33794.0,51984.0,69263.0,86438.0,103049.0,119463.0,137601.0,0.0,0.0,0.0,0.0],"b":[18666.0,37333.0,56000.0,74666.0,93333.0,112000.0,130666.0,149333.0,168000.0,186666.0,205333.0,224000.0],"a":[224000.0,224000.0,224000.0,224000.0,224000.0,224000.0,224000.0,224000.0,224000.0,224000.0,224000.0,224000.0]},{"enhet":"E05","funksjon":"211","konto":"135000","art":"1350","kjop":false,"r":[12168.0,24469.0,36017.0,48680.0,60247.0,72653.0,84466.0,95624.0,0.0,0.0,0.0,0.0],"b":[11666.0,23333.0,35000.0,46666.0,58333.0,70000.0,81666.0,93333.0,105000.0,116666.0,128333.0,140000.0],"a":[140000.0,140000.0,140000.0,140000.0,140000.0,140000.0,140000.0,140000.0,140000.0,140000.0,140000.0,140000.0]},{"enhet":"E06","funksjon":"202","konto":"101000","art":"1010","kjop":false,"r":[1448373.0,2933467.0,4349582.0,5831006.0,7357775.0,8609732.0,10145844.0,11496901.0,0.0,0.0,0.0,0.0],"b":[1430000.0,2860000.0,4290000.0,5720000.0,7150000.0,8580000.0,10010000.0,11440000.0,12870000.0,14300000.0,15730000.0,17160000.0],"a":[17160000.0,17160000.0,17160000.0,17160000.0,17160000.0,17160000.0,17160000.0,17160000.0,17160000.0,17160000.0,17160000.0,17160000.0]},{"enhet":"E06","funksjon":"202","konto":"105000","art":"1050","kjop":false,"r":[403002.0,806005.0,1151436.0,1535248.0,1919060.0,2648302.0,2686684.0,3070496.0,0.0,0.0,0.0,0.0],"b":[286000.0,572000.0,858000.0,1144000.0,1430000.0,1716000.0,2002000.0,2288000.0,2574000.0,2860000.0,3146000.0,3432000.0],"a":[3432000.0,3432000.0,3432000.0,3432000.0,3432000.0,3432000.0,3432000.0,3432000.0,3432000.0,3432000.0,3432000.0,3432000.0]},{"enhet":"E06","funksjon":"202","konto":"109000","art":"1090","kjop":false,"r":[359978.0,728529.0,1095319.0,1464580.0,1804664.0,2207259.0,2567775.0,2946310.0,0.0,0.0,0.0,0.0],"b":[357500.0,715000.0,1072500.0,1430000.0,1787500.0,2145000.0,2502500.0,2860000.0,3217500.0,3575000.0,3932500.0,4290000.0],"a":[4290000.0,4290000.0,4290000.0,4290000.0,4290000.0,4290000.0,4290000.0,4290000.0,4290000.0,4290000.0,4290000.0,4290000.0]},{"enhet":"E06","funksjon":"202","konto":"120000","art":"1200","kjop":true,"r":[178957.0,356849.0,526922.0,706533.0,871478.0,1063226.0,1238109.0,1413234.0,0.0,0.0,0.0,0.0],"b":[190666.0,381333.0,572000.0,762666.0,953333.0,1144000.0,1334666.0,1525333.0,1716000.0,1906666.0,2097333.0,2288000.0],"a":[2288000.0,2288000.0,2288000.0,2288000.0,2288000.0,2288000.0,2288000.0,2288000.0,2288000.0,2288000.0,2288000.0,2288000.0]},{"enhet":"E06","funksjon":"202","konto":"135000","art":"1350","kjop":false,"r":[122364.0,250340.0,375785.0,501989.0,626572.0,740563.0,871785.0,987012.0,0.0,0.0,0.0,0.0],"b":[119166.0,238333.0,357500.0,476666.0,595833.0,715000.0,834166.0,953333.0,1072500.0,1191666.0,1310833.0,1430000.0],"a":[1430000.0,1430000.0,1430000.0,1430000.0,1430000.0,1430000.0,1430000.0,1430000.0,1430000.0,1430000.0,1430000.0,1430000.0]},{"enhet":"E06","funksjon":"211","konto":"101000","art":"1010","kjop":false,"r":[258291.0,519377.0,789281.0,1056969.0,1310616.0,1575845.0,1815284.0,2092649.0,0.0,0.0,0.0,0.0],"b":[260000.0,520000.0,780000.0,1040000.0,1300000.0,1560000.0,1820000.0,2080000.0,2340000.0,2600000.0,2860000.0,3120000.0],"a":[3120000.0,3120000.0,3120000.0,3120000.0,3120000.0,3120000.0,3120000.0,3120000.0,3120000.0,3120000.0,3120000.0,3120000.0]},{"enhet":"E06","funksjon":"211","konto":"105000","art":"1050","kjop":false,"r":[73273.0,146546.0,209352.0,279136.0,348920.0,481509.0,488488.0,558272.0,0.0,0.0,0.0,0.0],"b":[52000.0,104000.0,156000.0,208000.0,260000.0,312000.0,364000.0,416000.0,468000.0,520000.0,572000.0,624000.0],"a":[624000.0,624000.0,624000.0,624000.0,624000.0,624000.0,624000.0,624000.0,624000.0,624000.0,624000.0,624000.0]},{"enhet":"E06","funksjon":"211","konto":"109000","art":"1090","kjop":false,"r":[65759.0,132243.0,202180.0,262812.0,330046.0,403401.0,461462.0,532907.0,0.0,0.0,0.0,0.0],"b":[65000.0,130000.0,195000.0,260000.0,325000.0,390000.0,455000.0,520000.0,585000.0,650000.0,715000.0,780000.0],"a":[780000.0,780000.0,780000.0,780000.0,780000.0,780000.0,780000.0,780000.0,780000.0,780000.0,780000.0,780000.0]},{"enhet":"E06","funksjon":"211","konto":"120000","art":"1200","kjop":true,"r":[32651.0,63925.0,96086.0,128094.0,160584.0,194807.0,221726.0,254045.0,0.0,0.0,0.0,0.0],"b":[34666.0,69333.0,104000.0,138666.0,173333.0,208000.0,242666.0,277333.0,312000.0,346666.0,381333.0,416000.0],"a":[416000.0,416000.0,416000.0,416000.0,416000.0,416000.0,416000.0,416000.0,416000.0,416000.0,416000.0,416000.0]},{"enhet":"E06","funksjon":"211","konto":"135000","art":"1350","kjop":false,"r":[22337.0,45201.0,66920.0,88851.0,110570.0,135172.0,158953.0,181126.0,0.0,0.0,0.0,0.0],"b":[21666.0,43333.0,65000.0,86666.0,108333.0,130000.0,151666.0,173333.0,195000.0,216666.0,238333.0,260000.0],"a":[260000.0,260000.0,260000.0,260000.0,260000.0,260000.0,260000.0,260000.0,260000.0,260000.0,260000.0,260000.0]},{"enhet":"E07","funksjon":"201","konto":"101000","art":"1010","kjop":false,"r":[161302.0,328701.0,487586.0,649765.0,811340.0,964412.0,1117565.0,1303416.0,0.0,0.0,0.0,0.0],"b":[160000.0,320000.0,480000.0,640000.0,800000.0,960000.0,1120000.0,1280000.0,1440000.0,1600000.0,1760000.0,1920000.0],"a":[1920000.0,1920000.0,1920000.0,1920000.0,1920000.0,1920000.0,1920000.0,1920000.0,1920000.0,1920000.0,1920000.0,1920000.0]},{"enhet":"E07","funksjon":"201","konto":"105000","art":"1050","kjop":false,"r":[42631.0,85263.0,121804.0,162406.0,203008.0,280151.0,284211.0,324812.0,0.0,0.0,0.0,0.0],"b":[32000.0,64000.0,96000.0,128000.0,160000.0,192000.0,224000.0,256000.0,288000.0,320000.0,352000.0,384000.0],"a":[384000.0,384000.0,384000.0,384000.0,384000.0,384000.0,384000.0,384000.0,384000.0,384000.0,384000.0,384000.0]},{"enhet":"E07","funksjon":"201","konto":"109000","art":"1090","kjop":false,"r":[41005.0,81126.0,123496.0,160947.0,203514.0,242249.0,287623.0,328730.0,0.0,0.0,0.0,0.0],"b":[40000.0,80000.0,120000.0,160000.0,200000.0,240000.0,280000.0,320000.0,360000.0,400000.0,440000.0,480000.0],"a":[480000.0,480000.0,480000.0,480000.0,480000.0,480000.0,480000.0,480000.0,480000.0,480000.0,480000.0,480000.0]},{"enhet":"E07","funksjon":"201","konto":"120000","art":"1200","kjop":true,"r":[20059.0,39355.0,59617.0,78905.0,99431.0,117210.0,137880.0,157193.0,0.0,0.0,0.0,0.0],"b":[21333.0,42666.0,64000.0,85333.0,106666.0,128000.0,149333.0,170666.0,192000.0,213333.0,234666.0,256000.0],"a":[256000.0,256000.0,256000.0,256000.0,256000.0,256000.0,256000.0,256000.0,256000.0,256000.0,256000.0,256000.0]},{"enhet":"E07","funksjon":"201","konto":"135000","art":"1350","kjop":false,"r":[14085.0,26620.0,41810.0,55583.0,69278.0,83597.0,96884.0,111806.0,0.0,0.0,0.0,0.0],"b":[13333.0,26666.0,40000.0,53333.0,66666.0,80000.0,93333.0,106666.0,120000.0,133333.0,146666.0,160000.0],"a":[160000.0,160000.0,160000.0,160000.0,160000.0,160000.0,160000.0,160000.0,160000.0,160000.0,160000.0,160000.0]},{"enhet":"E08","funksjon":"201","konto":"101000","art":"1010","kjop":false,"r":[192153.0,380936.0,580739.0,759461.0,953137.0,1164529.0,1330585.0,1526206.0,0.0,0.0,0.0,0.0],"b":[190000.0,380000.0,570000.0,760000.0,950000.0,1140000.0,1330000.0,1520000.0,1710000.0,1900000.0,2090000.0,2280000.0],"a":[2280000.0,2280000.0,2280000.0,2280000.0,2280000.0,2280000.0,2280000.0,2280000.0,2280000.0,2280000.0,2280000.0,2280000.0]},{"enhet":"E08","funksjon":"201","konto":"105000","art":"1050","kjop":false,"r":[51598.0,103197.0,147424.0,196566.0,245708.0,339077.0,343991.0,393132.0,0.0,0.0,0.0,0.0],"b":[38000.0,76000.0,114000.0,152000.0,190000.0,228000.0,266000.0,304000.0,342000.0,380000.0,418000.0,456000.0],"a":[456000.0,456000.0,456000.0,456000.0,456000.0,456000.0,456000.0,456000.0,456000.0,456000.0,456000.0,456000.0]},{"enhet":"E08","funksjon":"201","konto":"109000","art":"1090","kjop":false,"r":[47942.0,98337.0,146552.0,191013.0,240932.0,288799.0,339723.0,390646.0,0.0,0.0,0.0,0.0],"b":[47500.0,95000.0,142500.0,190000.0,237500.0,285000.0,332500.0,380000.0,427500.0,475000.0,522500.0,570000.0],"a":[570000.0,570000.0,570000.0,570000.0,570000.0,570000.0,570000.0,570000.0,570000.0,570000.0,570000.0,570000.0]},{"enhet":"E08","funksjon":"201","konto":"120000","art":"1200","kjop":true,"r":[22925.0,46558.0,70898.0,93005.0,117202.0,140721.0,165998.0,190889.0,0.0,0.0,0.0,0.0],"b":[25333.0,50666.0,76000.0,101333.0,126666.0,152000.0,177333.0,202666.0,228000.0,253333.0,278666.0,304000.0],"a":[304000.0,304000.0,304000.0,304000.0,304000.0,304000.0,304000.0,304000.0,304000.0,304000.0,304000.0,304000.0]},{"enhet":"E08","funksjon":"201","konto":"135000","art":"1350","kjop":false,"r":[16293.0,33319.0,48795.0,65230.0,82751.0,99046.0,114054.0,131005.0,0.0,0.0,0.0,0.0],"b":[15833.0,31666.0,47500.0,63333.0,79166.0,95000.0,110833.0,126666.0,142500.0,158333.0,174166.0,190000.0],"a":[190000.0,190000.0,190000.0,190000.0,190000.0,190000.0,190000.0,190000.0,190000.0,190000.0,190000.0,190000.0]},{"enhet":"E09","funksjon":"201","konto":"101000","art":"1010","kjop":false,"r":[178109.0,348857.0,515934.0,711165.0,868690.0,1045062.0,1216044.0,1414891.0,0.0,0.0,0.0,0.0],"b":[175000.0,350000.0,525000.0,700000.0,875000.0,1050000.0,1225000.0,1400000.0,1575000.0,1750000.0,1925000.0,2100000.0],"a":[2100000.0,2100000.0,2100000.0,2100000.0,2100000.0,2100000.0,2100000.0,2100000.0,2100000.0,2100000.0,2100000.0,2100000.0]},{"enhet":"E09","funksjon":"201","konto":"105000","art":"1050","kjop":false,"r":[46180.0,92360.0,131943.0,175924.0,219905.0,303468.0,307867.0,351848.0,0.0,0.0,0.0,0.0],"b":[35000.0,70000.0,105000.0,140000.0,175000.0,210000.0,245000.0,280000.0,315000.0,350000.0,385000.0,420000.0],"a":[420000.0,420000.0,420000.0,420000.0,420000.0,420000.0,420000.0,420000.0,420000.0,420000.0,420000.0,420000.0]},{"enhet":"E09","funksjon":"201","konto":"109000","art":"1090","kjop":false,"r":[44904.0,90332.0,133439.0,178932.0,226536.0,264475.0,315364.0,362620.0,0.0,0.0,0.0,0.0],"b":[43750.0,87500.0,131250.0,175000.0,218750.0,262500.0,306250.0,350000.0,393750.0,437500.0,481250.0,525000.0],"a":[525000.0,525000.0,525000.0,525000.0,525000.0,525000.0,525000.0,525000.0,525000.0,525000.0,525000.0,525000.0]},{"enhet":"E09","funksjon":"201","konto":"120000","art":"1200","kjop":true,"r":[21994.0,43109.0,65323.0,86088.0,108706.0,129617.0,149767.0,178478.0,0.0,0.0,0.0,0.0],"b":[23333.0,46666.0,70000.0,93333.0,116666.0,140000.0,163333.0,186666.0,210000.0,233333.0,256666.0,280000.0],"a":[280000.0,280000.0,280000.0,280000.0,280000.0,280000.0,280000.0,280000.0,280000.0,280000.0,280000.0,280000.0]},{"enhet":"E09","funksjon":"201","konto":"135000","art":"1350","kjop":false,"r":[15256.0,30416.0,45352.0,61308.0,74869.0,91044.0,105111.0,120376.0,0.0,0.0,0.0,0.0],"b":[14583.0,29166.0,43750.0,58333.0,72916.0,87500.0,102083.0,116666.0,131250.0,145833.0,160416.0,175000.0],"a":[175000.0,175000.0,175000.0,175000.0,175000.0,175000.0,175000.0,175000.0,175000.0,175000.0,175000.0,175000.0]},{"enhet":"E10","funksjon":"201","konto":"101000","art":"1010","kjop":false,"r":[152297.0,300361.0,458334.0,604563.0,759146.0,915794.0,1073412.0,1211702.0,0.0,0.0,0.0,0.0],"b":[150000.0,300000.0,450000.0,600000.0,750000.0,900000.0,1050000.0,1200000.0,1350000.0,1500000.0,1650000.0,1800000.0],"a":[1800000.0,1800000.0,1800000.0,1800000.0,1800000.0,1800000.0,1800000.0,1800000.0,1800000.0,1800000.0,1800000.0,1800000.0]},{"enhet":"E10","funksjon":"201","konto":"105000","art":"1050","kjop":false,"r":[38814.0,77628.0,110898.0,147864.0,184830.0,255065.0,258762.0,295728.0,0.0,0.0,0.0,0.0],"b":[30000.0,60000.0,90000.0,120000.0,150000.0,180000.0,210000.0,240000.0,270000.0,300000.0,330000.0,360000.0],"a":[360000.0,360000.0,360000.0,360000.0,360000.0,360000.0,360000.0,360000.0,360000.0,360000.0,360000.0,360000.0]},{"enhet":"E10","funksjon":"201","konto":"109000","art":"1090","kjop":false,"r":[38144.0,77458.0,114979.0,150104.0,191757.0,229027.0,269365.0,309991.0,0.0,0.0,0.0,0.0],"b":[37500.0,75000.0,112500.0,150000.0,187500.0,225000.0,262500.0,300000.0,337500.0,375000.0,412500.0,450000.0],"a":[450000.0,450000.0,450000.0,450000.0,450000.0,450000.0,450000.0,450000.0,450000.0,450000.0,450000.0,450000.0]},{"enhet":"E10","funksjon":"201","konto":"120000","art":"1200","kjop":true,"r":[18820.0,37576.0,55892.0,71899.0,92264.0,110804.0,129179.0,148863.0,0.0,0.0,0.0,0.0],"b":[20000.0,40000.0,60000.0,80000.0,100000.0,120000.0,140000.0,160000.0,180000.0,200000.0,220000.0,240000.0],"a":[240000.0,240000.0,240000.0,240000.0,240000.0,240000.0,240000.0,240000.0,240000.0,240000.0,240000.0,240000.0]},{"enhet":"E10","funksjon":"201","konto":"135000","art":"1350","kjop":false,"r":[13173.0,26210.0,38929.0,51419.0,64776.0,78861.0,90901.0,105179.0,0.0,0.0,0.0,0.0],"b":[12500.0,25000.0,37500.0,50000.0,62500.0,75000.0,87500.0,100000.0,112500.0,125000.0,137500.0,150000.0],"a":[150000.0,150000.0,150000.0,150000.0,150000.0,150000.0,150000.0,150000.0,150000.0,150000.0,150000.0,150000.0]},{"enhet":"E11","funksjon":"221","konto":"101000","art":"1010","kjop":false,"r":[95860.0,188995.0,286638.0,384685.0,486176.0,579956.0,657666.0,766825.0,0.0,0.0,0.0,0.0],"b":[95000.0,190000.0,285000.0,380000.0,475000.0,570000.0,665000.0,760000.0,855000.0,950000.0,1045000.0,1140000.0],"a":[1140000.0,1140000.0,1140000.0,1140000.0,1140000.0,1140000.0,1140000.0,1140000.0,1140000.0,1140000.0,1140000.0,1140000.0]},{"enhet":"E11","funksjon":"221","konto":"105000","art":"1050","kjop":false,"r":[27989.0,55979.0,79970.0,106627.0,133284.0,183933.0,186598.0,213255.0,0.0,0.0,0.0,0.0],"b":[19000.0,38000.0,57000.0,76000.0,95000.0,114000.0,133000.0,152000.0,171000.0,190000.0,209000.0,228000.0],"a":[228000.0,228000.0,228000.0,228000.0,228000.0,228000.0,228000.0,228000.0,228000.0,228000.0,228000.0,228000.0]},{"enhet":"E11","funksjon":"221","konto":"109000","art":"1090","kjop":false,"r":[24245.0,48836.0,72424.0,96777.0,120734.0,143909.0,168007.0,197645.0,0.0,0.0,0.0,0.0],"b":[23750.0,47500.0,71250.0,95000.0,118750.0,142500.0,166250.0,190000.0,213750.0,237500.0,261250.0,285000.0],"a":[285000.0,285000.0,285000.0,285000.0,285000.0,285000.0,285000.0,285000.0,285000.0,285000.0,285000.0,285000.0]},{"enhet":"E11","funksjon":"221","konto":"120000","art":"1200","kjop":true,"r":[11765.0,23947.0,35247.0,46960.0,58852.0,69690.0,81560.0,94352.0,0.0,0.0,0.0,0.0],"b":[12666.0,25333.0,38000.0,50666.0,63333.0,76000.0,88666.0,101333.0,114000.0,126666.0,139333.0,152000.0],"a":[152000.0,152000.0,152000.0,152000.0,152000.0,152000.0,152000.0,152000.0,152000.0,152000.0,152000.0,152000.0]},{"enhet":"E11","funksjon":"221","konto":"135000","art":"1350","kjop":false,"r":[8211.0,16449.0,24511.0,33162.0,40955.0,49925.0,58141.0,66145.0,0.0,0.0,0.0,0.0],"b":[7916.0,15833.0,23750.0,31666.0,39583.0,47500.0,55416.0,63333.0,71250.0,79166.0,87083.0,95000.0],"a":[95000.0,95000.0,95000.0,95000.0,95000.0,95000.0,95000.0,95000.0,95000.0,95000.0,95000.0,95000.0]},{"enhet":"E11","funksjon":"244","konto":"101000","art":"1010","kjop":false,"r":[193383.0,381683.0,568634.0,772044.0,971974.0,1135997.0,1329595.0,1509030.0,0.0,0.0,0.0,0.0],"b":[190000.0,380000.0,570000.0,760000.0,950000.0,1140000.0,1330000.0,1520000.0,1710000.0,1900000.0,2090000.0,2280000.0],"a":[2280000.0,2280000.0,2280000.0,2280000.0,2280000.0,2280000.0,2280000.0,2280000.0,2280000.0,2280000.0,2280000.0,2280000.0]},{"enhet":"E11","funksjon":"244","konto":"105000","art":"1050","kjop":false,"r":[55979.0,111959.0,159941.0,213255.0,266569.0,367866.0,373197.0,426511.0,0.0,0.0,0.0,0.0],"b":[38000.0,76000.0,114000.0,152000.0,190000.0,228000.0,266000.0,304000.0,342000.0,380000.0,418000.0,456000.0],"a":[456000.0,456000.0,456000.0,456000.0,456000.0,456000.0,456000.0,456000.0,456000.0,456000.0,456000.0,456000.0]},{"enhet":"E11","funksjon":"244","konto":"109000","art":"1090","kjop":false,"r":[47703.0,96428.0,143168.0,196221.0,240957.0,293967.0,342041.0,381029.0,0.0,0.0,0.0,0.0],"b":[47500.0,95000.0,142500.0,190000.0,237500.0,285000.0,332500.0,380000.0,427500.0,475000.0,522500.0,570000.0],"a":[570000.0,570000.0,570000.0,570000.0,570000.0,570000.0,570000.0,570000.0,570000.0,570000.0,570000.0,570000.0]},{"enhet":"E11","funksjon":"244","konto":"120000","art":"1200","kjop":true,"r":[23981.0,46571.0,70586.0,94782.0,117958.0,142687.0,164846.0,186464.0,0.0,0.0,0.0,0.0],"b":[25333.0,50666.0,76000.0,101333.0,126666.0,152000.0,177333.0,202666.0,228000.0,253333.0,278666.0,304000.0],"a":[304000.0,304000.0,304000.0,304000.0,304000.0,304000.0,304000.0,304000.0,304000.0,304000.0,304000.0,304000.0]},{"enhet":"E11","funksjon":"244","konto":"135000","art":"1350","kjop":false,"r":[16232.0,33394.0,49303.0,66823.0,82668.0,99404.0,113407.0,133251.0,0.0,0.0,0.0,0.0],"b":[15833.0,31666.0,47500.0,63333.0,79166.0,95000.0,110833.0,126666.0,142500.0,158333.0,174166.0,190000.0],"a":[190000.0,190000.0,190000.0,190000.0,190000.0,190000.0,190000.0,190000.0,190000.0,190000.0,190000.0,190000.0]}],"cfg":{"toleranse":{"prosent":0.02,"kroner":100000},"satser":{"tak":{"variabel_lonn":0.5,"innkjop":0.3,"vakanse":0.05},"realistisk":{"variabel_lonn":0.2,"innkjop":0.15,"vakanse":0.02},"lang":{"variabel_lonn":0.3,"innkjop":0.1,"bemanningsplan":0.05}},"grupper":{"variabel_lonn":["1020","1030","1040","1050","1271"],"fastlonn":["1010"],"innkjop_unntatt":["1180","1190","1271"]},"typer":{"variabel_lonn":{"tittel":"Stram inn variabel lønn","tekst":"Krev forhåndsgodkjenning av vikar, ekstrahjelp, overtid og annen variabel lønn. Skill faste tillegg fra det som kan styres.","organ":"administrativ","hjemler":["del_7_3","okr_justering"],"bemanning":true},"innkjop":{"tittel":"Reduser innkjøp","tekst":"Utsett inventar, utstyr, kurs og reiser som ikke er lovpålagt eller nødvendig for sikkerheten.","organ":"administrativ","hjemler":["del_7_3","okr_justering"]},"vakanse":{"tittel":"Hold ledige stillinger vakante","tekst":"Vurder hver ledig stilling før utlysning. Hold den ubesatt bare der lovpålagt bemanning er oppfylt uten den.","organ":"administrativ","hjemler":["del_7_2","okr_justering"],"bemanning":true},"refusjonskontroll":{"tittel":"Kontroller refusjoner og periodisering","tekst":"Avstem sykelønns- og foreldrepengerefusjoner, ressurskrevende tjenester, tilskudd og feilførte utgifter før årsavslutning. Beløpet er ikke kjent fra datagrunnlaget.","organ":"administrativ","hjemler":["del_7_3"]},"omdisponering":{"tittel":"Omdisponer ledig ramme mellom enheter","tekst":"Flytt budsjett fra enheter med forventet mindreforbruk.","organ":"omdisponering","hjemler":["okr_overfor","del_4_1c"]},"enhetsfond":{"tittel":"Bruk enhetens eget disposisjonsfond","tekst":"Sjekk saldoen på enhetens generelle disposisjonsfond. Bruken dekker årets merutgift, men løser ikke driftsnivået.","organ":"administrativ","hjemler":["okr_fond"]},"budsjettendring":{"tittel":"Fremme budsjettendring","tekst":"Legg fram sak om endret budsjett for den delen tiltakene ikke dekker, med forslag til finansiering.","organ":"kommunestyre","hjemler":["koml_14_5","koml_14_2","del_4_1b"]},"bemanningsplan":{"tittel":"Tilpass bemanningsplan og grunnbemanning til rammen","tekst":"Gå gjennom årsverk, gruppestørrelser og turnus ved barnehage- og skoleårsstart. Bruk naturlig avgang først.","organ":"administrativ","hjemler":["del_7_2"],"bemanning":true},"inndekningsavtale":{"tittel":"Avtal inndekning av årets underskudd","tekst":"Underskuddet følger enheten inn i neste år. Avtal skriftlig inndekning over inntil tre år. Skal noe ettergis, må kommunestyret vedta det.","organ":"administrativ","hjemler":["okr_underskudd","okr_avtale","okr_ettergi"]},"rammeendring":{"tittel":"Avklar realistisk budsjettramme","tekst":"Legg fram driftsnivået og valget mellom lavere aktivitet og høyere ramme, slik at budsjettet er realistisk.","organ":"kommunestyre","hjemler":["koml_14_4","koml_14_2","koml_14_3","del_4_1b","okr_ettersyn"]},"apningstid":{"tittel":"Endre åpningstid eller ferielukking","tekst":"Utred åpningstid og ferielukking. Vedtektene må være i samsvar med endringen.","organ":"levekar","hjemler":["del_4_4","bhl_8","del_3_1b"],"bemanning":true},"struktur":{"tittel":"Utred skole- og barnehagestruktur","tekst":"Utred samlokalisering og kapasitet, med høring og konsekvenser for barn, reisevei og bygg.","organ":"kommunestyre","hjemler":["del_4_4","del_3_1e","koml_14_2"]},"sfo_betaling":{"tittel":"Vurder foreldrebetaling i SFO","tekst":"Vurder betalingssatser og moderasjon. Foreldrebetaling skal stå i kommunens forskrift om SFO.","organ":"kommunestyre","hjemler":["oppl_4_5","del_3_1b"]}},"hjemler":{"bhl_26":{"id":"bhl_26","dokument":"Barnehageloven","sted":"§ 26","sitat":"én ansatt per tre barn når barna er under tre år og én ansatt per seks barn når barna er over tre år","bekreftet":true,"side":14,"versjon":"2026-08-01","advarsel":null},"bhl_8":{"id":"bhl_8","dokument":"Barnehageloven","sted":"§ 8","sitat":"barnehagens åpningstid","bekreftet":true,"side":6,"versjon":"2026-08-01","advarsel":null},"del_3_1b":{"id":"del_3_1b","dokument":"Delegeringsreglement for Vennesla kommune","sted":"§ 3-1","sitat":"alle overordnede planer, vedtekter, forskrifter og retningslinjer","bekreftet":true,"side":8,"versjon":"2025-10-30","advarsel":null},"del_3_1e":{"id":"del_3_1e","dokument":"Delegeringsreglement for Vennesla kommune","sted":"§ 3-1","sitat":"Underliggende organ kan ikke sluttbehandle saker med konsekvenser utover rammene i vedtatt handlings- og økonomiplan","bekreftet":true,"side":8,"versjon":"2025-10-30","advarsel":null},"del_4_1b":{"id":"del_4_1b","dokument":"Delegeringsreglement for Vennesla kommune","sted":"§ 4-1","sitat":"Formannskapet skal innstille til kommunestyret i økonomisaker","bekreftet":true,"side":9,"versjon":"2025-10-30","advarsel":null},"del_4_1c":{"id":"del_4_1c","dokument":"Delegeringsreglement for Vennesla kommune","sted":"§ 4-1","sitat":"Formannskapet kan omdisponere beløp mellom virksomheter og formål innen sitt ansvarsområde","bekreftet":true,"side":9,"versjon":"2025-10-30","advarsel":null},"del_4_4":{"id":"del_4_4","dokument":"Delegeringsreglement for Vennesla kommune","sted":"§ 4-4","sitat":"Levekårsutvalget har ansvar for og kan behandle og sluttbehandle prinsipielle saker","bekreftet":true,"side":11,"versjon":"2025-10-30","advarsel":null},"del_7_2":{"id":"del_7_2","dokument":"Delegeringsreglement for Vennesla kommune","sted":"§ 7-2","sitat":"Kommunedirektøren beslutter antall og type stillinger innenfor alle tjenesteområder, innenfor vedtatt budsjett","bekreftet":true,"side":17,"versjon":"2025-10-30","advarsel":null},"del_7_3":{"id":"del_7_3","dokument":"Delegeringsreglement for Vennesla kommune","sted":"§ 7-3","sitat":"Kommunedirektøren disponerer kommunens økonomi innenfor de rammene som følger av kommunens økonomireglement","bekreftet":true,"side":17,"versjon":"2025-10-30","advarsel":null},"koml_14_2":{"id":"koml_14_2","dokument":"Kommuneloven","sted":"§ 14-2","sitat":"økonomiplanen og årsbudsjettet","bekreftet":true,"side":32,"versjon":"2026-01-01","advarsel":null},"koml_14_3":{"id":"koml_14_3","dokument":"Kommuneloven","sted":"§ 14-3","sitat":"årsbudsjettet for det kommende året skal vedtas før årsskiftet","bekreftet":true,"side":32,"versjon":"2026-01-01","advarsel":null},"koml_14_4":{"id":"koml_14_4","dokument":"Kommuneloven","sted":"§ 14-4","sitat":"Økonomiplanen og årsbudsjettet skal settes opp i balanse og være realistiske","bekreftet":true,"side":33,"versjon":"2026-01-01","advarsel":null},"koml_14_5":{"id":"koml_14_5","dokument":"Kommuneloven","sted":"§ 14-5","sitat":"Hvis utviklingen tilsier vesentlige avvik, skal kommunedirektøren foreslå endringer i årsbudsjettet","bekreftet":true,"side":33,"versjon":"2026-01-01","advarsel":null},"okr_avtale":{"id":"okr_avtale","dokument":"Økonomireglement for Vennesla kommune","sted":"kap. 7","sitat":"Tidsaspektet på inndekning kan ikke overstige 3 år","bekreftet":true,"side":19,"versjon":"2018-05-24","advarsel":"Vedtatt 2018 og viser delvis til gammel kommunelov (1992), f.eks. § 47. Kontroller mot kommuneloven 2018."},"okr_ettergi":{"id":"okr_ettergi","dokument":"Økonomireglement for Vennesla kommune","sted":"kap. 7","sitat":"Ettergivelse av underskudd vedtas av kommunestyret","bekreftet":true,"side":19,"versjon":"2018-05-24","advarsel":"Vedtatt 2018 og viser delvis til gammel kommunelov (1992), f.eks. § 47. Kontroller mot kommuneloven 2018."},"okr_ettersyn":{"id":"okr_ettersyn","dokument":"Økonomireglement for Vennesla kommune","sted":"kap. 2","sitat":"skal ligge til offentlig ettersyn i minst 14 dager før behandling i kommunestyret","bekreftet":true,"side":5,"versjon":"2018-05-24","advarsel":"Vedtatt 2018 og viser delvis til gammel kommunelov (1992), f.eks. § 47. Kontroller mot kommuneloven 2018."},"okr_fond":{"id":"okr_fond","dokument":"Økonomireglement for Vennesla kommune","sted":"kap. 8","sitat":"redusere netto merutgift pr. seksjon/enhet ved årets slutt med å bruke av enhetenes egne generelle disposisjonsfond","bekreftet":true,"side":20,"versjon":"2018-05-24","advarsel":"Vedtatt 2018 og viser delvis til gammel kommunelov (1992), f.eks. § 47. Kontroller mot kommuneloven 2018."},"okr_justering":{"id":"okr_justering","dokument":"Økonomireglement for Vennesla kommune","sted":"kap. 4","sitat":"iverksette de eventuelle justeringer i driften som er nødvendig","bekreftet":true,"side":9,"versjon":"2018-05-24","advarsel":"Vedtatt 2018 og viser delvis til gammel kommunelov (1992), f.eks. § 47. Kontroller mot kommuneloven 2018."},"okr_overfor":{"id":"okr_overfor","dokument":"Økonomireglement for Vennesla kommune","sted":"kap. 3","sitat":"Overføre budsjettbeløp mellom enhetene i saker som ikke er av prinsipiell betydning","bekreftet":true,"side":7,"versjon":"2018-05-24","advarsel":"Vedtatt 2018 og viser delvis til gammel kommunelov (1992), f.eks. § 47. Kontroller mot kommuneloven 2018."},"okr_underskudd":{"id":"okr_underskudd","dokument":"Økonomireglement for Vennesla kommune","sted":"kap. 7","sitat":"Som hovedregel overføres 100 % av enhetenes underskudd til neste års driftsbudsjett","bekreftet":true,"side":19,"versjon":"2018-05-24","advarsel":"Vedtatt 2018 og viser delvis til gammel kommunelov (1992), f.eks. § 47. Kontroller mot kommuneloven 2018."},"oppl_14_2":{"id":"oppl_14_2","dokument":"Opplæringslova","sted":"§ 14-2","sitat":"Ingen klassar eller grupper skal vere større enn det som er trygt og pedagogisk forsvarleg","bekreftet":true,"side":23,"versjon":"2023-06-09","advarsel":"Opprinnelig kunngjort versjon fra 2023. Senere endringer er ikke med; kontroller mot Lovdata."},"oppl_4_5":{"id":"oppl_4_5","dokument":"Opplæringslova","sted":"§ 4-5","sitat":"Kommunen gir forskrift om skolefritidsordninga","bekreftet":true,"side":7,"versjon":"2023-06-09","advarsel":"Opprinnelig kunngjort versjon fra 2023. Senere endringer er ikke med; kontroller mot Lovdata."}},"status":{"administrativ":"Kan besluttes administrativt","vilkar":"Administrativt, men lovkrav må dokumenteres","politisk":"Krever politisk vedtak","avklar":"Må avklares","stanset":"Stanset"},"organ":{"administrativ":"Kommunedirektøren, eller enhetsleder med skriftlig videredelegering","omdisponering":"Kommunedirektøren i ikke-prinsipielle saker, ellers formannskapet","levekar":"Levekårsutvalget, og kommunestyret når vedtekter eller rammer endres","kommunestyre":"Kommunestyret, etter innstilling fra formannskapet"}}}</script>
+<script>
+"use strict";
+// Svarer på de samme kallene som server.py, men regner i nettleseren. Brukes bare i nettdemoen (src/app/nettdemo.py).
+// Reglene er de samme som i src/okonomi/. tests/test_nettdemo.py sammenligner svarene med Python for alle valg.
+const DEMO = JSON.parse(document.getElementById("demodata").textContent);
+const demoApi = (() => {
+  const KORT = ["variabel_lonn", "innkjop", "vakanse"], LANG = ["variabel_lonn", "innkjop", "bemanningsplan"], C = DEMO.cfg;
+  const r2 = (v) => Number(v.toFixed(2)), r4 = (v) => Number(v.toFixed(4));  // runder den lagrede verdien, slik Python gjør
+  const sum = (l, f) => l.reduce((s, x) => s + f(x), 0);
+  const DIM = { enhet: ["enhet", DEMO.enheter], funksjon: ["funksjon", DEMO.funksjoner], konto: ["konto", DEMO.kontoer] };
+
+  function rag(avvik, budsjett) {
+    if (avvik <= 0) return "gronn";
+    return avvik <= C.toleranse.kroner || (budsjett && avvik / Math.abs(budsjett) <= C.toleranse.prosent) ? "gul" : "rod";
+  }
+  function linje(r, b, a, m) {
+    const p = (r / m) * 12;
+    return { regnskap: r2(r), budsjett: r2(b), avvik: r2(r - b), avvik_andel: b ? r4((r - b) / Math.abs(b)) : null, rag: rag(r - b, b),
+      arsbudsjett: r2(a), prognose: r2(p), arsavvik: r2(p - a) };
+  }
+  const utvalg = (enhet) => DEMO.rader.filter((x) => !enhet || x.enhet === enhet);
+  function maanedsvalg(enhet, m) {
+    m = Number(m) || DEMO.siste;
+    if (m < 1 || m > DEMO.siste) throw new Error(`Måned må være mellom 1 og ${DEMO.siste}`);
+    if (enhet && !DEMO.enheter[enhet]) throw new Error("Ukjent enhet");
+    return m;
+  }
+  function rapport(enhet, maaned) {
+    const m = maanedsvalg(enhet, maaned), rader = utvalg(enhet), per = {};
+    for (const [d, [felt, navn]] of Object.entries(DIM)) {
+      const g = {};
+      for (const x of rader) { const s = (g[x[felt]] ??= [0, 0, 0]); s[0] += x.r[m - 1]; s[1] += x.b[m - 1]; s[2] += x.a[m - 1]; }
+      per[`per_${d}`] = Object.entries(g).map(([kode, s]) => ({ kode, navn: d === "enhet" ? navn[kode].navn : navn[kode], ...linje(...s, m) })).sort((p, q) => q.avvik - p.avvik);
+    }
+    const e = per.per_enhet, total = linje(sum(e, (x) => x.regnskap), sum(e, (x) => x.budsjett), sum(e, (x) => x.arsbudsjett), m);
+    const R = (i) => sum(rader, (x) => x.r[i - 1]), snitt = total.regnskap / m;
+    const serie = Array.from({ length: 12 }, (_, i) => i + 1).map((n) => ({ maaned: n, budsjett: r2(sum(rader, (x) => x.b[n - 1])), regnskap: n <= m ? r2(R(n)) : null, prognose: n >= m ? r2(snitt * n) : null }));
+    const normale = [];
+    for (let n = 1; n <= m; n++) if (![6, 7].includes(n)) normale.push(R(n) - (n > 1 ? R(n - 1) : 0));
+    const normal = total.regnskap + (sum(normale, (v) => v) / normale.length) * (12 - m);
+    return { aar: DEMO.aar, maaned: m, enhet: enhet || null, total, serie, ...per, metoder: [
+      { navn: "Resten av året på budsjett", arsavvik: total.avvik }, { navn: "Lineær framskriving", arsavvik: total.arsavvik },
+      { navn: "Normalmåneder uten juni og juli", arsavvik: r2(normal - total.arsbudsjett) }] };
+  }
+  function grunnlag(m) {
+    return Object.entries(DEMO.enheter).map(([kode, e]) => {
+      const rader = utvalg(kode), del = (f) => sum(rader.filter(f), (x) => x.r[m - 1]) / m, G = C.grupper;
+      const ars = sum(rader, (x) => x.a[m - 1]), avvik = (sum(rader, (x) => x.r[m - 1]) / m) * 12 - ars;
+      const fast = del((x) => G.fastlonn.includes(x.art));
+      return { kode, navn: e.navn, arsavvik: avvik, arsbudsjett: ars, behov: Math.max(0, avvik), ledig: Math.max(0, -avvik), barnehage: e.barnehage, skole: e.skole,
+        base: { variabel_lonn: del((x) => G.variabel_lonn.includes(x.art)), innkjop: del((x) => x.kjop && !G.innkjop_unntatt.includes(x.art)), vakanse: fast, bemanningsplan: fast } };
+    });
+  }
+  function fordel(enheter, behov, typer, satser, mnd) {
+    const belop = Object.fromEntries(typer.map((t) => [t, {}])), rest = { ...behov };
+    for (const e of enheter) for (const t of typer) {
+      const kutt = Math.min(rest[e.kode], e.base[t] * satser[t] * mnd);
+      if (kutt > 0.5) { belop[t][e.kode] = kutt; rest[e.kode] -= kutt; }
+    }
+    return [belop, rest];
+  }
+  function anbefaling(type, horisont, belop, enheter, mnd = 0, fast = null) {
+    const navn = Object.fromEntries(enheter.map((e) => [e.kode, e])), regel = C.typer[type];
+    const linjer = Object.entries(belop || {}).map(([k, b]) => ({ kode: k, navn: navn[k].navn, belop: r2(b), andel: mnd && navn[k].base[type] ? r4(b / (navn[k].base[type] * mnd)) : null }));
+    const base = sum(linjer, (x) => navn[x.kode].base[type] || 0) * mnd, total = sum(linjer, (x) => x.belop);
+    return { type, horisont, kilde: "regel", tittel: regel.tittel, tekst: regel.tekst, enheter: linjer, merknader: [],
+      belop: fast ?? (linjer.length ? r2(total) : null), andel: linjer.length && base ? r4(total / base) : null };
+  }
+  function vurder(a, enheter) {
+    const regel = C.typer[a.type], koder = a.enheter.length ? a.enheter.map((x) => x.kode) : enheter.map((e) => e.kode);
+    const berort = enheter.filter((e) => koder.includes(e.kode)), navn = [...regel.hjemler], grunner = [];
+    let status;
+    if (["kommunestyre", "levekar"].includes(regel.organ)) { status = "politisk"; grunner.push("Saken er prinsipiell eller endrer vedtatte rammer, vedtekter eller forskrift."); }
+    else if (regel.organ === "omdisponering") { status = "vilkar"; grunner.push("Kommunedirektøren kan flytte budsjett mellom enheter når saken ikke er prinsipiell og ikke strider mot budsjettvedtaket. Ellers avgjør formannskapet."); }
+    else { status = "administrativ"; grunner.push("Driftstiltak innenfor vedtatt ramme."); }
+    if (regel.bemanning) {
+      if (berort.some((e) => e.barnehage)) { navn.push("bhl_26"); grunner.push("Barnehage: grunnbemanningen må være oppfylt etter tiltaket."); }
+      if (berort.some((e) => e.skole)) { navn.push("oppl_14_2"); grunner.push("Skole: gruppestørrelsen må være trygg og pedagogisk forsvarlig."); }
+      if (status === "administrativ" && berort.some((e) => e.barnehage || e.skole)) status = "vilkar";
+    }
+    if (["vakanse", "bemanningsplan"].includes(a.type)) grunner.push("Drøfting med tillitsvalgte og stillingsvern må vurderes særskilt. Arbeidsmiljøloven må kontrolleres utenfor appen.");
+    const hjemler = [...new Set(navn)].map((n) => C.hjemler[n]), mangler = hjemler.filter((h) => !h.bekreftet);
+    if (mangler.length) { status = "avklar"; grunner.push(`Ikke bekreftet i regelverksindeksen: ${mangler.map((h) => `${h.dokument} ${h.sted}`).join(", ")}.`); }
+    return { status, etikett: C.status[status], organ: C.organ[regel.organ], begrunnelse: grunner, hjemler, relaterte: [] };
+  }
+  function plan(v) {
+    const m = maanedsvalg(v.enhet, v.maaned), fra = Number(v.fra_maaned) || m + 1, mnd = 13 - fra;
+    if (fra <= m || fra > 13) throw new Error(`Tiltak kan tidligst virke fra måned ${m + 1}`);
+    const alle = grunnlag(m), enheter = alle.filter((e) => !v.enhet || e.kode === v.enhet), iUtvalg = new Set(enheter.map((e) => e.kode));
+    const behov = Object.fromEntries(enheter.map((e) => [e.kode, e.behov]));
+    const [belop, rest] = fordel(enheter, behov, KORT, C.satser[v.niva || "tak"], mnd);
+    const tiltak = KORT.filter((t) => Object.keys(belop[t]).length).map((t) => anbefaling(t, "kort", belop[t], enheter, mnd));
+    const sBehov = sum(enheter, (e) => e.behov), udekket = sum(Object.values(rest), (x) => x), ledig = sum(alle, (e) => e.ledig);
+    if (sBehov > 0.5) tiltak.push(anbefaling("refusjonskontroll", "kort", null, enheter));
+    if (udekket > 0.5) {
+      if (ledig > 0.5) {
+        const giver = alle.filter((e) => e.ledig > 0.5 && !iUtvalg.has(e.kode)).map((e) => e.navn).join(", ") || "enheter i utvalget";
+        const a = anbefaling("omdisponering", "kort", null, enheter, 0, r2(Math.min(udekket, ledig)));
+        a.tekst += ` Ledig ramme finnes hos: ${giver}.`;
+        tiltak.push(a);
+      }
+      tiltak.push(anbefaling("enhetsfond", "kort", null, enheter), anbefaling("budsjettendring", "kort", null, enheter, 0, r2(udekket)));
+    }
+    return { enheter, rest, kort: { maaneder: mnd, behov: r2(sBehov), dekket: r2(sBehov - udekket), udekket: r2(udekket), ledig: r2(ledig), tiltak, fra_maaned: fra } };
+  }
+  function tiltak(v) {
+    const { enheter, rest, kort } = plan(v), aar = Number(v.inndekning_aar) || 1;
+    const behov = Object.fromEntries(enheter.map((e) => [e.kode, e.behov + rest[e.kode] / aar])), sBehov = sum(Object.values(behov), (x) => x);
+    const [belop, igjen] = fordel(enheter, behov, LANG, C.satser.lang, 12), udekket = sum(Object.values(igjen), (x) => x), sRest = sum(Object.values(rest), (x) => x);
+    const l = LANG.filter((t) => Object.keys(belop[t]).length).map((t) => anbefaling(t, "lang", belop[t], enheter, 12));
+    if (sRest / aar > 0.5) l.push(anbefaling("inndekningsavtale", "lang", null, enheter, 0, r2(sRest)));
+    if (udekket > 0.5) l.push(anbefaling("rammeendring", "lang", null, enheter, 0, r2(udekket)));
+    const lang = { strukturelt: r2(sum(enheter, (e) => e.behov)), inndekning: r2(sRest / aar), inndekning_aar: aar, behov: r2(sBehov), dekket: r2(sBehov - udekket), udekket: r2(udekket), tiltak: l };
+    for (const a of [...kort.tiltak, ...l]) a.kontroll = vurder(a, enheter);
+    return { kort, lang, indeks: true };
+  }
+  function simuler(v) {
+    const { enheter, kort } = plan({ ...v, niva: "tak" }), uten = sum(enheter, (e) => e.arsavvik);
+    const deler = Object.fromEntries(KORT.map((t) => [t, r2(sum(enheter, (e) => e.base[t]) * (Number(v[t]) || 0) * kort.maaneder)])), spart = sum(Object.values(deler), (x) => x);
+    return { uten: r2(uten), deler, innsparing: r2(spart), med: r2(uten - spart), maaneder: kort.maaneder };
+  }
+  return async (sti) => {
+    const url = new URL(sti, "http://demo"), v = Object.fromEntries(url.searchParams);
+    if (url.pathname === "/api/meta") return { aar: DEMO.aar, siste_maaned: DEMO.siste, i_dag: DEMO.i_dag, standardmodell: "ingen", modeller: [{ id: "ingen", navn: "Ikke med i nettdemoen", sky: false, klar: false }],
+      enheter: Object.entries(DEMO.enheter).map(([kode, e]) => ({ kode, navn: e.navn })) };
+    if (url.pathname === "/api/rapport") return rapport(v.enhet, v.maaned);
+    if (url.pathname === "/api/tiltak") return tiltak(v);
+    if (url.pathname === "/api/simuler") return simuler(v);
+    throw new Error("Ikke med i nettdemoen");
+  };
+})();
+
+const $ = (id) => document.getElementById(id);
+const MND = ["januar", "februar", "mars", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "desember"];
+const SIDER = ["status", "prognose", "detaljer", "simulering", "anbefalinger"];
+const RAG = { gronn: "I rute", gul: "Følg opp", rod: "Merforbruk" };
+const tilstand = { meta: null, rapport: null, tiltak: null, ai: null, jobb: null, fra: null, hent: 0 };
+
+// All tekst fra server og modell escapes før den settes inn i siden.
+const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const nf = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 });
+const kr = (v) => `${nf.format(Math.round(v) || 0)} kr`;
+const tkr = (v) => nf.format(Math.round(v / 1000) || 0);
+const avvik = (v) => `${Math.round(v) > 0 ? "+" : ""}${tkr(v)}`;
+const pst = (v, d = 1) => (v == null ? "–" : `${(v * 100).toLocaleString("nb-NO", { minimumFractionDigits: d, maximumFractionDigits: d })} %`);
+const farge = (v) => (Math.round(v) > 0 ? "mer" : "mindre");
+const stor = (s) => s[0].toUpperCase() + s.slice(1);
+
+const api = (sti) => demoApi(sti);
+function visFeil(e) { $("feil").textContent = e ? e.message : ""; $("feil").hidden = !e; }
+const sporring = (o) => new URLSearchParams(Object.entries(o).filter(([, v]) => v !== "" && v != null)).toString();
+const valg = () => ({ enhet: $("enhet").value, maaned: $("maaned").value });
+
+/* ---------- Diagrammer ---------- */
+function visTips(tekst, x, y) {
+  const t = $("tips");
+  t.textContent = tekst; t.hidden = false;
+  t.style.left = `${Math.min(x + 14, innerWidth - t.offsetWidth - 8)}px`;
+  t.style.top = `${Math.max(8, Math.min(y + 14, innerHeight - t.offsetHeight - 8))}px`;
+}
+const skjulTips = () => { $("tips").hidden = true; };
+
+function linje(id, serie, medPrognose) {
+  const B = 640, H = 300, v = 46, h = 70, o = 14, n = 28;
+  const punkter = serie.filter((p) => medPrognose || p.regnskap != null);
+  const maks = Math.max(...punkter.flatMap((p) => [p.budsjett, p.regnskap ?? 0, medPrognose ? p.prognose ?? 0 : 0])) / 1e6;
+  const raa = maks / 4, mag = 10 ** Math.floor(Math.log10(raa || 1));
+  const steg = [1, 2, 2.5, 5, 10].map((s) => s * mag).find((s) => s >= raa) || 1;
+  const topp = steg * Math.ceil(maks / steg || 1);
+  const x = (i) => v + (punkter.length < 2 ? 0 : (i * (B - v - h)) / (punkter.length - 1));
+  const y = (k) => H - n - ((k / 1e6) / topp) * (H - n - o);
+  const bane = (felt) => punkter.map((p, i) => (p[felt] == null ? null : `${x(i)},${y(p[felt])}`)).filter(Boolean).join(" ");
+  let s = "";
+  for (let t = 0; t <= topp + 1e-9; t += steg) {
+    s += `<line x1="${v}" x2="${B - h}" y1="${y(t * 1e6)}" y2="${y(t * 1e6)}" stroke="#e6dfcd"/><text x="${v - 8}" y="${y(t * 1e6) + 4}" text-anchor="end">${t.toLocaleString("nb-NO", { maximumFractionDigits: 2 })}</text>`;
+  }
+  punkter.forEach((p, i) => { s += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${MND[p.maaned - 1].slice(0, 3)}</text>`; });
+  const strek = 'fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"';
+  s += `<polyline points="${bane("budsjett")}" ${strek} stroke="#7a7666"/>`;
+  if (medPrognose) s += `<polyline points="${bane("prognose")}" ${strek} stroke="#2a6db0" stroke-dasharray="6 4"/>`;
+  s += `<polyline points="${bane("regnskap")}" ${strek} stroke="#2a6db0"/>`;
+  const siste = punkter.length - 1, p = punkter[siste], verdi = medPrognose ? p.prognose : p.regnskap;
+  if (verdi != null) s += `<circle cx="${x(siste)}" cy="${y(verdi)}" r="5" fill="#2a6db0" stroke="#fffdf8" stroke-width="2"/><text class="sluttverdi" x="${x(siste) + 10}" y="${y(verdi) + 4}">${(verdi / 1e6).toLocaleString("nb-NO", { maximumFractionDigits: 1 })}</text>`;
+  s += `<line class="kryss" y1="${o}" y2="${H - n}" stroke="#1c1f26" visibility="hidden"/>`;
+  const nokkel = [["#7a7666", "solid", "Budsjett"], ["#2a6db0", "solid", "Regnskap"]].concat(medPrognose ? [["#2a6db0", "dashed", "Prognose"]] : []);
+  $(id).innerHTML = `<p class="tegnforklaring">${nokkel.map(([f, t, e]) => `<span><i style="border-color:${f};border-top-style:${t}"></i>${e}</span>`).join("")}<span class="dempet">mill. kr, akkumulert</span></p>
+    <svg viewBox="0 0 ${B} ${H}" role="img" aria-label="Linjediagram over budsjett og regnskap per måned">${s}</svg>`;
+  const svg = $(id).querySelector("svg"), kryss = svg.querySelector(".kryss");
+  svg.onpointermove = (e) => {
+    const r = svg.getBoundingClientRect(), px = ((e.clientX - r.left) / r.width) * B;
+    const i = Math.max(0, Math.min(siste, Math.round((px - v) / ((B - v - h) / (siste || 1))))), q = punkter[i];
+    kryss.setAttribute("x1", x(i)); kryss.setAttribute("x2", x(i)); kryss.setAttribute("visibility", "visible");
+    const r2 = q.regnskap ?? q.prognose;
+    visTips(`${stor(MND[q.maaned - 1])}\nBudsjett: ${kr(q.budsjett)}${r2 == null ? "" : `\n${q.regnskap == null ? "Prognose" : "Regnskap"}: ${kr(r2)}\nAvvik: ${kr(r2 - q.budsjett)}`}`, e.clientX, e.clientY);
+  };
+  svg.onpointerleave = () => { kryss.setAttribute("visibility", "hidden"); skjulTips(); };
+}
+
+// Stolper fra en felles nullinje. Rødt til høyre er merforbruk, grønt til venstre er mindreforbruk.
+function stolper(id, rader, klikk) {
+  if (!rader.length) { $(id).innerHTML = "<p>Ingen tall i utvalget.</p>"; return; }
+  const min = Math.min(0, ...rader.map((r) => r.fra ?? 0), ...rader.map((r) => r.til)), maks = Math.max(0, ...rader.map((r) => r.fra ?? 0), ...rader.map((r) => r.til));
+  const pos = (t) => ((t - min) / (maks - min || 1)) * 100;
+  $(id).innerHTML = rader.map((r) => {
+    const a = Math.min(r.fra ?? 0, r.til), b = Math.max(r.fra ?? 0, r.til);
+    return `<div class="stolpe" data-tips="${esc(r.tips)}"><span>${klikk && r.kode ? `<button class="lenke" data-enhet="${esc(r.kode)}">${esc(r.navn)}</button>` : esc(r.navn)}</span>
+      <span class="spor" style="--null:${pos(0)}%"><b class="${r.navy ? "navy" : r.verdi < 0 ? "neg" : ""}" style="left:${pos(a)}%;width:${pos(b) - pos(a)}%"></b></span><span>${avvik(r.verdi)}</span></div>`;
+  }).join("") + '<p class="dempet">Tusen kr. Positivt tall er merforbruk.</p>';
+}
+const tilStolper = (linjer, felt) => linjer.map((l) => ({ kode: l.kode, navn: l.navn, til: l[felt], verdi: l[felt], tips: `${l.kode} ${l.navn}\nRegnskap: ${kr(l.regnskap)}\nBudsjett: ${kr(l.budsjett)}\nAvvik: ${kr(l[felt])}` }));
+
+const merke = (k, t) => `<span class="merke m-${esc(k)}">${esc(t)}</span>`;
+function tabell(id, linjer, kolonner, total, klikk) {
+  const celle = (l, k) => `<td>${k.vis(l)}</td>`;
+  $(id).innerHTML = `<table><thead><tr><th scope="col">Navn</th>${kolonner.map((k) => `<th scope="col">${k.navn}</th>`).join("")}</tr></thead>
+    <tbody>${linjer.map((l) => `<tr><td>${klikk ? `<button class="lenke" data-enhet="${esc(l.kode)}">${esc(l.kode)} ${esc(l.navn)}</button>` : `${esc(l.kode)} ${esc(l.navn)}`}</td>${kolonner.map((k) => celle(l, k)).join("")}</tr>`).join("")}</tbody>
+    ${linjer.length > 1 ? `<tfoot><tr><td>Sum</td>${kolonner.map((k) => celle(total, k)).join("")}</tr></tfoot>` : ""}</table>`;
+}
+const K = {
+  regnskap: { navn: "Regnskap, tkr", vis: (l) => tkr(l.regnskap) }, budsjett: { navn: "Budsjett, tkr", vis: (l) => tkr(l.budsjett) },
+  avvik: { navn: "Avvik, tkr", vis: (l) => `<span class="${farge(l.avvik)}">${avvik(l.avvik)}</span>` }, andel: { navn: "Avvik %", vis: (l) => pst(l.avvik_andel) },
+  rag: { navn: "Status", vis: (l) => merke(l.rag, RAG[l.rag]) }, arsbud: { navn: "Årsbudsjett, tkr", vis: (l) => tkr(l.arsbudsjett) },
+  prognose: { navn: "Årsprognose, tkr", vis: (l) => tkr(l.prognose) }, arsavvik: { navn: "Årsavvik, tkr", vis: (l) => `<span class="${farge(l.arsavvik)}">${avvik(l.arsavvik)}</span>` },
+};
+const tall = (rader) => rader.map(([navn, verdi, k]) => `<div class="tall"><span>${navn}</span><strong class="${k || ""}">${verdi}</strong></div>`).join("");
+
+/* ---------- Rapportsider ---------- */
+function tegnRapport() {
+  const r = tilstand.rapport, t = r.total, igjen = 12 - r.maaned;
+  $("undertittel").textContent = `Oppvekst og inkludering ${r.aar}. Regnskap til og med ${MND[r.maaned - 1]}.`;
+  $("status-tall").innerHTML = tall([["Regnskap hittil i år", kr(t.regnskap)], ["Budsjett hittil i år", kr(t.budsjett)], ["Avvik", kr(t.avvik), farge(t.avvik)], ["Avvik i prosent", pst(t.avvik_andel), farge(t.avvik)]]);
+  const topp = (l) => l.filter((x) => x.avvik > 0).slice(0, 3).map((x) => `${x.navn} (${tkr(x.avvik)})`).join(", ");
+  $("status-tekst").textContent = t.avvik > 0
+    ? `Merforbruket er ${kr(t.avvik)}. ${r.enhet ? "" : `Størst er det hos ${topp(r.per_enhet)}. `}Kontoene som driver det mest, er ${topp(r.per_konto)}. Tall i parentes er tusen kr.`
+    : "Regnskapet er innenfor budsjettet hittil i år.";
+  linje("status-linje", r.serie, false);
+  stolper("status-stolper", tilStolper(r.per_enhet, "avvik"), true);
+  tabell("status-tabell", r.per_enhet, [K.regnskap, K.budsjett, K.avvik, K.andel, K.rag], t, true);
+
+  $("prognose-tall").innerHTML = tall([["Årsbudsjett", kr(t.arsbudsjett)], ["Årsprognose", kr(t.prognose)], ["Forventet årsavvik", kr(t.arsavvik), farge(t.arsavvik)], [`Nødvendig innsparing per måned${igjen ? `, ${igjen} mnd.` : ""}`, igjen ? kr(Math.max(0, t.arsavvik) / igjen) : "–"]]);
+  linje("prognose-linje", r.serie, true);
+  stolper("prognose-metoder", r.metoder.map((m) => ({ navn: m.navn, til: m.arsavvik, verdi: m.arsavvik, tips: `${m.navn}\n${kr(m.arsavvik)}` })));
+  tabell("prognose-tabell", [...r.per_enhet].sort((a, b) => b.arsavvik - a.arsavvik), [K.arsbud, K.prognose, K.arsavvik], t, true);
+
+  stolper("detalj-funksjon", tilStolper(r.per_funksjon, "avvik"));
+  stolper("detalj-konto", tilStolper(r.per_konto, "avvik"));
+  tabell("detalj-funksjonstabell", r.per_funksjon, [K.regnskap, K.budsjett, K.avvik, K.andel, K.rag, K.arsavvik], t);
+  tabell("detalj-kontotabell", r.per_konto, [K.regnskap, K.budsjett, K.avvik, K.andel, K.rag, K.arsavvik], t);
+}
+
+async function simuler() {
+  const andeler = {};
+  for (const n of ["variabel_lonn", "innkjop", "vakanse"]) {
+    andeler[n] = $(`sim-${n}`).value / 100;
+    $(`ut-${n}`).textContent = pst(andeler[n], n === "vakanse" ? 1 : 0);
+  }
+  const s = await api(`/api/simuler?${sporring({ ...valg(), fra_maaned: tilstand.fra, ...andeler })}`);
+  $("sim-maaneder").textContent = s.maaneder ? `Tiltakene virker i ${s.maaneder} ${s.maaneder === 1 ? "måned" : "måneder"}.` : "Ingen måneder igjen av året. Innsparingen blir 0.";
+  const rader = [{ navn: "Uten tiltak", fra: 0, til: s.uten, verdi: s.uten, navy: true }];
+  let niva = s.uten;
+  for (const [n, e] of [["variabel_lonn", "Variabel lønn"], ["innkjop", "Innkjøp"], ["vakanse", "Vakanser"]]) {
+    rader.push({ navn: e, fra: niva, til: niva - s.deler[n], verdi: -s.deler[n] });
+    niva -= s.deler[n];
+  }
+  rader.push({ navn: "Med tiltak", fra: 0, til: s.med, verdi: s.med, navy: true });
+  stolper("sim-resultat", rader.map((r) => ({ ...r, tips: `${r.navn}\n${kr(r.verdi)}` })));
+}
+
+/* ---------- Anbefalinger ---------- */
+function balanse(tittel, b, tekst) {
+  return `<div class="balanse"><dl><div><dt>${tittel}</dt><dd>${kr(b.behov)}</dd></div><div><dt>Dekket av tiltak</dt><dd>${kr(b.dekket)}</dd></div><div><dt>Ikke dekket</dt><dd>${kr(b.udekket)}</dd></div></dl>${tekst ? `<p>${esc(tekst)}</p>` : ""}</div>`;
+}
+function tiltakskort(a) {
+  const k = a.kontroll, b = a.budsjett;
+  const hoyre = b ? Object.entries(b.belop).map(([aar, v]) => `${aar}: ${kr(v)}`).join("<br>") : a.belop ? `${kr(a.belop)}${a.andel ? ` (${pst(a.andel)})` : ""}` : "Ikke tallfestet";
+  const enheter = a.enheter.length ? `<details><summary>Fordelt på ${a.enheter.length} ${a.enheter.length === 1 ? "enhet" : "enheter"}</summary><ul>${a.enheter.map((e) => `<li>${esc(e.navn)}: ${kr(e.belop)} (${pst(e.andel)})</li>`).join("")}</ul></details>`
+    : a.gjelder_navn ? `<p class="dempet">Gjelder ${esc(a.gjelder_navn.join(", "))}.</p>` : "";
+  const hjemler = k.hjemler.map((h) => `<li><strong>${esc(h.dokument)} ${esc(h.sted)}</strong>${h.side ? `, s. ${h.side}` : ""}${h.versjon ? ` (versjon ${esc(h.versjon)})` : ""}${h.bekreftet ? "" : " – <span class='mer'>ikke bekreftet i indeksen</span>"}<br><q>${esc(h.sitat)}</q>${h.advarsel ? `<br><span class="dempet">${esc(h.advarsel)}</span>` : ""}</li>`).join("");
+  const rel = k.relaterte.length ? `<p><strong>Andre treff i regelverkssøket</strong></p><ul>${k.relaterte.map((r) => `<li>${esc(r.dokument)}, ${esc(r.seksjon)}, s. ${esc(r.side)}<br><q>${esc(r.utdrag.replace(/\s+/g, " ").slice(0, 260))} …</q></li>`).join("")}</ul>` : "";
+  return `<article class="tiltak er-${esc(k.status)}"><header><h3>${esc(a.tittel)}</h3><strong>${hoyre}</strong></header>
+    <p>${esc(a.tekst)}</p>${b ? `<p class="dempet">Kilde: ${esc(b.fil)}, side ${b.side}: «${esc(b.sitat)}»</p>` : ""}${a.risiko ? `<p>Risiko: ${esc(a.risiko)}</p>` : ""}
+    ${merke(k.status, k.etikett)}<p class="organ">Besluttes av: ${esc(k.organ)}</p>${a.merknader.map((m) => `<p class="dempet">${esc(m)}</p>`).join("")}${enheter}
+    <details><summary>Lovlighetskontroll og hjemler</summary><ul>${k.begrunnelse.map((g) => `<li>${esc(g)}</li>`).join("")}</ul><ul>${hjemler}</ul>${rel}</details></article>`;
+}
+function tegnTiltak() {
+  const { kort, lang, indeks } = tilstand.tiltak, gruppe = (t, l) => (l.length ? `<h4>${t}</h4>${l.map(tiltakskort).join("")}` : "");
+  visFeil(indeks ? null : new Error("Regelverksindeksen er ikke tilgjengelig. Ingen hjemler er kontrollert."));
+  $("kort-balanse").innerHTML = balanse("Behov i år", kort, kort.behov <= 0.5 ? "Ingen enheter i utvalget har forventet merforbruk."
+    : !kort.maaneder ? "Driftstiltak rekker ikke å virke i år. Det som gjenstår, er refusjoner, enhetens fond og budsjettendring."
+      : kort.udekket > 0.5 ? `Med ${kort.maaneder} ${kort.maaneder === 1 ? "måned" : "måneder"} igjen dekker tiltakene ikke hele behovet.` : `Null avvik er mulig med ${kort.maaneder} måneder igjen, hvis tiltakene gjennomføres fullt ut.`);
+  $("lang-balanse").innerHTML = balanse(`Behov ${tilstand.meta.aar + 1}`, lang, `Behovet er driftsnivået over rammen (${kr(lang.strukturelt)}) og inndekning av årets underskudd (${kr(lang.inndekning)}).`);
+  $("kort-regel").innerHTML = gruppe("Regelbaserte tiltak", kort.tiltak);
+  $("lang-regel").innerHTML = gruppe("Regelbaserte tiltak", lang.tiltak.filter((a) => a.kilde === "regel"));
+  const forslag = lang.tiltak.filter((a) => a.kilde === "budsjettforslag");
+  $("lang-forslag").innerHTML = forslag.length ? `<h4>Kommunedirektørens budsjettforslag ${tilstand.meta.aar + 1}–${tilstand.meta.aar + 4}</h4>
+    <p class="dempet">${lang.forslag_vedtatt ? "Vedtatt i kommunestyret." : `Til behandling i kommunestyret ${new Date(lang.behandling).toLocaleDateString("nb-NO")}. Vedtaket er ikke registrert i appen.`} Beløpene er samlet for området. Kuttene senker rammene og er derfor ikke regnet som dekning av behovet over. Forslaget har også et generelt krav på 1,5 % per år, som tilsvarer ${kr(lang.generelt_krav)} for utvalget.</p>${forslag.map(tiltakskort).join("")}` : "";
+  tegnAi();
+}
+function tegnAi() {
+  const r = tilstand.ai?.resultat;
+  for (const h of ["kort", "lang"]) {
+    const l = r ? r.tiltak.filter((a) => a.horisont === h) : [];
+    $(`${h}-ai`).innerHTML = r ? `<h4>AI-forslag, ${esc(r.modell)}</h4><p class="dempet">Alternativ til de regelbaserte tiltakene, skal ikke legges sammen med dem. Dekker ${kr(r.balanse[h].dekket)} av ${kr(r.balanse[h].behov)}.</p>${l.length ? l.map(tiltakskort).join("") : "<p>Modellen ga ingen gyldige forslag her.</p>"}` : "";
+  }
+}
+
+const AI_NOKKEL = "okonomi-ai";
+const aiValg = () => ({ ...valg(), enhet: $("enhet").value || null, maaned: Number($("maaned").value), fra_maaned: Number(tilstand.fra), niva: $("niva").value, inndekning_aar: Number($("inndekning").value) });
+const sammeValg = (v) => Object.entries(aiValg()).every(([k, x]) => (v[k] || null) === (x || null));
+function modellinfo() {
+  const m = tilstand.meta.modeller.find((x) => x.id === $("modell").value);
+  $("ai-info").textContent = !m.klar ? "Modellen mangler API-nøkkel på denne maskinen."
+    : m.sky ? "Sender summer per enhet til Anthropic med nøytrale nøkler (E1, E2 …), uten navn og koder. Bruken koster penger."
+      : "Kjører på egen maskin uten at tall sendes ut. Regn med 10–15 minutter.";
+  $("ai-start").disabled = !m.klar || Boolean(tilstand.jobb);
+}
+async function folg(id) {
+  tilstand.jobb = id; modellinfo(); $("ai-avbryt").hidden = false;
+  try {
+    for (;;) {
+      const j = await api(`/api/anbefalinger/${id}`);
+      if (j.status !== "kjorer") {
+        $("ai-status").textContent = j.status === "ferdig" ? ["Ferdig.", ...j.resultat.merknader].join(" ") : j.feil;
+        if (j.status === "ferdig") {
+          if (sammeValg(j.valg)) { tilstand.ai = j; tegnAi(); }
+          else $("ai-status").textContent = "Forslagene er ferdige, men gjelder et annet utvalg enn det som vises nå.";
+        }
+        break;
+      }
+      const s = Math.max(0, Math.round((Date.now() - new Date(j.startet)) / 1000));
+      $("ai-status").textContent = `${j.steg} … ${Math.floor(s / 60)} min ${s % 60} s`;
+      await new Promise((r) => setTimeout(r, 2000));
+    }
+  } catch (e) { $("ai-status").textContent = e.message; } finally { tilstand.jobb = null; $("ai-avbryt").hidden = true; modellinfo(); }
+}
+async function startAi() {
+  $("ai-start").disabled = true; tilstand.ai = null; tegnAi(); $("ai-status").textContent = "Starter …";
+  try {
+    const j = await api("/api/anbefalinger", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...aiValg(), modell: $("modell").value }) });
+    localStorage.setItem(AI_NOKKEL, j.id);
+    await folg(j.id);
+  } catch (e) { $("ai-status").textContent = e.message; modellinfo(); }
+}
+
+function notat() {
+  const r = tilstand.rapport, { kort, lang } = tilstand.tiltak, ai = tilstand.ai?.resultat;
+  const enhet = $("enhet").selectedOptions[0].textContent, ut = [];
+  const punkt = (a) => {
+    const k = a.kontroll, b = a.budsjett;
+    ut.push(`### ${a.tittel}`, "", a.tekst, "", `- Beløp: ${b ? Object.entries(b.belop).map(([x, v]) => `${x}: ${kr(v)}`).join(", ") : a.belop ? kr(a.belop) : "ikke tallfestet"}`,
+      `- Lovlighet: ${k.etikett}`, `- Besluttes av: ${k.organ}`, ...k.begrunnelse.map((g) => `- ${g}`),
+      ...k.hjemler.map((h) => `- Hjemmel: ${h.dokument} ${h.sted}${h.bekreftet ? "" : " (ikke bekreftet)"}: «${h.sitat}»`), "");
+  };
+  const del = (t, b, l) => { ut.push(`## ${t}`, "", `Behov ${kr(b.behov)}. Dekket ${kr(b.dekket)}. Ikke dekket ${kr(b.udekket)}.`, ""); l.forEach(punkt); };
+  ut.push("# Utkast: tiltak for økonomisk balanse", "", `Utvalg: ${enhet}. Regnskap til og med ${MND[r.maaned - 1]} ${r.aar}. Laget ${new Date().toLocaleDateString("nb-NO")}.`, "",
+    "Dette er beslutningsstøtte. Innholdet må vurderes faglig og godkjennes av rett myndighet.", "", "## Økonomisk status", "",
+    `Avvik hittil i år: ${kr(r.total.avvik)}. Forventet årsavvik: ${kr(r.total.arsavvik)}. Positivt tall er merforbruk.`, "",
+    "## Delegert myndighet", "", "Formannskapets myndighet følger av § 4-1 i delegeringsreglementet for Vennesla kommune. Beslutningsnivå står under hvert tiltak.", "");
+  del("Kort sikt, regelbasert", kort, kort.tiltak);
+  del(`Lengre sikt, regelbasert og budsjettforslag ${r.aar + 1}`, lang, lang.tiltak);
+  if (ai) for (const [h, t] of [["kort", "AI-forslag på kort sikt"], ["lang", "AI-forslag på lengre sikt"]]) del(t, ai.balanse[h], ai.tiltak.filter((a) => a.horisont === h && a.kontroll.status !== "stanset"));
+  const url = URL.createObjectURL(new Blob([ut.join("\n")], { type: "text/markdown;charset=utf-8" }));
+  Object.assign(document.createElement("a"), { href: url, download: `tiltak_${r.aar}_${String(r.maaned).padStart(2, "0")}${r.enhet ? `_${r.enhet}` : ""}.md` }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/* ---------- Oppstart og hendelser ---------- */
+function fyllFra() {
+  const siste = Number($("maaned").value), naa = new Date(tilstand.meta.i_dag), aar = tilstand.meta.aar;
+  const idag = naa.getFullYear() > aar ? 13 : naa.getFullYear() < aar ? siste + 1 : Math.max(siste + 1, naa.getMonth() + (naa.getDate() <= 15 ? 1 : 2));
+  const behold = tilstand.fra && tilstand.fra > siste ? Number(tilstand.fra) : idag;
+  const linjer = [];
+  for (let m = siste + 1; m <= 12; m++) linjer.push(`<option value="${m}">${stor(MND[m - 1])}${m === idag ? " (første mulige)" : ""}</option>`);
+  linjer.push(`<option value="13">Neste år${idag === 13 ? " (første mulige)" : ""}</option>`);
+  document.querySelectorAll("[data-fra]").forEach((s) => { s.innerHTML = linjer.join(""); s.value = behold; });
+  tilstand.fra = behold;
+}
+async function hentAlt() {
+  const nr = ++tilstand.hent;
+  try {
+    const [rapport, tiltak] = await Promise.all([api(`/api/rapport?${sporring(valg())}`),
+      api(`/api/tiltak?${sporring({ ...valg(), fra_maaned: tilstand.fra, niva: $("niva").value, inndekning_aar: $("inndekning").value })}`)]);
+    if (nr !== tilstand.hent) return; // et nyere valg er allerede på vei
+    Object.assign(tilstand, { rapport, tiltak });
+    if (tilstand.ai && !sammeValg(tilstand.ai.valg)) { tilstand.ai = null; if (!tilstand.jobb) $("ai-status").textContent = "Utvalget er endret. Lag nye AI-forslag."; }
+    tegnRapport(); tegnTiltak(); await simuler();
+  } catch (e) { if (nr === tilstand.hent) visFeil(e); }
+}
+function visSide(navn, fokus) {
+  if (!SIDER.includes(navn)) navn = "status";
+  for (const s of SIDER) {
+    const valgt = s === navn;
+    $(`side-${s}`).hidden = !valgt; $(`fane-${s}`).setAttribute("aria-selected", valgt); $(`fane-${s}`).tabIndex = valgt ? 0 : -1;
+  }
+  if (fokus) $(`fane-${navn}`).focus();
+  history.replaceState(null, "", `#${navn}`);
+}
+
+async function start() {
+  visSide(location.hash.slice(1));
+  try { tilstand.meta = await api("/api/meta"); } catch (e) { visFeil(e); $("undertittel").textContent = ""; return; }
+  const m = tilstand.meta;
+  $("enhet").innerHTML += m.enheter.map((e) => `<option value="${esc(e.kode)}">${esc(e.kode)} ${esc(e.navn)}</option>`).join("");
+  $("maaned").innerHTML = Array.from({ length: m.siste_maaned }, (_, i) => `<option value="${i + 1}">${stor(MND[i])} ${m.aar}</option>`).join("");
+  $("maaned").value = m.siste_maaned;
+  $("modell").innerHTML = m.modeller.map((x) => `<option value="${esc(x.id)}">${esc(x.navn)}</option>`).join("");
+  $("modell").value = m.standardmodell;
+  fyllFra(); modellinfo();
+
+  SIDER.forEach((s, i) => {
+    $(`fane-${s}`).onclick = () => visSide(s);
+    $(`fane-${s}`).onkeydown = (e) => {
+      const steg = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (steg) visSide(SIDER[(i + steg + SIDER.length) % SIDER.length], true);
+    };
+  });
+  $("enhet").onchange = hentAlt;
+  $("maaned").onchange = () => { fyllFra(); hentAlt(); };
+  $("niva").onchange = hentAlt; $("inndekning").onchange = hentAlt; $("modell").onchange = modellinfo;
+  document.querySelectorAll("[data-fra]").forEach((s) => { s.onchange = () => { tilstand.fra = Number(s.value); fyllFra(); hentAlt(); }; });
+  let vent;
+  ["variabel_lonn", "innkjop", "vakanse"].forEach((n) => { $(`sim-${n}`).oninput = () => { clearTimeout(vent); vent = setTimeout(() => simuler().catch(visFeil), 80); }; });
+  $("sim-nullstill").onclick = () => { ["variabel_lonn", "innkjop", "vakanse"].forEach((n) => { $(`sim-${n}`).value = 0; }); simuler().catch(visFeil); };
+  $("ai-start").onclick = startAi;
+  $("ai-avbryt").onclick = () => tilstand.jobb && api(`/api/anbefalinger/${tilstand.jobb}/avbryt`, { method: "POST" }).catch((e) => { $("ai-status").textContent = e.message; });
+  $("notat").onclick = () => tilstand.tiltak && notat();
+  document.addEventListener("click", (e) => { const b = e.target.closest("[data-enhet]"); if (b) { $("enhet").value = b.dataset.enhet; visSide("detaljer"); hentAlt(); } });
+  document.addEventListener("pointermove", (e) => {
+    const t = e.target.closest?.("[data-tips]");
+    if (t) visTips(t.dataset.tips, e.clientX, e.clientY); else if (!e.target.closest?.("svg")) skjulTips();
+  });
+  await hentAlt();
+  const forrige = localStorage.getItem(AI_NOKKEL);
+  if (forrige) {
+    const j = await api(`/api/anbefalinger/${forrige}`).catch(() => null);
+    if (j?.status === "kjorer") folg(forrige);
+    else if (j?.status === "ferdig" && sammeValg(j.valg)) { tilstand.ai = j; tegnAi(); $("ai-status").textContent = `Viser forslag laget ${new Date(j.ferdig).toLocaleString("nb-NO")}.`; }
+  }
+}
+start();
+</script>
+</body>
+</html>
