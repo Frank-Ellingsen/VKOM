@@ -105,7 +105,9 @@ Ollama: two servers listen on port 11434 on this machine. Only `[::1]` has `nomi
 - Handle numeric currency values as `Decimal` or `float64` rounded strictly to 2 decimal places (NO currency symbols stored in raw numeric DB columns).
 
 ### Norwegian Municipal Financial Domain Rules
-- **Kontostreng**: Consists of standard segments: `Konto` (6 digits), `Ansvar` (4 digits), `Funksjon` (3 digits), `Prosjekt` (6 digits), `Aktivitet` (3 digits).
+- **Kontostreng**: Code lengths differ between the two datasets. Never join them on `Ansvar` or `Prosjekt` without a mapping.
+  - DuckDB (`data/raw/*.csv`): `Konto` 6 digits, `Ansvar` 4, `Funksjon` 3, `Prosjekt` 6, `Aktivitet` 3.
+  - Power BI (`data/raw/PBI`): `Konto` 6 digits, `Ansvar` 5, `Funksjon` 3, `Prosjekt` 4 (`0` in the fact file, padded by Power Query). See `powerbi/CLAUDE.md`.
 - **KOSTRA Regulations**:
   - Operating expenditures (*driftsregnskap*): Kontoklasse 1 (kasse) / 3 (konsolidert).
   - Capital investments (*investeringsregnskap*): Kontoklasse 0 (kasse) / 4 (konsolidert).
