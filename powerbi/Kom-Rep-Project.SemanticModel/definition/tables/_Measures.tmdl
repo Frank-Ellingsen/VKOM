@@ -22,7 +22,7 @@ table _Measures
 					REMOVEFILTERS ( Dim_Dato ),
 					Dim_Dato[Dato] = _Dato
 				)
-		formatString: #,##0 "NOK"
+		formatString: #,##0 "kr"
 		displayFolder: Hittil i år
 		lineageTag: 307b8e13-a25b-416b-a606-fb5ed64c59f8
 
@@ -35,13 +35,13 @@ table _Measures
 					REMOVEFILTERS ( Dim_Dato ),
 					Dim_Dato[Dato] = _Dato
 				)
-		formatString: #,##0 "NOK"
+		formatString: #,##0 "kr"
 		displayFolder: Hittil i år
 		lineageTag: 22d97d7a-3583-4f9a-8046-93d2c53c4c82
 
 	/// Regnskap minus budsjett. Positivt = merforbruk, negativt = mindreforbruk.
 	measure 'Avvik HIÅ kr' = [Regnskap HIÅ] - [Budsjett HIÅ]
-		formatString: #,##0 "NOK"
+		formatString: #,##0 "kr"
 		displayFolder: Hittil i år
 		lineageTag: ee92b12e-5cc5-4d09-9a0a-c17ba0cca913
 
@@ -60,7 +60,7 @@ table _Measures
 					REMOVEFILTERS ( Dim_Dato ),
 					Dim_Dato[Dato] = _Dato
 				)
-		formatString: #,##0 "NOK"
+		formatString: #,##0 "kr"
 		displayFolder: Helår
 		lineageTag: 92559755-8f9a-4cdb-bba6-3eea52eef7e2
 
@@ -69,7 +69,7 @@ table _Measures
 			VAR _Dato = [Rapportdato]
 			RETURN
 				IF ( NOT ISBLANK ( _Dato ), DIVIDE ( [Regnskap HIÅ], MONTH ( _Dato ) ) * 12 )
-		formatString: #,##0 "NOK"
+		formatString: #,##0 "kr"
 		displayFolder: Helår
 		lineageTag: 52031686-3284-4611-9169-3e4878eaa6d3
 
@@ -78,7 +78,7 @@ table _Measures
 			VAR _Prognose = [Årsprognose kr]
 			RETURN
 				IF ( NOT ISBLANK ( _Prognose ), _Prognose - [Årsbudsjett] )
-		formatString: #,##0 "NOK"
+		formatString: #,##0 "kr"
 		displayFolder: Helår
 		lineageTag: 5b8bc982-6267-4750-a39e-36c4aa9c18af
 
@@ -89,6 +89,14 @@ table _Measures
 				SWITCH ( TRUE (), ISBLANK ( _Avvik ), BLANK (), _Avvik > 0, "#C00000", _Avvik < 0, "#2E7D32", "#595959" )
 		displayFolder: Hjelpemål
 		lineageTag: aff076db-0f6a-490f-9c00-5eb2c1eceb0a
+
+	/// Fargekode til betinget formatering av forventet årsavvik: rød ved merforbruk, grønn ved mindreforbruk.
+	measure 'Forventet årsavvik farge' =
+			VAR _Avvik = [Forventet Årsavvik kr]
+			RETURN
+				SWITCH ( TRUE (), ISBLANK ( _Avvik ), BLANK (), _Avvik > 0, "#C00000", _Avvik < 0, "#2E7D32", "#595959" )
+		displayFolder: Hjelpemål
+		lineageTag: 6b0c1f4e-52a7-4a3f-9d35-2f7c8e1a9b64
 
 	/// Avvik i prosent av budsjett hittil i år. Positivt = merforbruk.
 	measure 'Avvik %' = DIVIDE ( [Avvik HIÅ kr], ABS ( [Budsjett HIÅ] ) )
@@ -104,7 +112,7 @@ table _Measures
 
 	/// Merforbruk inntil dette beløpet gir gul status.
 	measure 'RAG Toleranse kr' = 100000
-		formatString: #,##0 "NOK"
+		formatString: #,##0 "kr"
 		displayFolder: RAG
 		lineageTag: 47e9622d-f8ae-4605-b56a-5a985c9db433
 
@@ -124,7 +132,7 @@ table _Measures
 	measure 'RAG status' =
 			SWITCH (
 				TRUE (),
-				ISBLANK ( [Avvik HIÅ kr] ), "Ingen data",
+				ISBLANK ( [Avvik HIÅ kr] ), BLANK (),
 				[Avvik HIÅ kr] <= 0, "Grønn",
 				[Avvik %] <= [RAG Toleranse %] || [Avvik HIÅ kr] <= [RAG Toleranse kr], "Gul",
 				"Rød"
@@ -182,15 +190,15 @@ table _Measures
 			VAR _Type =
 				SWITCH (
 					TRUE (),
-					_Avvik > 0, "et merforbruk på " & FORMAT ( ABS ( _Avvik ) / 1000, "#,##0", "nb-NO" ) & " kNOK",
-					_Avvik < 0, "et mindreforbruk på " & FORMAT ( ABS ( _Avvik ) / 1000, "#,##0", "nb-NO" ) & " kNOK",
+					_Avvik > 0, "et merforbruk på " & FORMAT ( ABS ( _Avvik ) / 1000, "#,##0", "nb-NO" ) & " tusen kr",
+					_Avvik < 0, "et mindreforbruk på " & FORMAT ( ABS ( _Avvik ) / 1000, "#,##0", "nb-NO" ) & " tusen kr",
 					"ingen avvik"
 				)
 			RETURN
 				IF (
 					NOT ISBLANK ( [Rapportdato] ),
-					"Regnskapet er " & FORMAT ( [Regnskap HIÅ] / 1000, "#,##0", "nb-NO" ) & " kNOK"
-						& " mot et periodisert budsjett på " & FORMAT ( [Budsjett HIÅ] / 1000, "#,##0", "nb-NO" ) & " kNOK"
+					"Regnskapet er " & FORMAT ( [Regnskap HIÅ] / 1000, "#,##0", "nb-NO" ) & " tusen kr"
+						& " mot et periodisert budsjett på " & FORMAT ( [Budsjett HIÅ] / 1000, "#,##0", "nb-NO" ) & " tusen kr"
 						& ". Det gir " & _Type
 						& " (forbruk " & FORMAT ( [Forbruks %] * 100, "0.0", "nb-NO" ) & " %, status " & LOWER ( [RAG status] ) & ")."
 				)
@@ -204,7 +212,7 @@ table _Measures
 			VAR _Liste =
 				CONCATENATEX (
 					_Topp,
-					"- " & Dim_Ansvar[Enhet_Navn] & ": " & FORMAT ( ABS ( [Avvik HIÅ kr] ) / 1000, "#,##0", "nb-NO" ) & " kNOK",
+					"- " & Dim_Ansvar[Enhet_Navn] & ": " & FORMAT ( ABS ( [Avvik HIÅ kr] ) / 1000, "#,##0", "nb-NO" ) & " tusen kr",
 					UNICHAR ( 10 ),
 					[Avvik HIÅ kr], DESC
 				)
@@ -223,7 +231,7 @@ table _Measures
 			VAR _Liste =
 				CONCATENATEX (
 					_Topp,
-					"- " & Dim_Funksjon[Funksjon_Kode_Navn] & ": " & FORMAT ( ABS ( [Avvik HIÅ kr] ) / 1000, "#,##0", "nb-NO" ) & " kNOK",
+					"- " & Dim_Funksjon[Funksjon_Kode_Navn] & ": " & FORMAT ( ABS ( [Avvik HIÅ kr] ) / 1000, "#,##0", "nb-NO" ) & " tusen kr",
 					UNICHAR ( 10 ),
 					[Avvik HIÅ kr], DESC
 				)
@@ -242,7 +250,7 @@ table _Measures
 			VAR _Liste =
 				CONCATENATEX (
 					_Topp,
-					"- " & Dim_Konto[Konto_Kode_Navn] & ": " & FORMAT ( ABS ( [Avvik HIÅ kr] ) / 1000, "#,##0", "nb-NO" ) & " kNOK",
+					"- " & Dim_Konto[Konto_Kode_Navn] & ": " & FORMAT ( ABS ( [Avvik HIÅ kr] ) / 1000, "#,##0", "nb-NO" ) & " tusen kr",
 					UNICHAR ( 10 ),
 					[Avvik HIÅ kr], DESC
 				)
@@ -261,16 +269,16 @@ table _Measures
 			VAR _Tiltak =
 				IF (
 					_Avvik > 0 && _Igjen > 0,
-					" Balanse ved årsslutt krever " & FORMAT ( DIVIDE ( ABS ( _Avvik ), _Igjen ) / 1000, "#,##0", "nb-NO" ) & " kNOK"
+					" Balanse ved årsslutt krever " & FORMAT ( DIVIDE ( ABS ( _Avvik ), _Igjen ) / 1000, "#,##0", "nb-NO" ) & " tusen kr"
 						& " lavere forbruk per måned enn framskrevet i de " & _Igjen & " gjenstående månedene."
 				)
 			RETURN
 				IF (
 					NOT ISBLANK ( [Rapportdato] ),
-					"Lineær framskriving gir " & FORMAT ( [Årsprognose kr] / 1000, "#,##0", "nb-NO" ) & " kNOK"
-						& " mot et årsbudsjett på " & FORMAT ( [Årsbudsjett] / 1000, "#,##0", "nb-NO" ) & " kNOK"
+					"Lineær framskriving gir " & FORMAT ( [Årsprognose kr] / 1000, "#,##0", "nb-NO" ) & " tusen kr"
+						& " mot et årsbudsjett på " & FORMAT ( [Årsbudsjett] / 1000, "#,##0", "nb-NO" ) & " tusen kr"
 						& IF ( _Avvik > 0, ", et forventet merforbruk på ", ", et forventet mindreforbruk på " )
-						& FORMAT ( ABS ( _Avvik ) / 1000, "#,##0", "nb-NO" ) & " kNOK" & "." & _Tiltak
+						& FORMAT ( ABS ( _Avvik ) / 1000, "#,##0", "nb-NO" ) & " tusen kr" & "." & _Tiltak
 						& " Framskrivingen tar ikke hensyn til sesongvariasjon."
 				)
 		displayFolder: Narrativ
@@ -320,7 +328,7 @@ table _Measures
 
 	/// Periodisert budsjett for måneden alene.
 	measure 'Budsjett måned' = SUM ( fact_tbl[Periodisert_Budsjett] )
-		formatString: #,##0 "NOK"
+		formatString: #,##0 "kr"
 		displayFolder: Måned
 		lineageTag: d5f35d3d-5061-4565-8206-ebb5c88a6672
 
@@ -332,7 +340,7 @@ table _Measures
 				IF ( MONTH ( _Slutt ) > 1, CALCULATE ( SUM ( fact_tbl[Regnskap hiå. 2026] ), REMOVEFILTERS ( Dim_Dato ), Dim_Dato[Dato] = EOMONTH ( _Slutt, -1 ) ) )
 			RETURN
 				IF ( _Slutt <= [Siste regnskapsdato], _Naa - _Forrige )
-		formatString: #,##0 "NOK"
+		formatString: #,##0 "kr"
 		displayFolder: Måned
 		lineageTag: 99d5482b-c067-4b99-896b-9b80dd704433
 
@@ -347,13 +355,13 @@ table _Measures
 					_Slutt >= _Lukket && YEAR ( _Slutt ) = YEAR ( _Lukket ),
 					DIVIDE ( _Regnskap, MONTH ( _Lukket ) ) * MONTH ( _Slutt ) - _Budsjett
 				)
-		formatString: #,##0 "NOK"
+		formatString: #,##0 "kr"
 		displayFolder: Prognose
 		lineageTag: 6efdd87b-be13-44ef-91d8-9a13928271c1
 
 	/// Regnskap hittil i år pluss budsjettet for resten av året. Forutsetter at resten av året går i balanse.
 	measure 'Prognose restbudsjett' = IF ( NOT ISBLANK ( [Rapportdato] ), [Regnskap HIÅ] + [Årsbudsjett] - [Budsjett HIÅ] )
-		formatString: #,##0 "NOK"
+		formatString: #,##0 "kr"
 		displayFolder: Prognose
 		lineageTag: 292f5d88-715e-4404-a652-dd634d37a85a
 
@@ -377,7 +385,7 @@ table _Measures
 				)
 			RETURN
 				IF ( NOT ISBLANK ( _Dato ), [Regnskap HIÅ] + _Snitt * ( 12 - MONTH ( _Dato ) ) )
-		formatString: #,##0 "NOK"
+		formatString: #,##0 "kr"
 		displayFolder: Prognose
 		lineageTag: 6f58107a-dc9a-431f-8647-51561be1d432
 
@@ -389,7 +397,7 @@ table _Measures
 				2, [Årsprognose kr],
 				3, [Prognose normalmåneder]
 			)
-		formatString: #,##0 "NOK"
+		formatString: #,##0 "kr"
 		displayFolder: Prognose
 		lineageTag: 56486aa3-c4eb-40a4-85e1-e39b92d98e5b
 
@@ -398,7 +406,7 @@ table _Measures
 			VAR _Prognose = [Årsprognose per metode]
 			RETURN
 				IF ( NOT ISBLANK ( _Prognose ), _Prognose - [Årsbudsjett] )
-		formatString: #,##0 "NOK"
+		formatString: #,##0 "kr"
 		displayFolder: Prognose
 		lineageTag: 0717f8ce-bb42-4d43-a436-922fe072154b
 
@@ -414,7 +422,7 @@ table _Measures
 			VAR _Igjen = 12 - MONTH ( [Rapportdato] )
 			RETURN
 				IF ( _Avvik > 0 && _Igjen > 0, DIVIDE ( _Avvik, _Igjen ) )
-		formatString: #,##0 "NOK"
+		formatString: #,##0 "kr"
 		displayFolder: Prognose
 		lineageTag: 9567735b-a95d-42e7-a934-a96c6d6f257c
 
@@ -467,49 +475,49 @@ table _Measures
 
 	/// Snitt per måned: vikar, ekstrahjelp, overtid, annen lønn og innleid vikar (art 1020, 1030, 1040, 1050, 1271).
 	measure 'Grunnlag variabel lønn' = DIVIDE ( CALCULATE ( [Regnskap HIÅ], Dim_Konto[KOSTRA_Art_4Siffer] IN { "1020", "1030", "1040", "1050", "1271" } ), MONTH ( [Rapportdato] ) )
-		formatString: #,##0 "NOK"
+		formatString: #,##0 "kr"
 		displayFolder: Tiltak\Grunnlag
 		lineageTag: 545a9728-82b4-4dab-8ee7-3b3d34fdd7b6
 
 	/// Snitt per måned: varer og tjenester uten strøm, leie og innleid vikar.
 	measure 'Grunnlag innkjøp' = DIVIDE ( CALCULATE ( [Regnskap HIÅ], Dim_Konto[Hovedkategori_Navn] = "Kjøp av varer og tjenester", NOT ( Dim_Konto[KOSTRA_Art_4Siffer] IN { "1180", "1190", "1271" } ) ), MONTH ( [Rapportdato] ) )
-		formatString: #,##0 "NOK"
+		formatString: #,##0 "kr"
 		displayFolder: Tiltak\Grunnlag
 		lineageTag: 72d8b907-1af4-417c-ae59-96b5f7c27af2
 
 	/// Snitt per måned: fastlønn (art 1010). Pensjon og arbeidsgiveravgift er ikke med.
 	measure 'Grunnlag fastlønn' = DIVIDE ( CALCULATE ( [Regnskap HIÅ], Dim_Konto[KOSTRA_Art_4Siffer] = "1010" ), MONTH ( [Rapportdato] ) )
-		formatString: #,##0 "NOK"
+		formatString: #,##0 "kr"
 		displayFolder: Tiltak\Grunnlag
 		lineageTag: dad67694-f6c6-474a-b611-c2d1e3056eec
 
 	/// Innsparing med valgt reduksjon.
 	measure 'Sim. variabel lønn kr' = [Grunnlag variabel lønn] * [Valgt variabel lønn %] * [Tiltaksmåneder]
-		formatString: #,##0 "NOK"
+		formatString: #,##0 "kr"
 		displayFolder: Tiltak\Simulert
 		lineageTag: f6616c0e-477d-4f54-ad67-3cf88dec9bfb
 
 	/// Innsparing med valgt reduksjon.
 	measure 'Sim. innkjøp kr' = [Grunnlag innkjøp] * [Valgt innkjøp %] * [Tiltaksmåneder]
-		formatString: #,##0 "NOK"
+		formatString: #,##0 "kr"
 		displayFolder: Tiltak\Simulert
 		lineageTag: 1e983a3e-1c6e-4dfe-9fc2-82b07b1a360d
 
 	/// Innsparing med valgt vakanse.
 	measure 'Sim. vakanse kr' = [Grunnlag fastlønn] * [Valgt vakanse %] * [Tiltaksmåneder]
-		formatString: #,##0 "NOK"
+		formatString: #,##0 "kr"
 		displayFolder: Tiltak\Simulert
 		lineageTag: 1a20e53e-862b-43c6-9433-3745f98fabc5
 
 	/// Sum av de valgte tiltakene.
 	measure 'Simulert innsparing' = [Sim. variabel lønn kr] + [Sim. innkjøp kr] + [Sim. vakanse kr]
-		formatString: #,##0 "NOK"
+		formatString: #,##0 "kr"
 		displayFolder: Tiltak\Simulert
 		lineageTag: c7ecd680-a427-4f66-bf8c-9332d0ebcb47
 
 	/// Forventet årsavvik etter valgte tiltak. Positivt = merforbruk.
 	measure 'Simulert årsavvik' = [Forventet Årsavvik kr] - [Simulert innsparing]
-		formatString: #,##0 "NOK"
+		formatString: #,##0 "kr"
 		displayFolder: Tiltak\Simulert
 		lineageTag: b26e1f01-cf36-457d-b0b9-e49c5ffd5d2d
 
@@ -527,13 +535,13 @@ table _Measures
 				3, - [Sim. innkjøp kr],
 				4, - [Sim. vakanse kr]
 			)
-		formatString: #,##0 "NOK"
+		formatString: #,##0 "kr"
 		displayFolder: Tiltak\Simulert
 		lineageTag: 5779ad28-c523-4d93-85bf-f35f5e31f39c
 
 	/// Forventet merforbruk. Hjelpemål som bare skal brukes per enhet.
 	measure 'Behov per enhet' = IF ( NOT ISBLANK ( [Forventet Årsavvik kr] ), MAX ( 0, [Forventet Årsavvik kr] ) )
-		formatString: #,##0 "NOK"
+		formatString: #,##0 "kr"
 		displayFolder: Tiltak\Anbefalt
 		lineageTag: 28c2f2ff-7dd1-4d05-8d91-e3aad523c947
 
@@ -543,7 +551,7 @@ table _Measures
 				VALUES ( Dim_Ansvar[Ansvar_Kode] ),
 				[Behov per enhet]
 			)
-		formatString: #,##0 "NOK"
+		formatString: #,##0 "kr"
 		displayFolder: Tiltak\Anbefalt
 		lineageTag: f80e3707-9dfa-477e-bb5f-2bfc83903b4b
 
@@ -553,7 +561,7 @@ table _Measures
 				VALUES ( Dim_Ansvar[Ansvar_Kode] ),
 				MAX ( 0, - [Forventet Årsavvik kr] )
 			)
-		formatString: #,##0 "NOK"
+		formatString: #,##0 "kr"
 		displayFolder: Tiltak\Anbefalt
 		lineageTag: 4cd8b8ee-00e1-4eb6-aeec-4d6e45b76fe6
 
@@ -566,7 +574,7 @@ table _Measures
 				RETURN
 					IF ( NOT ISBLANK ( [Forventet Årsavvik kr] ), MIN ( _Rest, _Tak ) )
 			)
-		formatString: #,##0 "NOK"
+		formatString: #,##0 "kr"
 		displayFolder: Tiltak\Anbefalt
 		lineageTag: a53a7847-885c-49a1-b3c0-7e3fd4e46a41
 
@@ -579,7 +587,7 @@ table _Measures
 				RETURN
 					IF ( NOT ISBLANK ( [Forventet Årsavvik kr] ), MIN ( _Rest, _Tak ) )
 			)
-		formatString: #,##0 "NOK"
+		formatString: #,##0 "kr"
 		displayFolder: Tiltak\Anbefalt
 		lineageTag: 39519659-61e2-4eb9-a8b8-53341f5b2404
 
@@ -592,19 +600,19 @@ table _Measures
 				RETURN
 					IF ( NOT ISBLANK ( [Forventet Årsavvik kr] ), MIN ( _Rest, _Tak ) )
 			)
-		formatString: #,##0 "NOK"
+		formatString: #,##0 "kr"
 		displayFolder: Tiltak\Anbefalt
 		lineageTag: 92a84331-c85c-4361-816d-9e7a4f512a8b
 
 	/// Sum av de anbefalte tiltakene.
 	measure 'Anbefalt innsparing kr' = [Anbefalt variabel lønn kr] + [Anbefalt innkjøp kr] + [Anbefalt vakanse kr]
-		formatString: #,##0 "NOK"
+		formatString: #,##0 "kr"
 		displayFolder: Tiltak\Anbefalt
 		lineageTag: b4050e5e-8ab6-4aa7-a7d3-7dae10a77e6b
 
 	/// Behov som gjenstår når alle tiltak er på taket.
 	measure 'Udekket behov kr' = [Behov for innsparing kr] - [Anbefalt innsparing kr]
-		formatString: #,##0 "NOK"
+		formatString: #,##0 "kr"
 		displayFolder: Tiltak\Anbefalt
 		lineageTag: 65c86aaf-c8ba-4595-8921-8f3cc1d63853
 
@@ -641,35 +649,35 @@ table _Measures
 			VAR _Skille = _NL & _NL
 			VAR _Maal =
 				"Mål: hver enhet i balanse 31.12." & YEAR ( [Rapportdato] ) & _NL
-					& "Samlet behov: " & FORMAT ( _Behov / 1000, "#,##0", "nb-NO" ) & " kNOK"
-					& IF ( _Maaneder > 0, ", eller " & FORMAT ( DIVIDE ( _Behov, _Maaneder ) / 1000, "#,##0", "nb-NO" ) & " kNOK" & " per måned i " & _Maaneder & " måneder", "" ) & "."
+					& "Samlet behov: " & FORMAT ( _Behov / 1000, "#,##0", "nb-NO" ) & " tusen kr"
+					& IF ( _Maaneder > 0, ", eller " & FORMAT ( DIVIDE ( _Behov, _Maaneder ) / 1000, "#,##0", "nb-NO" ) & " tusen kr" & " per måned i " & _Maaneder & " måneder", "" ) & "."
 			VAR _T1 =
 				IF (
 					_Var > 0,
-					_Skille & "1. Variabel lønn: ned " & FORMAT ( [Anbefalt variabel lønn %] * 100, "0.0", "nb-NO" ) & " %" & " = " & FORMAT ( _Var / 1000, "#,##0", "nb-NO" ) & " kNOK" & _NL
+					_Skille & "1. Variabel lønn: ned " & FORMAT ( [Anbefalt variabel lønn %] * 100, "0.0", "nb-NO" ) & " %" & " = " & FORMAT ( _Var / 1000, "#,##0", "nb-NO" ) & " tusen kr" & _NL
 						& "Krev forhåndsgodkjenning av vikar, ekstrahjelp, overtid og annen variabel lønn."
-						& IF ( _MerVar > 0, " Merforbruket her er " & FORMAT ( _MerVar / 1000, "#,##0", "nb-NO" ) & " kNOK" & " hittil i år.", "" )
+						& IF ( _MerVar > 0, " Merforbruket her er " & FORMAT ( _MerVar / 1000, "#,##0", "nb-NO" ) & " tusen kr" & " hittil i år.", "" )
 				)
 			VAR _T2 =
 				IF (
 					_Innkjop > 0,
-					_Skille & "2. Innkjøp: ned " & FORMAT ( [Anbefalt innkjøp %] * 100, "0.0", "nb-NO" ) & " %" & " = " & FORMAT ( _Innkjop / 1000, "#,##0", "nb-NO" ) & " kNOK" & _NL
+					_Skille & "2. Innkjøp: ned " & FORMAT ( [Anbefalt innkjøp %] * 100, "0.0", "nb-NO" ) & " %" & " = " & FORMAT ( _Innkjop / 1000, "#,##0", "nb-NO" ) & " tusen kr" & _NL
 						& "Utsett inventar, utstyr, kurs og reiser som ikke er lovpålagt eller nødvendig for sikkerheten."
 				)
 			VAR _T3 =
 				IF (
 					_Vakanse > 0,
-					_Skille & "3. Vakanser: fastlønn ned " & FORMAT ( [Anbefalt vakanse %] * 100, "0.0", "nb-NO" ) & " %" & " = " & FORMAT ( _Vakanse / 1000, "#,##0", "nb-NO" ) & " kNOK" & _NL
+					_Skille & "3. Vakanser: fastlønn ned " & FORMAT ( [Anbefalt vakanse %] * 100, "0.0", "nb-NO" ) & " %" & " = " & FORMAT ( _Vakanse / 1000, "#,##0", "nb-NO" ) & " tusen kr" & _NL
 						& "Hold ledige stillinger ubesatt der lovpålagt bemanning tillater det."
 						& IF ( _Barnehage > 0, " For barnehagene gjelder kravene i barnehageloven §§ 25 og 26.", "" )
 				)
 			VAR _T4 =
 				IF (
 					_Udekket > 0.5,
-					_Skille & "Ikke dekket: " & FORMAT ( _Udekket / 1000, "#,##0", "nb-NO" ) & " kNOK" & _NL
+					_Skille & "Ikke dekket: " & FORMAT ( _Udekket / 1000, "#,##0", "nb-NO" ) & " tusen kr" & _NL
 						& IF (
 							_Ledig > 0.5,
-							"Andre enheter har forventet mindreforbruk på " & FORMAT ( _Ledig / 1000, "#,##0", "nb-NO" ) & " kNOK" & ". Vurder omdisponering, jf. økonomireglementet kap. 3 og delegeringsreglementet § 4-1 c.",
+							"Andre enheter har forventet mindreforbruk på " & FORMAT ( _Ledig / 1000, "#,##0", "nb-NO" ) & " tusen kr" & ". Vurder omdisponering, jf. økonomireglementet kap. 3 og delegeringsreglementet § 4-1 c.",
 							"Ingen enheter har forventet mindreforbruk å omdisponere fra."
 						)
 						& " Ved vesentlige avvik skal kommunedirektøren foreslå budsjettendring, jf. kommuneloven § 14-5.",

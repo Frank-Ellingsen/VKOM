@@ -48,7 +48,8 @@
               },
               "queryRef": "_Measures.Avvik HIÅ kr",
               "nativeQueryRef": "Avvik HIÅ kr",
-              "displayName": "Avvik"
+              "displayName": "Avvik",
+              "format": "#,##0,"
             }
           ]
         },
@@ -135,7 +136,7 @@
             "labelDisplayUnits": {
               "expr": {
                 "Literal": {
-                  "Value": "1000D"
+                  "Value": "1D"
                 }
               }
             },
@@ -211,7 +212,7 @@
             "labelDisplayUnits": {
               "expr": {
                 "Literal": {
-                  "Value": "1000D"
+                  "Value": "1D"
                 }
               }
             },
@@ -255,7 +256,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Avvik per konto, i tusen (positivt = merforbruk)'"
+                  "Value": "'Avvik per konto, tusen kr (positivt = merforbruk)'"
                 }
               }
             },
@@ -343,6 +344,32 @@
               "expr": {
                 "Literal": {
                   "Value": "4D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Diagram: Avvik per konto, tusen kr (positivt = merforbruk)'"
                 }
               }
             }

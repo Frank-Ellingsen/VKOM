@@ -48,7 +48,8 @@
               },
               "queryRef": "_Measures.Budsjett måned",
               "nativeQueryRef": "Budsjett måned",
-              "displayName": "Budsjett"
+              "displayName": "Budsjett",
+              "format": "#,##0,"
             },
             {
               "field": {
@@ -63,7 +64,8 @@
               },
               "queryRef": "_Measures.Regnskap måned",
               "nativeQueryRef": "Regnskap måned",
-              "displayName": "Regnskap"
+              "displayName": "Regnskap",
+              "format": "#,##0,"
             }
           ]
         }
@@ -170,7 +172,7 @@
             "labelDisplayUnits": {
               "expr": {
                 "Literal": {
-                  "Value": "1000D"
+                  "Value": "1D"
                 }
               }
             },
@@ -252,7 +254,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Budsjett og regnskap per måned, i tusen'"
+                  "Value": "'Budsjett og regnskap per måned, tusen kr'"
                 }
               }
             },
@@ -340,6 +342,32 @@
               "expr": {
                 "Literal": {
                   "Value": "4D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Diagram: Budsjett og regnskap per måned, tusen kr'"
                 }
               }
             }

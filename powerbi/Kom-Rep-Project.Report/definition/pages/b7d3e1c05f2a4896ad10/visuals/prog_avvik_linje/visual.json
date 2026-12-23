@@ -48,7 +48,8 @@
               },
               "queryRef": "_Measures.Avvik HIÅ kr",
               "nativeQueryRef": "Avvik HIÅ kr",
-              "displayName": "Faktisk"
+              "displayName": "Faktisk",
+              "format": "#,##0,"
             },
             {
               "field": {
@@ -63,7 +64,8 @@
               },
               "queryRef": "_Measures.Avvik framskrevet",
               "nativeQueryRef": "Avvik framskrevet",
-              "displayName": "Framskrevet (lineær)"
+              "displayName": "Framskrevet (lineær)",
+              "format": "#,##0,"
             }
           ]
         }
@@ -204,7 +206,7 @@
             "labelDisplayUnits": {
               "expr": {
                 "Literal": {
-                  "Value": "1000D"
+                  "Value": "1D"
                 }
               }
             },
@@ -286,7 +288,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Akkumulert avvik gjennom året, i tusen (positivt = merforbruk)'"
+                  "Value": "'Akkumulert avvik gjennom året, tusen kr (positivt = merforbruk)'"
                 }
               }
             },
@@ -374,6 +376,32 @@
               "expr": {
                 "Literal": {
                   "Value": "4D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Diagram: Akkumulert avvik gjennom året, tusen kr (positivt = merforbruk)'"
                 }
               }
             }
