@@ -1,6 +1,10 @@
 # Office assistant for municipal finance
 
-Decision support for the financial advisor (økonomirådgiver) in Vennesla kommune: a DuckDB finance database, search in laws and local regulations, a local web app, Excel reports and a Power BI report.
+*Independent portfolio build · not commissioned by or affiliated with Vennesla kommune · demonstration data*
+
+Portfolio: https://frank-ellingsen.github.io/datafrank.github.io/
+
+Decision support for a municipal financial advisor (økonomirådgiver), modelled on a Norwegian municipality's public budget documents: a DuckDB finance database, search in laws and local regulations, a local web app, Excel reports and a Power BI report.
 
 It only supports decisions. It never posts transactions or submits reports.
 
