@@ -121,6 +121,19 @@ class Okonomidata:
         return {"aar": self.aar, "maaned": maaned, "enhet": enhet, "total": total, "serie": serie, "metoder": metoder,
                 **{f"per_{d}": v for d, v in per.items()}}
 
+    def maanedslinjer(self, enhet: str | None = None) -> list[tuple]:
+        """Budsjett og regnskap for hver måned alene, per kontostreng. Regnskap er None etter siste avsluttede måned."""
+        return self._sporr("""
+            WITH streng AS (
+                SELECT Ansvar, Enhet_Navn, Funksjon, KOSTRA_Funksjon_Navn, Konto, Kontonavn, maaned,
+                       sum(budsjett) AS budsjett, sum(regnskap) AS regnskap
+                FROM f WHERE ?::VARCHAR IS NULL OR Ansvar = ? GROUP BY ALL
+            )
+            SELECT * EXCLUDE (budsjett, regnskap), round(budsjett - lag(budsjett, 1, 0) OVER w, 2),
+                   CASE WHEN maaned <= ? THEN round(regnskap - lag(regnskap, 1, 0) OVER w, 2) END
+            FROM streng WINDOW w AS (PARTITION BY Ansvar, Funksjon, Konto ORDER BY maaned)
+            ORDER BY Ansvar, Funksjon, Konto, maaned""", [enhet, enhet, self.siste_maaned])
+
     def grunnlag(self, enhet: str | None = None, maaned: int | None = None) -> list[dict]:
         """Forventet merforbruk og påvirkbart grunnlag per måned for hver enhet."""
         maaned = self.kontroller_valg(enhet, maaned)
