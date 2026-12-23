@@ -1,7 +1,9 @@
-# CLAUDE.md - Developer & Agent Guide for Vennesla AI Office Assistant
+# CLAUDE.md - Developer & Agent Guide for the Municipal Finance Assistant
+
+*Independent portfolio build · not commissioned by or affiliated with Vennesla kommune · demonstration data*
 
 ## 1. Project Overview & Context
-This repository contains the source code, data pipelines, analytical schemas, and agentic workflows for the **Agentic AI Office Assistant** tailored for the municipal financial advisor (*økonomirådgiver*) in Vennesla kommune.
+This repository contains the source code, data pipelines, analytical schemas, and agentic workflows for the **Agentic AI Office Assistant** for a municipal financial advisor (*økonomirådgiver*). It is an independent portfolio project. Vennesla kommune's public documents are used as the example. Never write that it is developed for, or used by, the municipality.
 
 The assistant combines:
 - **DuckDB**: Fast, in-process OLAP database for Xledger (ERP), Framsikt (budget/prognosis), Visma GAT (payroll/absence), and KOSTRA data.
