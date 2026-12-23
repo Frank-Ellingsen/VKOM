@@ -8,6 +8,18 @@ Decision support for a municipal financial advisor (økonomirådgiver), modelled
 
 It only supports decisions. It never posts transactions or submits reports.
 
+## Screenshots
+
+The figures are invented and the unit names are replaced.
+
+**Web app:** status for all units, with forecast, simulation and proposed measures on the other tabs.
+
+![Web app showing accounts against budget, and variance per unit](docs/images/webapp.png)
+
+**Excel:** monthly variance report where every figure is a live formula.
+
+![Excel report with budget, accounts, variance, status and forecast per unit](docs/images/excel-variance-report.png)
+
 ## Install
 
 ```powershell
@@ -42,6 +54,7 @@ python -m src.vector_search.ingest_laws   # first run takes hours on CPU
 
 ```powershell
 python -m src.app.server   # http://127.0.0.1:8000
+python -m src.reporting.avviksrapport_excel   # Excel report to data/avviksrapport/
 pytest
 ```
 

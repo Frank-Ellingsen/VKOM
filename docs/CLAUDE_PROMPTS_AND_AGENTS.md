@@ -1,6 +1,10 @@
 # CLAUDE_PROMPTS_AND_AGENTS.md - Sub-Agent Prompts & Routing Specifications
 
-## System: Agentic AI Office Assistant (Vennesla kommune)
+## System: Agentic AI Office Assistant
+
+*Independent portfolio build · not commissioned by or affiliated with Vennesla kommune · demonstration data*
+
+The prompts below use Vennesla kommune as the example municipality.
 
 ---
 

@@ -1,12 +1,14 @@
 # ARCHITECTURE.md - Technical Architecture Specification
 
-## System Name: Agentic AI Office Assistant (Vennesla kommune)
+## System Name: Agentic AI Office Assistant
+
+*Independent portfolio build · not commissioned by or affiliated with Vennesla kommune · demonstration data*
 
 ---
 
 ## 1. Executive Summary & Architectural Goals
 
-The **Agentic AI Office Assistant** is designed as a secure, high-performance decision-support platform for municipal financial advisors (*økonomirådgivere*) in Vennesla kommune. The system bridges the gap between structured accounting/payroll ERP systems (**Xledger**, **Framsikt**, **Visma GAT**), semi-structured reporting (Power BI, Excel), and unstructured legal/regulatory frameworks (Kommuneloven, Selvkostforskriften, Anskaffelsesforskriften, Vennesla Delegeringsreglement).
+The **Agentic AI Office Assistant** is designed as a secure, high-performance decision-support platform for municipal financial advisors (*økonomirådgivere*), with Vennesla kommune's public documents as the example. The system bridges the gap between structured accounting/payroll ERP systems (**Xledger**, **Framsikt**, **Visma GAT**), semi-structured reporting (Power BI, Excel), and unstructured legal/regulatory frameworks (Kommuneloven, Selvkostforskriften, Anskaffelsesforskriften, Vennesla Delegeringsreglement).
 
 ### Key Architectural Pillars:
 1. **Embedded OLAP Execution**: Utilizing **DuckDB** for lightning-fast analytical queries over millions of ledger entries without needing heavy database server infrastructure.

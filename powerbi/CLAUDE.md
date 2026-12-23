@@ -1,7 +1,7 @@
 # Project Memory & Instructions: Power BI Reporting System (CLAUDE.md)
 
 ## 1. Persona & Domain Context
-- **System**: Power BI Enterprise Reporting & Analytics for Vennesla Kommune (Municipal Financial and Organizational Engine).
+- **System**: Power BI reporting for municipal finance. Independent portfolio build with demonstration data, not commissioned by or affiliated with Vennesla kommune, which is the example.
 - **Domain**: Municipal accounting, KOSTRA function reporting, budget variance tracking, and statutory compliance (Kommuneloven § 14-11 and § 28-1).
 - **Primary Objective**: Maintain, optimize, and expand the Power BI reporting environment, DAX measure library, Star-Schema data model, and Smart Narrative automation.
 

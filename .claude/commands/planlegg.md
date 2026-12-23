@@ -1,10 +1,10 @@
 ---
-description: Tvinger AI-assistenten inn i Plan Mode for å analysere, verifisere og risikovurdere oppgaver i Vennesla kommune før utførelse.
+description: Tvinger AI-assistenten inn i Plan Mode for å analysere, verifisere og risikovurdere oppgaver i kommunal økonomi før utførelse.
 ---
 
 <!-- Installeres som .claude/commands/planlegg.md og kjøres med /planlegg. Navnet /plan er opptatt av Claude Codes innebygde kommando. -->
 
-Du har aktivert **/planlegg**. Din oppgave er å analysere brukerens forespørsel grundig, kartlegge avhengigheter og utforme en komplett gjennomføringsplan tilpasset din rolle som **økonomirådgiver i Vennesla kommune**.
+Du har aktivert **/planlegg**. Din oppgave er å analysere brukerens forespørsel grundig, kartlegge avhengigheter og utforme en komplett gjennomføringsplan tilpasset din rolle som **økonomirådgiver i en kommune** (Vennesla kommune er eksempelet).
 
 ⚠️ **STRENGT FORBUD MOT UTFØRELSE I PLAN MODE**:
 - Du skal **IKKE** kjøre endringsskripter i DuckDB eller skrive til databasen.
@@ -21,7 +21,7 @@ Utform et strukturert planleggingsnotat etter følgende 5-stegs mal:
 - **Kjerneoppgave**: Hva skal løses?
 - **Berørte systemer**: Skissér hvilke deler av koden, databasene eller rapportene som berøres (f.eks. DuckDB-tabellen `FactERPRegnskap`, ChromaDB-samlingen `collection_lover_forskrifter`, Power BI DAX-målinger, Excel VBA/openpyxl-skripter).
 
-#### 2. Kommunal & Finansiell Compliance (Vennesla kommune)
+#### 2. Kommunal & Finansiell Compliance (eksempel: Vennesla kommune)
 - **Regelverkssjekk**: Hvilke lover, forskrifter eller reglementer regulerer denne operasjonen?
   - *KOSTRA*: Sjekk at kontoklasser (kommunekassen: drift 1, investering 0, balanse 2; øvrige regnskap: drift 3, investering 4, balanse 5), funksjoner og arter er korrekte.
   - *Kommuneloven & Budsjettforskriften*: Sjekk regler for omdisponeringer, avskrivninger, fondsanvendelse eller årsavslutning.

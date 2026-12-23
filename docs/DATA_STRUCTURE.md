@@ -1,6 +1,8 @@
 # DATA_STRUCTURE.md - Data Structure & Data Modeling Specification
 
-## System: Agentic AI Office Assistant (Vennesla kommune)
+## System: Agentic AI Office Assistant
+
+*Independent portfolio build · not commissioned by or affiliated with Vennesla kommune · demonstration data*
 
 ---
 
