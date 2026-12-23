@@ -17,6 +17,7 @@ from src.llm_gateway import gateway
 from src.llm_gateway.gateway import ClaudeModell, LLMFeil, uten_grenser
 from src.okonomi.config import ROOT, load_llm, load_tiltak
 from src.okonomi.kontroll import Kontroll, skjerp, vernede_rettigheter
+from src.okonomi.rapport import _linje, rag
 from src.okonomi.tiltak import forste_tiltaksmaaned, kort_sikt, lang_sikt
 
 INDEKS = ROOT / "data/vector_db/regelverk.duckdb"
@@ -94,6 +95,14 @@ def test_tallene_er_de_samme_som_i_power_bi() -> None:
         assert round(kort["udekket"]) == udekket
 
 
+def test_inntektssvikt_vurderes_som_merforbruk() -> None:
+    # Inntekt har negativt budsjett. Svikt på 5 av 10 mill. er like alvorlig som merforbruk på 5 av 10 mill.
+    assert rag(5_000_000, -10_000_000) == rag(5_000_000, 10_000_000) == "rod"
+    assert rag(150_000, -10_000_000) == "gul"
+    assert rag(-150_000, -10_000_000) == "gronn"
+    assert _linje(-5_000_000, -10_000_000, -15_000_000, 8)["avvik_andel"] == 0.5
+
+
 def test_tiltak_kan_ikke_virke_for_neste_hele_maaned() -> None:
     assert forste_tiltaksmaaned(2026, 8, date(2026, 8, 3)) == 9
     assert forste_tiltaksmaaned(2026, 8, date(2026, 12, 17)) == 13
@@ -134,6 +143,18 @@ def test_uten_indeks_kan_ingenting_godkjennes() -> None:
     ("Kutt i individuell tilrettelegging.", True),
     ("Reduser vikarbruken uten å svekke spesialundervisningen.", False),
     ("Rektor samler bestillingene.", False),
+    ("Skoleskyssen reduseres fra høsten.", True),
+    ("Spesialundervisning kan kuttes ved skolene.", True),
+    ("Begrens personlig assistanse til elevene.", True),
+    ("Reduser ikke bare innkjøp, men også skoleskyss.", True),
+    ("Innkjøp skal ikke økes, men skoleskyssen reduseres.", True),
+    ("Bevar lærerne og kutt skoleskyss.", True),
+    ("Skoleskyssen reduseres ikke.", False),
+    ("Skoleskyssen skal ikke reduseres.", False),
+    ("Behold skoleskyssen og reduser innkjøp.", False),
+    ("Skoleskyssen skjermes, mens innkjøp reduseres.", False),
+    ("Gjennomfør tiltaket uten at skoleskyssen reduseres.", False),
+    ("Skjerm elevene mot kutt i spesialundervisning.", False),
 ])
 def test_kutt_i_lovfestede_rettigheter(tekst: str, stanset: bool) -> None:
     assert bool(vernede_rettigheter(tekst)[0]) is stanset
@@ -187,6 +208,14 @@ def test_stanset_forslag_erstattes_og_teller_ikke() -> None:
     r = asyncio.run(agent(m).kjor())
     assert [a["kontroll"]["status"] for a in r["tiltak"]] == ["stanset", "vilkar"]
     assert r["balanse"]["kort"]["dekket"] == 40_000
+
+
+def test_stanset_forslag_bruker_ikke_av_taket() -> None:
+    ulovlig = forslag(tekst="Reduser spesialundervisningen på alle trinn.", andel=30)
+    m = FalskModell({"forslag": [ulovlig]}, {"forslag": [forslag(andel=30)]}, INGEN)
+    r = asyncio.run(agent(m).kjor())
+    assert [a["kontroll"]["status"] for a in r["tiltak"]] == ["stanset", "administrativ"]
+    assert r["tiltak"][1]["belop"] == r["balanse"]["kort"]["dekket"] == 60_000
 
 
 @pytest.mark.parametrize("sitat,status", [("skal sørge for forsvarlig bemanning", "avklar"),

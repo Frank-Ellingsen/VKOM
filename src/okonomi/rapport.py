@@ -23,10 +23,11 @@ class DataFeil(Exception):
 
 
 def rag(avvik: float, budsjett: float) -> str:
+    """Status for avviket. Inntekter har negativt budsjett, så andelen regnes av absoluttverdien, som i Power BI."""
     grense = load_tiltak()["toleranse"]
     if avvik <= 0:
         return "gronn"
-    if avvik <= grense["kroner"] or (budsjett and avvik / budsjett <= grense["prosent"]):
+    if avvik <= grense["kroner"] or (budsjett and avvik / abs(budsjett) <= grense["prosent"]):
         return "gul"
     return "rod"
 
@@ -36,7 +37,7 @@ def _linje(regnskap: float, budsjett: float, arsbudsjett: float, maaned: int) ->
     avvik = regnskap - budsjett
     return {
         "regnskap": round(regnskap, 2), "budsjett": round(budsjett, 2), "avvik": round(avvik, 2),
-        "avvik_andel": round(avvik / budsjett, 4) if budsjett else None, "rag": rag(avvik, budsjett),
+        "avvik_andel": round(avvik / abs(budsjett), 4) if budsjett else None, "rag": rag(avvik, budsjett),
         "arsbudsjett": round(arsbudsjett, 2), "prognose": round(prognose, 2),
         "arsavvik": round(prognose - arsbudsjett, 2),
     }
