@@ -21,3 +21,19 @@ __pycache__/
 # Power BI: lokale innstillinger og importerte data
 **/.pbi/localSettings.json
 **/.pbi/cache.abf
+
+# Baseline: secrets, databases, vector stores, media, environments, OS/Office files
+*.pfx
+credentials*.json
+secrets.toml
+venv/
+*.pyc
+*.db
+*.sqlite
+*.sqlite3
+chroma*/
+*.mp4
+*.mov
+~$*
+Thumbs.db
+desktop.ini
