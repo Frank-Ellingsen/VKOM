@@ -48,7 +48,8 @@
               },
               "queryRef": "_Measures.Tiltakstrinn kr",
               "nativeQueryRef": "Tiltakstrinn kr",
-              "displayName": "Beløp"
+              "displayName": "Beløp",
+              "format": "#,##0,"
             }
           ]
         }
@@ -124,7 +125,7 @@
             "labelDisplayUnits": {
               "expr": {
                 "Literal": {
-                  "Value": "1000D"
+                  "Value": "1D"
                 }
               }
             },
@@ -193,7 +194,7 @@
             "labelDisplayUnits": {
               "expr": {
                 "Literal": {
-                  "Value": "1000D"
+                  "Value": "1D"
                 }
               }
             },
@@ -250,7 +251,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Fra forventet avvik til resultat med valgte tiltak, i tusen'"
+                  "Value": "'Fra forventet avvik til resultat med valgte tiltak, tusen kr'"
                 }
               }
             },
@@ -338,6 +339,32 @@
               "expr": {
                 "Literal": {
                   "Value": "4D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Diagram: Fra forventet avvik til resultat med valgte tiltak, tusen kr'"
                 }
               }
             }

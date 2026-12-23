@@ -25,13 +25,32 @@ ORGAN = {
     "levekar": "Levekårsutvalget, og kommunestyret når vedtekter eller rammer endres",
     "kommunestyre": "Kommunestyret, etter innstilling fra formannskapet",
 }
-KUTTORD = r"(?:kutt|reduser|fjern|avvikl|stans|stopp|senk|innskrenk|spar)\w*"
-UNNTAK = re.compile(r"\b(uten å|ikke|unngå|aldri|skjerme?|bevare?|ivareta|innenfor|oppfyll\w*)\b", re.IGNORECASE)
+KUTTSTAMME = r"(?:kutt|reduser|fjern|avvikl|stans|stopp|senk|innskrenk|spar|begrens|halver|avslutt|nedlegg)"
+# «Reduser skoleskyssen»: kuttordet står foran rettigheten.
+KUTT_FORAN = rf"(?:{KUTTSTAMME}\w*|legge?s? ned)"
+# «Skoleskyssen reduseres»: bare passiv og partisipp, ellers treffer «behold skoleskyssen og reduser innkjøp».
+KUTT_BAK = rf"(?:{KUTTSTAMME}(?:es|et|t)|legges ned|lagt ned|nedlagt)"
+NEKTELSE = r"uten å|uten at|ikke(?! (?:bare|kun)\b)|unngå|aldri"
+UNNTAK_FORAN = re.compile(rf"\b(?:{NEKTELSE})\b|\bmot\s*$", re.IGNORECASE)
+UNNTAK_I = re.compile(rf"\b(?:{NEKTELSE}|(?:skjerm|bevar|behold|ivareta|oppretthold|oppfyll)\w*|innenfor)\b",
+                      re.IGNORECASE)
 
 
 def normaliser(tekst: str) -> str:
     """Fjern linjeskift, myke bindestreker og kulepunkter som stammer fra PDF-en."""
     return re.sub(r"[\s•]+", " ", tekst.replace("\xad", "")).strip().lower()
+
+
+def _foreslar_kutt(setning: str, monster: str) -> bool:
+    """Sann når setningen foreslår kutt i rettigheten, uansett ordstilling. Nektelser i samme ledd er unntak."""
+    # Lookahead gir overlappende treff, så hvert kuttord i setningen vurderes for seg.
+    for uttrykk in (rf"(?=(\b{KUTT_FORAN}\b.{{0,70}}?(?:{monster})))", rf"(?=((?:{monster}).{{0,70}}?\b{KUTT_BAK}\b))"):
+        for treff in re.finditer(uttrykk, setning, re.IGNORECASE):
+            foran = setning[:treff.start()].rsplit(",", 1)[-1][-25:]
+            ikke_etter = re.match(r"\s+(?:ikke|aldri)\b(?! (?:bare|kun)\b)", setning[treff.end(1):], re.IGNORECASE)
+            if not (UNNTAK_FORAN.search(foran) or UNNTAK_I.search(treff[1]) or ikke_etter):
+                return True
+    return False
 
 
 def vernede_rettigheter(tekst: str) -> tuple[list[dict], list[dict]]:
@@ -40,11 +59,7 @@ def vernede_rettigheter(tekst: str) -> tuple[list[dict], list[dict]]:
     for vern in load_tiltak()["vern"]:
         if not re.search(vern["monster"], tekst, re.IGNORECASE):
             continue
-        kutt = False
-        for setning in re.split(r"(?<=[.!?])\s+", tekst):
-            treff = re.search(rf"\b{KUTTORD}\b.{{0,70}}?(?:{vern['monster']})", setning, re.IGNORECASE)
-            if treff and not UNNTAK.search(setning[max(0, treff.start() - 25):treff.end()]):
-                kutt = True
+        kutt = any(_foreslar_kutt(setning, vern["monster"]) for setning in re.split(r"(?<=[.!?])\s+", tekst))
         (kuttes if kutt else omtales).append(vern)
     return kuttes, omtales
 

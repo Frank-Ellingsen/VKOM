@@ -183,11 +183,14 @@ class Tiltaksagent:
                 continue
             if plass.get(f.horisont, 0) <= 0:
                 continue
+            brukt_for = dict(self.brukt)
             a = self.beregn(f)
             if a is None:
                 continue
             plass[f.horisont] -= 1
             a["kontroll"] = self.kontroll.vurder(a, self.enheter)
+            if a["kontroll"]["status"] == "stanset":
+                self.brukt = brukt_for  # et stanset forslag skal ikke bruke av taket
             ut.append(a)
         return ut
 

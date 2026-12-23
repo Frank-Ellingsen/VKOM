@@ -270,6 +270,8 @@ SWITCH(
 
 ## 4. Excel Report Export Specification (`.xlsx`)
 
+The variance report ([src/reporting/avviksrapport_excel.py](../src/reporting/avviksrapport_excel.py)) reads the Power BI files through `src/okonomi/rapport.py`. The sheets are `Sammendrag`, `Enhet`, `Data`, `Kontroll` and `Forutsetninger`. Month and unit are selected in the workbook, and every figure is a formula over `Data`, which holds amounts per month (not accumulated) and can feed a pivot table. `Kontroll` reconciles the formulas with the economy module. The summary text is a formula, not AI-generated.
+
 When generating automated Excel workbooks for unit managers (*virksomhetsledere*):
 1. **Formatting Locale**: Norwegian Currency (`#,##0.00 "kr"`), Dates (`dd.mm.yyyy`).
 2. **Sheet 1**: Executive Summary KPI Dashboard with chart visuals.

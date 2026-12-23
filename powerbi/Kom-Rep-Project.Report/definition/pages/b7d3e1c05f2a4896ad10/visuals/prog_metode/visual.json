@@ -48,7 +48,8 @@
               },
               "queryRef": "_Measures.Årsavvik per metode",
               "nativeQueryRef": "Årsavvik per metode",
-              "displayName": "Årsavvik"
+              "displayName": "Årsavvik",
+              "format": "#,##0,"
             }
           ]
         },
@@ -121,7 +122,7 @@
             "labelDisplayUnits": {
               "expr": {
                 "Literal": {
-                  "Value": "1000D"
+                  "Value": "1D"
                 }
               }
             },
@@ -197,7 +198,7 @@
             "labelDisplayUnits": {
               "expr": {
                 "Literal": {
-                  "Value": "1000D"
+                  "Value": "1D"
                 }
               }
             },
@@ -241,7 +242,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Årsavvik med tre prognosemetoder, i tusen'"
+                  "Value": "'Årsavvik med tre prognosemetoder, tusen kr'"
                 }
               }
             },
@@ -329,6 +330,32 @@
               "expr": {
                 "Literal": {
                   "Value": "4D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Diagram: Årsavvik med tre prognosemetoder, tusen kr'"
                 }
               }
             }

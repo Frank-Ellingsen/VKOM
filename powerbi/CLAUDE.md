@@ -55,7 +55,8 @@ Source files: `data/raw/PBI/dim/*.csv` and `data/raw/PBI/fact/fact_tbl.csv` (sem
 ### General DAX Rules
 - **No Implicit Measures**: Never drag raw columns into visual fields. Always construct explicit DAX measures.
 - **Error Handling**: Use `DIVIDE(numerator, denominator, 0)` to prevent division by zero.
-- **Formatting**: Always format monetary measures as integer currency (`#,##0 NOK`) and ratios as percentage (`0.0 %`). The percentage format multiplies by 100, so never add `* 100` in the measure.
+- **Formatting**: Always format monetary measures as integer currency (`#,##0 "kr"`) and ratios as percentage (`0.0 %`). The percentage format multiplies by 100, so never add `* 100` in the measure. Charts show thousands: visual-level format `#,##0,` on the measure, display units off and "tusen kr" in the title.
+- **Model culture**: Keep `culture: en-US` in `model.tmdl`. Power BI cannot change it on an existing model and the report will not open. Thousand separators follow the regional settings in Power BI Desktop.
 
 ### Standard Core DAX Library
 Source of truth: `Kom-Rep-Project.SemanticModel/definition/tables/_Measures.tmdl`. Update that file first, then this copy.
@@ -134,7 +135,7 @@ Definitions are in `_Measures.tmdl`. The RAG rule and narrative layout come from
 | `RAG Toleranse kr` | Merforbruk inntil dette beløpet gir gul status. |
 | `RAG farge` | Grønn: ikke merforbruk. Gul: merforbruk innenfor en av toleransene. Rød: over begge. |
 | `RAG tekstfarge` | Lesbar tekstfarge oppå RAG farge. |
-| `RAG status` | Samme regel som RAG farge, som tekst. |
+| `RAG status` | Samme regel som RAG farge, som tekst. Blank uten data, så tomme rader ikke vises i matrisene. |
 | `Narrativ kontekst` | Valgt periode, enhet, funksjon og konto. |
 | `Narrativ hovedstatus` | Regnskap, budsjett og avvik hittil i år i tekst. |
 | `Narrativ topp 3 enheter` | De tre enhetene med størst merforbruk. |
@@ -157,6 +158,7 @@ Definitions are in `_Measures.tmdl`. `Prognosemetode` is a disconnected table (n
 | `Prognose normalmåneder` | Regnskap hittil i år pluss månedssnitt for resten av året. Juni (feriepenger) og juli (ferie) er utelatt fra snittet. |
 | `Årsprognose per metode` | Årsprognose for valgt rad i Prognosemetode. |
 | `Årsavvik per metode` | Årsprognose minus årsbudsjett for valgt metode. Positivt = merforbruk. |
+| `Forventet årsavvik farge` | Fargekode til kortene: rød ved merforbruk, grønn ved mindreforbruk. |
 | `Forventet årsavvik %` | Forventet årsavvik (lineært) i prosent av årsbudsjettet. |
 | `Nødvendig innsparing per måned` | Lavere forbruk per gjenstående måned som trengs for balanse, mot lineær framskriving. Blank uten forventet merforbruk. |
 
