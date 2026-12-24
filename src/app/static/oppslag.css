@@ -1,0 +1,34 @@
+/* Oppslagssiden. Farger og felles elementer kommer fra okonomi.css. */
+.topp > .sok { display: block; }
+.sok label { font: inherit; }
+.sok input { display: block; width: 100%; margin-top: 1rem; min-height: 56px; padding: 0.6rem 1rem; font: 400 1.125rem/1.4 var(--tekst);
+  color: var(--blekk); background: var(--flate); border: 1px solid var(--messing); border-radius: 2px; }
+.sok input::placeholder { color: var(--dempet); opacity: 1; }
+.eksempler { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin-top: 0.5rem; }
+.eksempler button { font: inherit; font-size: 0.875rem; min-height: 44px; padding: 0; color: #cfd5e2; background: none; border: 0;
+  text-decoration: underline; text-decoration-color: var(--messing); text-underline-offset: 4px; cursor: pointer; }
+.eksempler button:hover { color: #fff; }
+.oppslag { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem; align-items: start; }
+.oppslag h2 { margin-bottom: 0.25rem; }
+.oppslag section > p { margin: 0 0 1rem; min-height: 1.4em; }
+.gjelder { font-weight: 600; margin: 0; }
+.konklusjon { font-size: 1.0625rem; margin: 0.25rem 0 1rem; text-wrap: pretty; }
+.merknad { margin: 0 0 1rem; padding: 0.6rem 0.8rem; background: #f6ecd2; color: #6d5118; font-size: 0.9375rem; }
+.oppslag td:first-child { white-space: normal; }
+.mnd { margin: 0 0 1rem; font-size: 0.9375rem; }
+.treff { padding: 1rem 0; border-top: 1px solid var(--strek); }
+.treff:first-child { border-top: 0; padding-top: 0; }
+.treff .kilde { margin: 0.15rem 0 0.5rem; }
+.treff .utdrag, .treff .hele { margin: 0; white-space: pre-line; overflow-wrap: anywhere; font-size: 0.9375rem; }
+.treff mark { background: #f3e2b5; color: inherit; padding: 0 0.1em; }
+.treff summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--navy); font-size: 0.9375rem;
+  text-decoration: underline; text-decoration-color: var(--messing); text-underline-offset: 3px; }
+.treff details[open] + .utdrag { display: none; }
+.oppslag-fot { padding-bottom: 2rem; }
+.ai-svar { grid-column: 1 / -1; }
+.ai-rad { display: flex; flex-wrap: wrap; align-items: end; gap: 0.75rem 1.25rem; }
+.ai-rad h2 { margin-right: auto; }
+.oppslag .ai-svar > p { margin: 0.75rem 0 0; }
+.svartekst { white-space: pre-line; max-width: 75ch; font-size: 1.0625rem; margin: 0.75rem 0 0; }
+.kilder { margin: 0.75rem 0 0; padding-left: 1.5rem; font-size: 0.875rem; color: var(--dempet); }
+@media (max-width: 900px) { .oppslag { grid-template-columns: minmax(0, 1fr); gap: 2rem; } }

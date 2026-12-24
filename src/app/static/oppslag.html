@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Oppslag: tall og regelverk</title>
+  <link rel="stylesheet" href="/static/skall.css">
+  <link rel="stylesheet" href="/static/okonomi.css">
+  <link rel="stylesheet" href="/static/oppslag.css">
+</head>
+<body>
+  <nav class="appnav" aria-label="Moduler"><a href="/oppslag" aria-current="page">Oppslag</a><a href="/">Regelverk</a><a href="/okonomi">Økonomi</a></nav>
+
+  <header class="topp">
+    <form class="bredde sok" id="sok" role="search">
+      <h1><label for="q">Slå opp i tall og regelverk</label></h1>
+      <input type="search" id="q" maxlength="300" autocomplete="off" autofocus placeholder="Skriv et spørsmål, en enhet, en konto eller en paragraf">
+      <div class="eksempler" id="eksempler" aria-label="Eksempler"></div>
+    </form>
+  </header>
+
+  <main class="bredde oppslag">
+    <section class="kort ai-svar" id="ai" aria-labelledby="h-ai" hidden>
+      <div class="ai-rad">
+        <h2 id="h-ai">Formulert svar</h2>
+        <label>Modell <select id="modell"></select></label>
+        <button type="button" class="knapp knapp-hoved" id="ai-start">Lag svar</button>
+      </div>
+      <p class="dempet" id="ai-status" role="status"></p>
+      <div id="ai-tekst"></div>
+    </section>
+    <section aria-labelledby="h-tall">
+      <h2 id="h-tall">Tall</h2>
+      <p class="dempet" id="tall-status" role="status"></p>
+      <div id="tall"></div>
+    </section>
+    <section aria-labelledby="h-regler">
+      <h2 id="h-regler">Regelverk</h2>
+      <p class="dempet" id="regler-status" role="status"></p>
+      <div id="regler"></div>
+    </section>
+  </main>
+  <footer class="bredde dempet oppslag-fot">Oppslaget skjer på denne maskinen, uten språkmodell. Bare «Lag svar» sender noe ut. Utdragene er ordrette. Kontroller alltid mot kilden. Selvstendig demoprosjekt med demonstrasjonstall, ikke på oppdrag fra kommunen.</footer>
+  <script src="/static/oppslag.js"></script>
+</body>
+</html>

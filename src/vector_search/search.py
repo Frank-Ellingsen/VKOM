@@ -134,11 +134,12 @@ class Regelverkssok:
             try:
                 vector = self.embedder.embed([self.settings["ollama"]["prefiks_sporsmal"] + sporsmal])[0]
                 dim = self.embedder.dimensjon
+                # Vektoren sendes som tekst: DuckDB bruker rundt 400 ms på å ta imot en liste med 768 tall.
                 ranked.append(self._rows(
                     f"SELECT {COLUMNS} FROM tekstbiter t JOIN kilder k USING (dok_id) "
                     f"JOIN embeddinger e ON e.sha256 = t.sha256 AND e.modell = ? WHERE {where} "
                     f"ORDER BY array_cosine_similarity(e.vektor, ?::FLOAT[{dim}]) DESC LIMIT ?",
-                    [self.embedder.modell] + params + [vector, candidates], "embedding"))
+                    [self.embedder.modell] + params + [str(vector), candidates], "embedding"))
             except EmbeddingError as exc:
                 logger.warning("%s", exc)
                 result.merknader.append("Embedding utilgjengelig: bare ordsøk")

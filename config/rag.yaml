@@ -10,6 +10,9 @@ ollama:
   dimensjon: 768
   batch: 16
   timeout_sekunder: 300
+  # Oppslagssiden i appen: hold modellen i minnet mellom spørsmål, og vis ordtreff hvis Ollama bruker for lang tid.
+  oppslag_hold_lastet: 30m
+  oppslag_timeout_sekunder: 15
   # nomic-embed-text forventer disse prefiksene.
   prefiks_dokument: "search_document: "
   prefiks_sporsmal: "search_query: "

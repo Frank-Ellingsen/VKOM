@@ -10,6 +10,8 @@ import json
 import logging
 import os
 import re
+import threading
+import time
 import uuid
 from datetime import date, datetime
 from pathlib import Path
@@ -17,25 +19,28 @@ from pathlib import Path
 import duckdb
 import uvicorn
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from src.agents.oppslagssvar import lag_melding, strom_svar
 from src.agents.tiltaksagent import Tiltaksagent
-from src.llm_gateway.gateway import LLMFeil, lag_modell
+from src.llm_gateway.gateway import LLMFeil, gemini_nokkel, lag_modell
 from src.okonomi.config import ROOT, load_llm, load_tiltak
 from src.okonomi.kontroll import Kontroll
+from src.okonomi.oppslag import slaa_opp
 from src.okonomi.rapport import DataFeil, Okonomidata
 from src.okonomi.tiltak import forste_tiltaksmaaned, kort_sikt, lang_sikt, simuler
+from src.vector_search.hurtig import Hurtigsok
 from src.vector_search.search import Regelverkssok, open_search
 
 logger = logging.getLogger(__name__)
 STATISK = Path(__file__).parent / "static"
 ASSISTENT = STATISK / "assistent.html"
 INNSKUDD = ('<link rel="stylesheet" href="/static/skall.css"><script src="/static/skall.js"></script>'
-            '<nav class="appnav" aria-label="Moduler"><a href="/" aria-current="page">Regelverk</a>'
-            '<a href="/okonomi">Økonomi</a></nav>')
+            '<nav class="appnav" aria-label="Moduler"><a href="/oppslag">Oppslag</a>'
+            '<a href="/" aria-current="page">Regelverk</a><a href="/okonomi">Økonomi</a></nav>')
 
 app = FastAPI(title="Økonomirådgiverens assistent", docs_url=None, redoc_url=None)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
@@ -44,6 +49,7 @@ app.mount("/static", StaticFiles(directory=STATISK), name="static")
 _data: tuple[float, Okonomidata] | None = None
 _jobber: dict[str, dict] = {}
 _oppgaver: dict[str, asyncio.Task] = {}
+_hurtigsok = Hurtigsok()
 
 
 def data() -> Okonomidata:
@@ -97,11 +103,79 @@ def okonomi() -> FileResponse:
     return FileResponse(STATISK / "okonomi.html")
 
 
+@app.get("/oppslag")
+def oppslag() -> FileResponse:
+    return FileResponse(STATISK / "oppslag.html")
+
+
+def _sporsmal(q: str) -> str:
+    q = q.strip()
+    if not 2 <= len(q) <= 300:
+        raise ValueError("Spørsmålet må ha mellom 2 og 300 tegn")
+    return q
+
+
+@app.get("/api/oppslag/tall")
+def oppslag_tall(q: str) -> dict:
+    """Tall som passer til spørsmålet. Tolkes med faste regler, uten språkmodell."""
+    start = time.perf_counter()
+    svar = slaa_opp(data(), _sporsmal(q))
+    return {"svar": svar, "ms": round((time.perf_counter() - start) * 1000)}
+
+
+@app.get("/api/oppslag/regelverk")
+def oppslag_regelverk(q: str, betydning: bool = False) -> dict:
+    """Ordrette utdrag fra regelverket. betydning=True tar også med embeddingsøket."""
+    q, start = _sporsmal(q), time.perf_counter()
+    try:
+        funn = _hurtigsok.sok(q, betydning)
+    except (FileNotFoundError, duckdb.Error) as exc:
+        logger.warning("Regelverksindeksen er ikke tilgjengelig: %s", exc)
+        raise HTTPException(503, "Regelverksindeksen er ikke tilgjengelig. "
+                                 "Kjør python -m src.vector_search.ingest_laws.") from exc
+    treff = [{"dokument": t.tittel, "sted": t.seksjon, "sider": t.sider, "tekst": t.tekst, "type": t.type,
+              "versjon": t.versjon, "advarsel": t.advarsel, "metode": t.metode} for t in funn.treff]
+    return {"treff": treff, "merknader": funn.merknader if betydning else [],
+            "ms": round((time.perf_counter() - start) * 1000)}
+
+
+def _claude_klar() -> bool:
+    return bool(os.getenv("ANTHROPIC_API_KEY") or os.getenv("ANTHROPIC_AUTH_TOKEN"))
+
+
+@app.get("/api/oppslag/modeller")
+def oppslag_modeller() -> list[dict]:
+    klar = {"claude": _claude_klar(), "gemini": bool(gemini_nokkel())}
+    return [{"id": k, "navn": v["navn"], "klar": klar[k]} for k, v in load_llm()["oppslag"].items()]
+
+
+class Svarbestilling(BaseModel):
+    q: str
+    modell: str = "claude"
+
+
+@app.post("/api/oppslag/svar")
+def oppslag_svar(b: Svarbestilling) -> StreamingResponse:
+    """Formulert svar fra Claude eller Gemini, bygget bare på tallene og utdragene fra oppslaget. Én JSON per linje."""
+    if b.modell not in load_llm()["oppslag"]:
+        raise ValueError(f"Ukjent modell: {b.modell}")
+    q = _sporsmal(b.q)
+    try:
+        treff = _hurtigsok.sok(q).treff
+    except (FileNotFoundError, duckdb.Error) as exc:
+        logger.warning("Regelverksindeksen er ikke tilgjengelig: %s", exc)
+        treff = []
+    d = data()
+    melding, nokler = lag_melding(d, q, slaa_opp(d, q), treff)
+    kilder = [{"dokument": t.tittel, "sted": t.seksjon, "sider": t.sider} for t in treff]
+    return StreamingResponse(strom_svar(b.modell, melding, nokler, kilder), media_type="application/x-ndjson")
+
+
 @app.get("/api/meta")
 def meta() -> dict:
     d = data()
     llm = load_llm()
-    claude_klar = bool(os.getenv("ANTHROPIC_API_KEY") or os.getenv("ANTHROPIC_AUTH_TOKEN"))
+    claude_klar = _claude_klar()
     return {"aar": d.aar, "siste_maaned": d.siste_maaned, "enheter": d.enheter(), "i_dag": date.today().isoformat(),
             "satser": load_tiltak()["satser"], "standardmodell": llm["standard"],
             "modeller": [{"id": k, "navn": v["navn"], "sky": k == "claude", "klar": k != "claude" or claude_klar}
@@ -231,11 +305,21 @@ async def avbryt(jobb_id: str) -> dict:
     return {"status": "avbrytes"}
 
 
+def _varm_opp() -> None:
+    """Last tall, indeks og embeddingmodell før første oppslag."""
+    try:
+        slaa_opp(data(), "merforbruk")
+    except DataFeil as exc:
+        logger.warning("%s", exc)
+    _hurtigsok.varm_opp()
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
+    threading.Thread(target=_varm_opp, daemon=True).start()
     uvicorn.run(app, host="127.0.0.1", port=args.port, log_level="warning")
 
 

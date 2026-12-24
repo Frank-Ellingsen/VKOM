@@ -2,6 +2,8 @@
 
 import json
 import logging
+import os
+from collections.abc import AsyncIterator
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Protocol
@@ -16,6 +18,10 @@ logger = logging.getLogger(__name__)
 
 class LLMFeil(Exception):
     """Modellen svarte ikke, eller svaret kunne ikke brukes."""
+
+
+class Overbelastet(LLMFeil):
+    """Leverandøren har ikke kapasitet nå. En reservemodell kan svare i stedet."""
 
 
 class Modell(Protocol):
@@ -77,6 +83,20 @@ class OllamaModell:
         return _les_json(data.get("message", {}).get("content", ""))
 
 
+def _claude_feil(exc: anthropic.AnthropicError) -> LLMFeil:
+    if isinstance(exc, anthropic.AuthenticationError):
+        return LLMFeil("Claude avviste påloggingen. Kontroller API-nøkkelen.")
+    if isinstance(exc, anthropic.RateLimitError):
+        return LLMFeil("Claude har nådd bruksgrensen. Prøv igjen senere.")
+    if isinstance(exc, anthropic.APIStatusError):
+        if "credit balance" in str(exc).lower():
+            return LLMFeil("API-kontoen hos Anthropic mangler kreditt. Fyll på i Claude Console, eller bruk lokal modell.")
+        return LLMFeil(f"Claude svarte med feil {exc.status_code}: {exc.message}")
+    if isinstance(exc, anthropic.APIConnectionError):
+        return LLMFeil("Fikk ikke kontakt med Claude. Kontroller nettverket.")
+    return LLMFeil("Claude er ikke satt opp på denne maskinen.")
+
+
 class ClaudeModell:
     def __init__(self, cfg: dict, klient: anthropic.AsyncAnthropic | None = None) -> None:
         self.cfg, self.navn, self.klient = cfg, cfg["navn"], klient
@@ -93,18 +113,8 @@ class ClaudeModell:
                                "format": {"type": "json_schema", "schema": uten_grenser(skjema)}},
                 betas=["server-side-fallback-2026-07-01"], fallbacks="default")
             status, bruk = str(r.stop_reason), r.usage
-        except anthropic.AuthenticationError as exc:
-            raise LLMFeil("Claude avviste påloggingen. Kontroller API-nøkkelen.") from exc
-        except anthropic.RateLimitError as exc:
-            raise LLMFeil("Claude har nådd bruksgrensen. Prøv igjen senere.") from exc
-        except anthropic.APIStatusError as exc:
-            if "credit balance" in str(exc).lower():
-                raise LLMFeil("API-kontoen hos Anthropic mangler kreditt. Fyll på i Claude Console, eller bruk lokal modell.") from exc
-            raise LLMFeil(f"Claude svarte med feil {exc.status_code}: {exc.message}") from exc
-        except anthropic.APIConnectionError as exc:
-            raise LLMFeil("Fikk ikke kontakt med Claude. Kontroller nettverket.") from exc
         except anthropic.AnthropicError as exc:
-            raise LLMFeil("Claude er ikke satt opp på denne maskinen.") from exc
+            raise _claude_feil(exc) from exc
         finally:
             _logg("anthropic", c["modell"], status, getattr(bruk, "input_tokens", None),
                   getattr(bruk, "output_tokens", None))
@@ -113,6 +123,87 @@ class ClaudeModell:
         if r.stop_reason == "max_tokens":
             raise LLMFeil("Svaret fra Claude ble avkortet. Øk maks_tokens i config/llm_routing.yaml.")
         return _les_json("".join(b.text for b in r.content if b.type == "text"))
+
+
+async def strom_claude(c: dict, system: str, melding: str,
+                       klient: anthropic.AsyncAnthropic | None = None) -> AsyncIterator[str]:
+    status, bruk = "feil", None
+    try:
+        klient = klient or anthropic.AsyncAnthropic(timeout=c["timeout_sekunder"], max_retries=1)
+        async with klient.beta.messages.stream(
+                model=c["modell"], max_tokens=c["maks_tokens"], system=system,
+                messages=[{"role": "user", "content": melding}], output_config={"effort": c["innsats"]},
+                betas=["server-side-fallback-2026-07-01"], fallbacks="default") as strom:
+            async for tekst in strom.text_stream:
+                yield tekst
+            r = await strom.get_final_message()
+        status, bruk = str(r.stop_reason), r.usage
+    except anthropic.AnthropicError as exc:
+        raise _claude_feil(exc) from exc
+    finally:
+        _logg("anthropic", c["modell"], status, getattr(bruk, "input_tokens", None),
+              getattr(bruk, "output_tokens", None))
+    if status == "refusal":
+        raise LLMFeil("Claude avslo forespørselen.")
+    if status == "max_tokens":
+        raise LLMFeil("Svaret ble avkortet. Øk maks_tokens under oppslag i config/llm_routing.yaml.")
+
+
+def gemini_nokkel() -> str | None:
+    return os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
+
+
+async def strom_gemini(c: dict, system: str, melding: str,
+                       transport: httpx.AsyncBaseTransport | None = None) -> AsyncIterator[str]:
+    nokkel = gemini_nokkel()
+    if not nokkel:
+        raise LLMFeil("Gemini mangler API-nøkkel på denne maskinen.")
+    innhold = {"systemInstruction": {"parts": [{"text": system}]},
+               "contents": [{"role": "user", "parts": [{"text": melding}]}],
+               "generationConfig": {"maxOutputTokens": c["maks_tokens"],
+                                    "thinkingConfig": {"thinkingLevel": c["innsats"].upper()}}}
+    status, bruk, slutt = "feil", {}, None
+    try:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(c["timeout_sekunder"], connect=10),
+                                     transport=transport) as klient, \
+                klient.stream("POST", f"{c['url']}/models/{c['modell']}:streamGenerateContent?alt=sse",
+                              json=innhold, headers={"x-goog-api-key": nokkel}) as r:
+            if r.status_code != 200:
+                await r.aread()
+                status = f"HTTP {r.status_code}"
+                if r.status_code == 429:
+                    raise LLMFeil("Gemini har nådd bruksgrensen. Prøv igjen senere.")
+                if r.status_code in (401, 403) or "API_KEY_INVALID" in r.text:
+                    raise LLMFeil("Gemini avviste påloggingen. Kontroller API-nøkkelen.")
+                if r.status_code in (500, 503, 504):
+                    raise Overbelastet("Gemini er overbelastet. Prøv igjen senere.")
+                raise LLMFeil(f"Gemini svarte med feil {r.status_code}.")
+            async for linje in r.aiter_lines():
+                if not linje.startswith("data:"):
+                    continue
+                data = json.loads(linje[5:])
+                bruk = data.get("usageMetadata", bruk)
+                slutt = data.get("promptFeedback", {}).get("blockReason") or slutt
+                for kandidat in data.get("candidates", [])[:1]:
+                    slutt = kandidat.get("finishReason") or slutt
+                    for del_ in kandidat.get("content", {}).get("parts", []):
+                        if del_.get("text") and not del_.get("thought"):
+                            yield del_["text"]
+        status = slutt or "ukjent"
+    except httpx.TimeoutException as exc:
+        raise Overbelastet("Gemini svarte ikke innen fristen. Prøv igjen senere.") from exc
+    except (httpx.HTTPError, json.JSONDecodeError) as exc:
+        raise LLMFeil(f"Fikk ikke et brukbart svar fra Gemini ({type(exc).__name__}).") from exc
+    finally:
+        ut = [bruk.get(k) for k in ("candidatesTokenCount", "thoughtsTokenCount") if bruk.get(k) is not None]
+        _logg("google", c["modell"], status, bruk.get("promptTokenCount"), sum(ut) if ut else None)
+    if status == "MAX_TOKENS":
+        raise LLMFeil("Svaret ble avkortet. Øk maks_tokens under oppslag i config/llm_routing.yaml.")
+    if status != "STOP":
+        raise LLMFeil(f"Gemini fullførte ikke svaret ({status}).")
+
+
+STROMMER = {"claude": strom_claude, "gemini": strom_gemini}
 
 
 def lag_modell(leverandor: str) -> Modell:

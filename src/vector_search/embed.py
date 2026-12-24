@@ -21,11 +21,13 @@ class Embedder(Protocol):
 
 
 class OllamaEmbedder:
-    def __init__(self, url: str, modell: str, dimensjon: int, timeout: float = 300) -> None:
+    def __init__(self, url: str, modell: str, dimensjon: int, timeout: float = 300,
+                 hold_lastet: str | None = None) -> None:
         self.url = url.rstrip("/")
         self.modell = modell
         self.dimensjon = dimensjon
         self.timeout = timeout
+        self.hold_lastet = hold_lastet
 
     @classmethod
     def from_settings(cls, settings: dict) -> "OllamaEmbedder":
@@ -33,7 +35,10 @@ class OllamaEmbedder:
         return cls(o["url"], o["modell"], o["dimensjon"], o["timeout_sekunder"])
 
     def embed(self, texts: list[str]) -> list[list[float]]:
-        payload = json.dumps({"model": self.modell, "input": texts, "truncate": True}).encode("utf-8")
+        body = {"model": self.modell, "input": texts, "truncate": True}
+        if self.hold_lastet:
+            body["keep_alive"] = self.hold_lastet
+        payload = json.dumps(body).encode("utf-8")
         request = urllib.request.Request(f"{self.url}/api/embed", payload, {"Content-Type": "application/json"})
         try:
             with urllib.request.urlopen(request, timeout=self.timeout) as response:

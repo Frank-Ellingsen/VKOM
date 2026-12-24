@@ -266,7 +266,9 @@ pytest
 
 The dashboard needs Excel for Windows to add the slicers and calculate the values. `--uten-excel` skips that step. Files that already exist are never replaced without `--overskriv`, because they can contain comments from the budget owner.
 
-AI proposals use a local Ollama model by default. Claude is optional and needs `ANTHROPIC_API_KEY` as an environment variable.
+The lookup page (`/oppslag`) searches figures and regulations while you type. It runs locally and uses fixed rules, keyword search and embeddings, with no language model. **Lag svar** is optional and sends the question, the figures and the excerpts to Claude or Gemini. Unit names and codes are replaced with neutral keys first.
+
+AI proposals use a local Ollama model by default. Claude needs `ANTHROPIC_API_KEY` and Gemini needs `GEMINI_API_KEY`, both as environment variables. The app does not read `.env` files.
 
 For Power BI, open `powerbi/Kom-Rep-Project.pbip`. If the project is not in `C:\dev\kom`, change the parameter `DataMappe`.
 

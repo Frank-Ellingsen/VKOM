@@ -103,6 +103,7 @@ Economy module rules:
 - The model only picks measure type, units and percentage. Code calculates amounts, applies caps and sets status, deciding body and legal basis from `config/tiltak.yaml`.
 - Every legal basis in `config/tiltak.yaml` must have a quote that exists verbatim in the regulation index. `tests/test_okonomi_app.py` checks this. Unconfirmed quotes give the status "Må avklares".
 - Prompts must never contain unit names or codes. `Tiltaksagent.sjekk_anonym` stops the call if they do.
+- The lookup page (`/oppslag`) interprets figures with fixed rules in `src/okonomi/oppslag.py`. Only "Lag svar" calls a cloud model (`src/agents/oppslagssvar.py`, models under `oppslag` in `config/llm_routing.yaml`). API keys come from environment variables, not `.env`.
 - Set `budsjettforslag.vedtatt: true` only after checking the council minutes.
 
 Ollama: two servers listen on port 11434 on this machine. Only `[::1]` has `nomic-embed-text`, so `config/rag.yaml` sets that address explicitly.
