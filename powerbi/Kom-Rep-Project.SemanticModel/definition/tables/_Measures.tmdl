@@ -90,14 +90,6 @@ table _Measures
 		displayFolder: Hjelpemål
 		lineageTag: aff076db-0f6a-490f-9c00-5eb2c1eceb0a
 
-	/// Fargekode til betinget formatering av forventet årsavvik: rød ved merforbruk, grønn ved mindreforbruk.
-	measure 'Forventet årsavvik farge' =
-			VAR _Avvik = [Forventet Årsavvik kr]
-			RETURN
-				SWITCH ( TRUE (), ISBLANK ( _Avvik ), BLANK (), _Avvik > 0, "#C00000", _Avvik < 0, "#2E7D32", "#595959" )
-		displayFolder: Hjelpemål
-		lineageTag: 6b0c1f4e-52a7-4a3f-9d35-2f7c8e1a9b64
-
 	/// Avvik i prosent av budsjett hittil i år. Positivt = merforbruk.
 	measure 'Avvik %' = DIVIDE ( [Avvik HIÅ kr], ABS ( [Budsjett HIÅ] ) )
 		formatString: 0.0 %
@@ -694,6 +686,14 @@ table _Measures
 				)
 		displayFolder: Tiltak
 		lineageTag: bc7575ea-b466-46ec-b02e-4c943c5734c4
+
+	/// Fargekode til betinget formatering av forventet årsavvik: rød ved merforbruk, grønn ved mindreforbruk.
+	measure 'Forventet årsavvik farge' =
+			VAR _Avvik = [Forventet Årsavvik kr]
+			RETURN
+				SWITCH ( TRUE (), ISBLANK ( _Avvik ), BLANK (), _Avvik > 0, "#C00000", _Avvik < 0, "#2E7D32", "#595959" )
+		displayFolder: Hjelpemål
+		lineageTag: 6b0c1f4e-52a7-4a3f-9d35-2f7c8e1a9b64
 
 	column Kolonne
 		dataType: string

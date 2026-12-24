@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "enh_matrise",
   "position": {
     "x": 24,
@@ -207,6 +207,13 @@
                   "Value": "9D"
                 }
               }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
             }
           }
         },
@@ -264,6 +271,13 @@
               "expr": {
                 "Literal": {
                   "Value": "9D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }
@@ -452,5 +466,121 @@
       ]
     },
     "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "1d43dea07d0002d97c5d",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim_Funksjon"
+              }
+            },
+            "Property": "Funksjon_Kode_Navn"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "27975a5056b5c8e613de",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim_Konto"
+              }
+            },
+            "Property": "Konto_Kode_Navn"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "e81b53a9d7eeddca447d",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Budsjett HIÅ"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "a07553b1467523301cb9",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Regnskap HIÅ"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "98096d04b3a0c7d19eb4",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Avvik HIÅ kr"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "a32c9999717e577a98c0",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Forbruks %"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "5aef7c008ec1bb6a4014",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "RAG status"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "7320743ec922637c5648",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Forventet Årsavvik kr"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
   }
 }

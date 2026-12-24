@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "prog_matrise",
   "position": {
     "x": 24,
@@ -157,6 +157,13 @@
                   "Value": "9D"
                 }
               }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
             }
           }
         }
@@ -168,6 +175,13 @@
               "expr": {
                 "Literal": {
                   "Value": "9D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }
@@ -356,5 +370,107 @@
       ]
     },
     "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "2587a31213d9e0c6e884",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim_Ansvar"
+              }
+            },
+            "Property": "Ansvar_Kode_Navn"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "129e6f1e9eb04be0ba1e",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim_Konto"
+              }
+            },
+            "Property": "Konto_Kode_Navn"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "6c2b2f19c26800046009",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Årsbudsjett"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "f3f5be89aec5925108d7",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Årsprognose kr"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "bc60fc46b274b8a0de37",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Forventet Årsavvik kr"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "c8c5e517e7475744c339",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Forventet årsavvik %"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "fddf57e340bb000b6869",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Nødvendig innsparing per måned"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
   }
 }

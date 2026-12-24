@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "tiltak_matrise",
   "position": {
     "x": 24,
@@ -171,6 +171,13 @@
                   "Value": "9D"
                 }
               }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
             }
           }
         }
@@ -182,6 +189,13 @@
               "expr": {
                 "Literal": {
                   "Value": "9D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }
@@ -370,5 +384,121 @@
       ]
     },
     "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "c95b8c9353230021702c",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim_Ansvar"
+              }
+            },
+            "Property": "Ansvar_Kode_Navn"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "6a966e509a1820b51beb",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Forventet Årsavvik kr"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "95e98a338cd86b9a510d",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Anbefalt variabel lønn %"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "606b3ba0bc2201a344ed",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Anbefalt innkjøp %"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "b84bfd10ed175971607c",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Anbefalt vakanse %"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "217c0a19e7037b4ae70c",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Anbefalt innsparing kr"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "0f5af8c4688bd02dac6d",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Udekket behov kr"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "5c3034e10050ea0d874d",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Simulert årsavvik"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
   }
 }

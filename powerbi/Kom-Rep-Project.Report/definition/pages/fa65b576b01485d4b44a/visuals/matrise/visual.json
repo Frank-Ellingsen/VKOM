@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "matrise",
   "position": {
     "x": 24,
@@ -206,6 +206,7 @@
             "queryRefs": [
               "Dim_Ansvar.Ansvar_Kode_Navn"
             ],
+            "isCollapsed": true,
             "identityKeys": [
               {
                 "Column": {
@@ -218,8 +219,7 @@
                 }
               }
             ],
-            "isPinned": true,
-            "isCollapsed": true
+            "isPinned": true
           },
           {
             "queryRefs": [
@@ -240,6 +240,13 @@
               "expr": {
                 "Literal": {
                   "Value": "9D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }
@@ -299,6 +306,13 @@
               "expr": {
                 "Literal": {
                   "Value": "9D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }
@@ -487,5 +501,135 @@
       ]
     },
     "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "a485d5f700447a070901",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim_Ansvar"
+              }
+            },
+            "Property": "Omrade_Navn"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "9ba73865064c4502975a",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim_Ansvar"
+              }
+            },
+            "Property": "Ansvar_Kode_Navn"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "f27000b27406d65aad53",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim_Konto"
+              }
+            },
+            "Property": "Konto_Kode_Navn"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "0b081d9d8513131be762",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Budsjett HIÅ"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "32f364130a3e017e4c45",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Regnskap HIÅ"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "d5c872f0beec60ed2cde",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Avvik HIÅ kr"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "ebfbd80173a13c11ee3c",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Forbruks %"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "b649ada6edceaa83d3ad",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "RAG status"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "6bba6cd31ac4ec68001a",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Forventet Årsavvik kr"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
   }
 }
