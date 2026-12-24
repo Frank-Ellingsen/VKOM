@@ -22,6 +22,8 @@ The figures are invented and the unit names are replaced.
 
 ## Install
 
+Needs Python 3.12 or later.
+
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
@@ -41,14 +43,17 @@ Nothing in `data/` is in Git, because it can contain personal data. A fresh clon
 | Folder | Content |
 |---|---|
 | `data/raw` | Extracts from Xledger, Framsikt and Visma GAT, or synthetic data from the command below |
-| `data/raw/PBI` | CSV files for Power BI and the economy module |
+| `data/raw/PBI` | CSV files for Power BI and the economy module, or synthetic data from the command below |
 | `data/pdf` | The PDF files listed in `config/rag_kilder.yaml` |
 
 ```powershell
 python -m src.database.generate_synthetic --year 2026 --out data/raw
+python -m src.database.generate_pbi --out data/raw/PBI
 python -m src.database.build
 python -m src.vector_search.ingest_laws   # first run takes hours on CPU
 ```
+
+`generate_pbi` never overwrites files. Without `--out` it writes to `data/syntetisk/PBI`, next to any data you already have. To use that folder, change `data_mappe` in `config/tiltak.yaml`, and `DataMappe` in Power BI.
 
 ## Run
 

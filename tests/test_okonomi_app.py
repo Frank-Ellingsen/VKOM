@@ -86,6 +86,8 @@ INGEN = {"vurderinger": []}
 
 @krever_data
 def test_tallene_er_de_samme_som_i_power_bi() -> None:
+    if "20110" not in {e["kode"] for e in server.data().enheter()}:
+        pytest.skip("Fasiten gjelder det opprinnelige datasettet, ikke data fra generate_pbi")
     r = server.data().rapport(None, 8)
     assert round(r["total"]["regnskap"]) == 105_401_654
     assert round(r["total"]["avvik"]) == 4_085_004
