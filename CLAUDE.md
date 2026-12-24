@@ -51,7 +51,7 @@ The assistant combines:
 - Key Libraries: `duckdb`, `pymupdf`, `PyYAML`, `ollama`, `anthropic`, `openai`, `google-genai`, `pandas`, `openpyxl`, `pyarrow`, `pydantic`, `fastapi`, `pytest`
 
 ### Quick Setup Commands (PowerShell)
-Implemented: the finance database (`src/database/`) and regulation search (`src/vector_search/`). Reporting has two Excel reports: salary budget (`src/reporting/lonnsbudsjett_excel.py`) and monthly variance per unit (`src/reporting/avviksrapport_excel.py`). The local web app (`src/app/`) serves the regulation assistant and the economy module (`src/okonomi/`), with AI proposals from `src/agents/tiltaksagent.py` through `src/llm_gateway/gateway.py`. Other agents are still specifications.
+Implemented: the finance database (`src/database/`) and regulation search (`src/vector_search/`). Reporting has three Excel reports: salary budget (`src/reporting/lonnsbudsjett_excel.py`), monthly variance per unit (`src/reporting/avviksrapport_excel.py`) and a dashboard per budget owner (`src/reporting/budsjettrapport_excel.py`). The local web app (`src/app/`) serves the regulation assistant and the economy module (`src/okonomi/`), with AI proposals from `src/agents/tiltaksagent.py` through `src/llm_gateway/gateway.py`. Other agents are still specifications.
 
 ```powershell
 python -m venv .venv
@@ -82,6 +82,9 @@ python -m src.reporting.lonnsbudsjett_excel --aar 2026 --maaned 8
 # --enhet makes a file with only that unit's data. Open and save once in Excel before sharing.
 python -m src.reporting.avviksrapport_excel
 python -m src.reporting.avviksrapport_excel --enhet 20610
+# Dashboard like Power BI: one file per unit plus a combined file, to data/budsjettrapport/. Needs Excel on Windows for
+# slicers and calculated values (--uten-excel skips it). Existing files may hold comments: --overskriv replaces them.
+python -m src.reporting.budsjettrapport_excel
 
 # Regulation search: every PDF in data/pdf must be listed in config/rag_kilder.yaml.
 # First run embeds all chunks (hours on CPU); later runs embed only changed chunks.

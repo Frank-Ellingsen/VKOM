@@ -134,6 +134,10 @@ class Okonomidata:
             FROM streng WINDOW w AS (PARTITION BY Ansvar, Funksjon, Konto ORDER BY maaned)
             ORDER BY Ansvar, Funksjon, Konto, maaned""", [enhet, enhet, self.siste_maaned])
 
+    def kontogrupper(self) -> dict[str, str]:
+        """Hovedkategori per konto, som i Power BI."""
+        return dict(self._sporr("SELECT DISTINCT Konto, coalesce(kategori, 'Uten kontogruppe') FROM f", []))
+
     def grunnlag(self, enhet: str | None = None, maaned: int | None = None) -> list[dict]:
         """Forventet merforbruk og påvirkbart grunnlag per måned for hver enhet."""
         maaned = self.kontroller_valg(enhet, maaned)

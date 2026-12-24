@@ -16,9 +16,209 @@ The figures are invented and the unit names are replaced.
 
 ![Web app showing accounts against budget, and variance per unit](docs/images/webapp.png)
 
-**Excel:** monthly variance report where every figure is a live formula.
+**Excel dashboard:** one file per budget owner with only their own data. The buttons filter every card, chart and table.
+
+![Excel dashboard with slicers, key figures and charts for one school](docs/images/excel-budget-dashboard.png)
+
+**Excel table report:** monthly variance report where every figure is a live formula.
 
 ![Excel report with budget, accounts, variance, status and forecast per unit](docs/images/excel-variance-report.png)
+
+## Data flow
+
+The project has two separate data sets. They use different code lengths for `Ansvar` and `Prosjekt`, so they are never joined.
+
+```mermaid
+flowchart LR
+    subgraph K["Sources, never in Git"]
+        direction TB
+        RAW["data/raw/*.csv<br/>ledger, budget, hours, payroll"]
+        PBI["data/raw/PBI/*.csv<br/>monthly snapshots"]
+        PDF["data/pdf<br/>laws and local regulations"]
+    end
+
+    subgraph B["Processing"]
+        direction TB
+        ING["ingest and quality checks<br/>src/database"]
+        DB[("Finance database<br/>DuckDB")]
+        OKO["Economy module<br/>src/okonomi"]
+        SEM["Power BI semantic model<br/>Power Query and DAX"]
+        RAG["Extract, chunk and embed<br/>src/vector_search"]
+        IDX[("Regulation index<br/>DuckDB")]
+    end
+
+    subgraph R["Results"]
+        direction TB
+        LONN["Salary budget<br/>CSV draft and Excel"]
+        BUD["Budget report per budget owner<br/>Excel with slicers"]
+        AVV["Monthly variance report<br/>Excel"]
+        WEB["Web app<br/>forecast, simulation, measures"]
+        REP["Power BI report"]
+        SOK["Regulation search<br/>command line"]
+    end
+
+    LLM["Language model<br/>local Ollama, Claude optional"]
+    HUM{{"Advisor and budget owner<br/>decide"}}
+
+    RAW --> ING --> DB --> LONN
+    PBI --> OKO
+    PBI --> SEM --> REP
+    OKO --> BUD
+    OKO --> AVV
+    OKO --> WEB
+    PDF --> RAG --> IDX --> SOK
+    IDX -->|"legal basis, quoted word for word"| WEB
+    WEB <-->|"no unit names or codes"| LLM
+    BUD --> HUM
+    WEB --> HUM
+    REP --> HUM
+    AVV --> HUM
+    LONN --> HUM
+```
+
+## Data model
+
+### Reporting model: Power BI, web app and Excel reports
+
+A star schema with one fact table. Every relationship is one-to-many, from dimension to fact.
+
+```mermaid
+erDiagram
+    Dim_Ansvar   ||--o{ fact_tbl : "Ansvar"
+    Dim_Funksjon ||--o{ fact_tbl : "Funksjon"
+    Dim_Konto    ||--o{ fact_tbl : "Konto"
+    Dim_Prosjekt ||--o{ fact_tbl : "Prosjekt"
+    Dim_Dato     ||--o{ fact_tbl : "Dato"
+
+    fact_tbl {
+        string Ansvar FK
+        string Funksjon FK
+        string Konto FK
+        string Prosjekt FK
+        date Dato FK "month-end"
+        string Aktivitet
+        decimal Periodisert_Budsjett "one month, can be summed"
+        decimal Budsjett_HIA "accumulated, never sum over months"
+        decimal Regnskap_HIA "accumulated, column Regnskap hiå. 2026"
+        decimal Arsbudsjett "repeated on all 12 months"
+        date Regnskap_tilgjengelig_tom "last closed month"
+    }
+    Dim_Ansvar {
+        string Ansvar_Kode PK "5 digits"
+        string Enhet_Navn
+        string Omrade_Navn
+        string Enhet_Type
+    }
+    Dim_Funksjon {
+        string KOSTRA_Funksjon_ID PK "3 digits"
+        string KOSTRA_Funksjon_Navn
+        string Hovedfunksjon_Navn
+    }
+    Dim_Konto {
+        string Kontokode_6Siffer PK "6 digits"
+        string Kontonavn
+        string KOSTRA_Art_3Siffer
+        string Hovedkategori_Navn
+    }
+    Dim_Prosjekt {
+        string Prosjekt_Kode PK "4 digits"
+        string Prosjekt_Navn
+        string Kategori
+    }
+    Dim_Dato {
+        date Dato PK
+        int Aar
+        int Maned
+        date Maanedsslutt
+    }
+```
+
+Variance is always actual minus budget, so overspending is positive.
+
+### Finance database: DuckDB
+
+Several fact tables share the same dimensions. The keys are not enforced by the database. The quality checks report unknown codes instead.
+
+```mermaid
+erDiagram
+    DimAnsvar    ||--o{ FactERPRegnskap : "ansvar_id"
+    DimKonto     ||--o{ FactERPRegnskap : "konto_id"
+    DimFunksjon  ||--o{ FactERPRegnskap : "funksjon_id"
+    DimProsjekt  ||--o{ FactERPRegnskap : "prosjekt_id"
+    DimAktivitet ||--o{ FactERPRegnskap : "aktivitet_id"
+    DimAnsvar    ||--o{ FactFramsiktBudsjett : "ansvar_id"
+    DimKonto     ||--o{ FactFramsiktBudsjett : "konto_id"
+    DimFunksjon  ||--o{ FactFramsiktBudsjett : "funksjon_id"
+    DimProsjekt  ||--o{ FactFramsiktBudsjett : "prosjekt_id"
+    DimAktivitet ||--o{ FactFramsiktBudsjett : "aktivitet_id"
+    DimBudsjettversjon ||--o{ FactFramsiktBudsjett : "aaret, budsjett_versjon"
+    DimAnsvar    ||--o{ FactVismaGAT : "ansvar_id"
+    DimAnsvar    ||--o{ LonnStilling : "ansvar_id"
+    DimFunksjon  ||--o{ LonnStilling : "funksjon_id"
+    LonnParameter ||--o{ LonnStilling : "aaret"
+
+    FactERPRegnskap {
+        string bilag_id PK
+        int bilag_linje PK
+        int periode "YYYYMM"
+        decimal beloep "cost positive, income negative"
+    }
+    FactFramsiktBudsjett {
+        string budsjett_id PK
+        int aaret
+        int maaned
+        decimal beloep_budsjett
+        decimal beloep_prognose
+    }
+    FactVismaGAT {
+        string gat_record_id PK
+        int aaret
+        int maaned
+        decimal arbeidede_timer
+        decimal overtid_timer
+        decimal sykefravaer_prosent
+    }
+    LonnStilling {
+        int aaret PK
+        string stilling_id PK
+        decimal lonnsprosent
+        decimal aarslonn "personal data, local only"
+    }
+    LonnParameter {
+        int aaret PK
+        decimal feriepenger_prosent
+        decimal aga_prosent
+    }
+    DimBudsjettversjon {
+        int aaret PK
+        string budsjett_versjon PK
+        bool er_gjeldende "one per year"
+    }
+    DimAnsvar {
+        string ansvar_id PK "4 digits"
+        string ansvarnavn
+        string sektor
+    }
+    DimKonto {
+        string konto_id PK "6 digits"
+        string kontonavn
+        string kostra_art
+    }
+    DimFunksjon {
+        string funksjon_id PK "3 digits"
+        string funksjonsnavn
+    }
+    DimProsjekt {
+        string prosjekt_id PK "6 digits"
+        string prosjektnavn
+    }
+    DimAktivitet {
+        string aktivitet_id PK "3 digits"
+        string aktivitetsnavn
+    }
+```
+
+All columns are listed in [Data structure](docs/DATA_STRUCTURE.md).
 
 ## Install
 
@@ -59,9 +259,12 @@ python -m src.vector_search.ingest_laws   # first run takes hours on CPU
 
 ```powershell
 python -m src.app.server   # http://127.0.0.1:8000
-python -m src.reporting.avviksrapport_excel   # Excel report to data/avviksrapport/
+python -m src.reporting.budsjettrapport_excel # Excel dashboard per budget owner to data/budsjettrapport/
+python -m src.reporting.avviksrapport_excel   # Excel table report to data/avviksrapport/
 pytest
 ```
+
+The dashboard needs Excel for Windows to add the slicers and calculate the values. `--uten-excel` skips that step. Files that already exist are never replaced without `--overskriv`, because they can contain comments from the budget owner.
 
 AI proposals use a local Ollama model by default. Claude is optional and needs `ANTHROPIC_API_KEY` as an environment variable.
 
