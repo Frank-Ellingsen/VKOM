@@ -22,6 +22,8 @@ The figures are invented and the unit names are replaced.
 
 ## Install
 
+Needs Python 3.12 or later.
+
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1

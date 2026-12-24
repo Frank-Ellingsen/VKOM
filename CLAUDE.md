@@ -47,7 +47,7 @@ The assistant combines:
 ## 3. Tech Stack & Environment Setup
 
 ### Core Python Environment
-- Python 3.11+
+- Python 3.12+ (the locked numpy and networkx versions need it)
 - Key Libraries: `duckdb`, `pymupdf`, `PyYAML`, `ollama`, `anthropic`, `openai`, `google-genai`, `pandas`, `openpyxl`, `pyarrow`, `pydantic`, `fastapi`, `pytest`
 
 ### Quick Setup Commands (PowerShell)
