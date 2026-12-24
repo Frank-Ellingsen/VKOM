@@ -61,6 +61,10 @@ pip install -r requirements.lock.txt
 # Synthetic data (refuses to overwrite existing CSV files without --force)
 python -m src.database.generate_synthetic --year 2026 --out data/raw
 
+# Synthetic files for Power BI and the economy module, to data/syntetisk/PBI. Never overwrites.
+# In a fresh clone, add --out data/raw/PBI
+python -m src.database.generate_pbi
+
 # Build everything: schema, ingestion and quality checks (exit code 1 on errors)
 python -m src.database.build
 
