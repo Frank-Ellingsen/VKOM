@@ -95,6 +95,9 @@ python -m src.reporting.avviksrapport_excel --ai-utkast lokal
 # Or add the tab to workbooks that already exist (keeps slicers and comments, backs up to data/sikkerhetskopi/).
 # Skips files that are open, have other figures than the source, or have human reviews in the tab.
 python -m src.reporting.ai_ark_i_fil "Statusrapport HIÅ.xlsx" Excel --ai-utkast lokal
+# --prognose adds the tab "Prognoseanalyse" (total, salaries, other costs per unit). Fixed formulas, no model.
+# The salary budget workbook has another data source, so it gets the forecast from its own figures and no AI tab.
+python -m src.reporting.ai_ark_i_fil "Statusrapport HIÅ.xlsx" Excel --prognose --ai-utkast lokal
 
 # CSV files for the pages "Årsaksanalyse" and "AI-forslag" in Power BI, to data/raw/PBI/analyse/.
 # Run it after new accounts or new AI drafts, before refreshing the report. Never calls a model.
