@@ -82,6 +82,10 @@ class Hurtigsok:
             return Regelverkssok(peker, self.settings, self.embedder if betydning else None,
                                  self.synonymer).search(sporsmal, k=k)
 
+    def i_minnet(self) -> Regelverkssok:
+        """Fullt søk mot kopien i minnet, til lange kjøringer som ikke skal holde databasefilen låst."""
+        return Regelverkssok(self._kopi(), self.settings, self.embedder, self.synonymer)
+
     def varm_opp(self) -> None:
         """Last indeks og modell før første spørsmål."""
         try:

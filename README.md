@@ -271,6 +271,8 @@ python -m src.agents.lag_utkast --modell lokal                    # Ollama. Use 
 python -m src.reporting.budsjettrapport_excel --ai-utkast lokal
 ```
 
+`python -m src.reporting.ai_ark_i_fil <files or folders> --ai-utkast lokal` adds the same tab to workbooks that already exist. It needs Excel for Windows, backs up each file first, and skips files whose figures differ from the source. The tab lists the regulations found by the search for each measure.
+
 The dashboard needs Excel for Windows to add the slicers and calculate the values. `--uten-excel` skips that step. Files that already exist are never replaced without `--overskriv`, because they can contain comments from the budget owner.
 
 The lookup page (`/oppslag`) searches figures and regulations while you type. It runs locally and uses fixed rules, keyword search and embeddings, with no language model. **Lag svar** is optional and sends the question, the figures and the excerpts to Claude or Gemini. Unit names and codes are replaced with neutral keys first.

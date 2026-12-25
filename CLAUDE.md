@@ -90,6 +90,9 @@ python -m src.reporting.budsjettrapport_excel
 python -m src.agents.lag_utkast --modell lokal
 python -m src.reporting.budsjettrapport_excel --ai-utkast lokal
 python -m src.reporting.avviksrapport_excel --ai-utkast lokal
+# Or add the tab to workbooks that already exist (keeps slicers and comments, backs up to data/sikkerhetskopi/).
+# Skips files that are open, have other figures than the source, or have human reviews in the tab.
+python -m src.reporting.ai_ark_i_fil "Statusrapport HIÅ.xlsx" Excel --ai-utkast lokal
 
 # Regulation search: every PDF in data/pdf must be listed in config/rag_kilder.yaml.
 # First run embeds all chunks (hours on CPU); later runs embed only changed chunks.

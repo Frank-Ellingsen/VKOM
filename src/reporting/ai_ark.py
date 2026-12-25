@@ -8,6 +8,7 @@ from datetime import datetime
 
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.datavalidation import DataValidation
 
 from src.okonomi.config import load_llm
@@ -23,8 +24,10 @@ HODERAD = 9
 # Kolonnene er delt etter hvem som står bak innholdet.
 GRUPPER = [("Forslag fra språkmodellen", LILLA, ["Horisont", "Tiltak", "Beskrivelse", "Risiko", "Gjelder"]),
            ("Beregnet og kontrollert av regler", "1F4D3A", ["Beløp", "Status", "Avgjøres av", "Hjemler", "Merknader"]),
+           ("Funnet i regelverket (RAG)", "2F5D8A", ["Relevante bestemmelser"]),
            ("Vurdering", "7F6000", ["Beslutning", "Vurdert av", "Kommentar"])]
-BREDDER = [11, 30, 52, 34, 28, 18, 20, 26, 34, 52, 15, 18, 34]
+BREDDER = [11, 30, 52, 34, 28, 18, 20, 26, 34, 52, 70, 15, 18, 34]
+UTDRAG_TEGN = 240
 
 
 def ai_valg() -> list[str]:
@@ -39,12 +42,19 @@ def _tekst(celle, verdi: str) -> None:
     celle.alignment = Alignment(vertical="top", wrap_text=True)
 
 
+def _kilde(t: dict) -> str:
+    """Kildehenvisning og begynnelsen av utdraget som regelsøket fant."""
+    utdrag = " ".join(t["utdrag"].split())
+    utdrag = utdrag if len(utdrag) <= UTDRAG_TEGN else utdrag[:UTDRAG_TEGN].rsplit(" ", 1)[0] + " …"
+    return f"{t['dokument']}, side {t['side']}: «{utdrag}»" + (f" OBS: {t['advarsel']}" if t["advarsel"] else "")
+
+
 def _rad(a: dict) -> list:
     k = a["kontroll"]
-    hjemler = [f"{h['dokument']} {h['sted']}" + ("" if h["bekreftet"] else " (ikke bekreftet)") for h in k["hjemler"]]
+    hjemler = [f"{h['dokument']} {h['sted']}" + (f", side {h['side']}" if h["bekreftet"] else " (ikke bekreftet)") for h in k["hjemler"]]
     return ["Kort sikt" if a["horisont"] == "kort" else "Lang sikt", a["tittel"], a["tekst"], a["risiko"],
             "\n".join(a["gjelder_navn"]), a["belop"], k["etikett"], k["organ"], "\n".join(hjemler),
-            "\n".join([*a["merknader"], *k["begrunnelse"]])]
+            "\n".join([*a["merknader"], *k["begrunnelse"]]), "\n".join(_kilde(t) for t in k["relaterte"])]
 
 
 def legg_til_ai_ark(wb: Workbook, data: Okonomidata, enhet: str | None, maaned: int, modell: str) -> None:
@@ -98,5 +108,6 @@ def legg_til_ai_ark(wb: Workbook, data: Okonomidata, enhet: str | None, maaned: 
     siste = HODERAD + len(aktive)
     valg = DataValidation(type="list", formula1='"Godkjent,Avvist,Må avklares"', allow_blank=True)
     ws.add_data_validation(valg)
-    valg.add(f"K{HODERAD + 1}:K{siste}")
+    kolonne = get_column_letter(hoder.index("Beslutning") + 1)
+    valg.add(f"{kolonne}{HODERAD + 1}:{kolonne}{siste}")
     ws.freeze_panes = ws.cell(HODERAD + 1, 3)

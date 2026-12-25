@@ -20,7 +20,9 @@ from src.okonomi.kontroll import Kontroll
 from src.okonomi.plan import lag_plan
 from src.okonomi.rapport import DataFeil, Okonomidata
 from src.okonomi.utkast import UtkastFeil, les_utkast, skriv_utkast
-from src.vector_search.search import open_search
+from src.vector_search.config import load_settings
+from src.vector_search.embed import OllamaEmbedder
+from src.vector_search.hurtig import Hurtigsok
 
 logger = logging.getLogger(__name__)
 
@@ -69,7 +71,8 @@ def main() -> int:
         maaned = d.kontroller_valg(enhet, args.maaned)
         enheter = [enhet] if args.enhet else [None, *(e["kode"] for e in d.enheter())]
         try:
-            sok = open_search(use_embedding=True)
+            # Kopi i minnet: kjøringen kan ta timer, og filen skal kunne brukes av andre imens.
+            sok = Hurtigsok(embedder=OllamaEmbedder.from_settings(load_settings())).i_minnet()
         except (FileNotFoundError, duckdb.Error) as exc:
             logger.warning("Regelverksindeksen mangler, så ingen hjemler kan bekreftes: %s", exc)
         feilet = lag_utkast(d, enheter, maaned, args.modell, lag_modell(args.modell), Kontroll(sok), args.paa_nytt)
