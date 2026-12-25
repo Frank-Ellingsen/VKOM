@@ -695,6 +695,165 @@ table _Measures
 		displayFolder: Hjelpemål
 		lineageTag: 6b0c1f4e-52a7-4a3f-9d35-2f7c8e1a9b64
 
+	/// Regnskap minus budsjett for måneden alene. Blank etter siste avsluttede måned, slik at avviksdeteksjonen ikke leser tomme måneder.
+	measure 'Avvik måned' =
+			VAR _Regnskap = [Regnskap måned]
+			RETURN
+				IF ( NOT ISBLANK ( _Regnskap ), _Regnskap - [Budsjett måned] )
+		formatString: #,##0 "kr"
+		displayFolder: Måned
+		lineageTag: d4d4f5f2-dae7-44f3-8a51-b3eb792aa410
+
+	/// Snittet av normalmånedene (uten juni og juli) ganger antall måneder. Den delen av avviket som ligger fast.
+	measure 'Varig nivå kr' = SUM ( Analyse_Arsak[Niva] )
+		formatString: #,##0 "kr"
+		displayFolder: Analyse
+		lineageTag: 3d7d0d7b-9199-43d0-9e77-104c17caa2d9
+
+	/// Det juni (feriepenger) og juli (ferie) avviker fra det varige nivået. Varig nivå + juni og juli = avviket.
+	measure 'Juni og juli kr' = SUM ( Analyse_Arsak[Periodisering] )
+		formatString: #,##0 "kr"
+		displayFolder: Analyse
+		lineageTag: 383f8fd2-b125-4b2f-8dbe-943e4509740d
+
+	/// Budsjettet ganger kommunens avviksprosent på samme konto. Felles + eget = avviket.
+	measure 'Felles avvik kr' = SUM ( Analyse_Arsak[Felles] )
+		formatString: #,##0 "kr"
+		displayFolder: Analyse
+		lineageTag: bf9961a8-552c-478d-a654-d7b384390ce8
+
+	/// Den delen av avviket som skiller enheten fra kommunens nivå på samme konto. Er null for alle enheter samlet.
+	measure 'Eget avvik kr' = SUM ( Analyse_Arsak[Eget] )
+		formatString: #,##0 "kr"
+		displayFolder: Analyse
+		lineageTag: ae8e6438-5873-469d-9fe7-e44e0a80dafb
+
+	/// Nøkkel til Analyse_Prognose og Analyse_Metode: samlet, eller koden når én enhet er valgt. Blank for andre utvalg, fordi intervaller ikke kan summeres.
+	measure Analyseutvalg =
+			VAR _Valgte = CALCULATE ( DISTINCTCOUNT ( fact_tbl[Ansvar] ), REMOVEFILTERS ( Dim_Dato ) )
+			VAR _Alle = CALCULATE ( DISTINCTCOUNT ( fact_tbl[Ansvar] ), REMOVEFILTERS () )
+			VAR _Delutvalg = ISFILTERED ( Dim_Konto ) || ISFILTERED ( Dim_Funksjon ) || ISFILTERED ( Dim_Prosjekt )
+			RETURN
+				SWITCH (
+					TRUE (),
+					_Delutvalg, BLANK (),
+					_Valgte = _Alle, "samlet",
+					_Valgte = 1, CALCULATE ( MAX ( fact_tbl[Ansvar] ), REMOVEFILTERS ( Dim_Dato ) )
+				)
+		isHidden
+		displayFolder: Analyse
+		lineageTag: 685c56eb-2cfa-4666-bd2d-4e9917bd3847
+
+	/// Akkumulert avvik fra siste avsluttede måned og ut året når resten følger normalmånedene. Den offisielle prognosen er fortsatt [Forventet Årsavvik kr].
+	measure 'Anslag avvik kr' =
+			VAR _Enhet = [Analyseutvalg]
+			VAR _Slutt = MAX ( Dim_Dato[Maanedsslutt] )
+			RETURN
+				IF (
+					_Slutt >= [Siste regnskapsdato],
+					CALCULATE ( SUM ( Analyse_Prognose[Avvik] ), Analyse_Prognose[Enhet] = _Enhet, Analyse_Prognose[Dato] = _Slutt )
+				)
+		formatString: #,##0 "kr"
+		displayFolder: Analyse
+		lineageTag: b09e698b-8281-4cff-8321-128aca9c1f2d
+
+	/// Nedre grense i 80 % intervallet.
+	measure 'Anslag nedre kr' =
+			VAR _Enhet = [Analyseutvalg]
+			VAR _Slutt = MAX ( Dim_Dato[Maanedsslutt] )
+			RETURN
+				IF (
+					_Slutt >= [Siste regnskapsdato],
+					CALCULATE ( SUM ( Analyse_Prognose[Nedre] ), Analyse_Prognose[Enhet] = _Enhet, Analyse_Prognose[Dato] = _Slutt )
+				)
+		formatString: #,##0 "kr"
+		displayFolder: Analyse
+		lineageTag: 9ccdf766-704f-412a-b5b1-dcac5848482a
+
+	/// Øvre grense i 80 % intervallet.
+	measure 'Anslag øvre kr' =
+			VAR _Enhet = [Analyseutvalg]
+			VAR _Slutt = MAX ( Dim_Dato[Maanedsslutt] )
+			RETURN
+				IF (
+					_Slutt >= [Siste regnskapsdato],
+					CALCULATE ( SUM ( Analyse_Prognose[Ovre] ), Analyse_Prognose[Enhet] = _Enhet, Analyse_Prognose[Dato] = _Slutt )
+				)
+		formatString: #,##0 "kr"
+		displayFolder: Analyse
+		lineageTag: f15605dc-500f-45e5-a409-e0d4d76f3029
+
+	/// 80 % intervallet for årsavviket som tekst.
+	measure 'Årsavvik intervall' =
+			VAR _Enhet = [Analyseutvalg]
+			VAR _Slutt = CALCULATE ( MAX ( Analyse_Prognose[Dato] ), REMOVEFILTERS () )
+			VAR _Nedre = CALCULATE ( SUM ( Analyse_Prognose[Nedre] ), Analyse_Prognose[Enhet] = _Enhet, Analyse_Prognose[Dato] = _Slutt )
+			VAR _Ovre = CALCULATE ( SUM ( Analyse_Prognose[Ovre] ), Analyse_Prognose[Enhet] = _Enhet, Analyse_Prognose[Dato] = _Slutt )
+			RETURN
+				IF (
+					ISBLANK ( _Enhet ) || ISBLANK ( _Slutt ),
+					"Velg alle eller én enhet",
+					FORMAT ( _Nedre / 1000000, "0.00", "nb-NO" ) & " til " & FORMAT ( _Ovre / 1000000, "0.00", "nb-NO" ) & " mill. kr"
+				)
+		displayFolder: Analyse
+		lineageTag: 9dec84fd-a6ea-4a86-b12c-faa8c637c6f9
+
+	/// Årsavvik for metoden på raden.
+	measure 'Metode årsavvik kr' =
+			VAR _Enhet = [Analyseutvalg]
+			RETURN
+				IF ( HASONEVALUE ( Analyse_Metode[Metode] ), CALCULATE ( SUM ( Analyse_Metode[Arsavvik] ), Analyse_Metode[Enhet] = _Enhet ) )
+		formatString: #,##0 "kr"
+		displayFolder: Analyse
+		lineageTag: 35ff478a-8900-434d-8810-447a9a6393b3
+
+	/// Gjennomsnittlig feil per måned da metoden ble testet på månedene som er kjent. Lavere er bedre.
+	measure 'Metode feil kr' =
+			VAR _Enhet = [Analyseutvalg]
+			RETURN
+				IF ( HASONEVALUE ( Analyse_Metode[Metode] ), CALCULATE ( SUM ( Analyse_Metode[Feil] ), Analyse_Metode[Enhet] = _Enhet ) )
+		formatString: #,##0 "kr"
+		displayFolder: Analyse
+		lineageTag: f7163e38-d857-4f54-ad06-206ff3b4a20c
+
+	/// Sum av absolutte forskjeller mellom analysefilene og regnskapet, per enhet, funksjon og konto. Skal være 0. Følger ikke filtre.
+	measure 'Analysefiler avvik kr' =
+			VAR _Dato = [Siste regnskapsdato]
+			RETURN
+				CALCULATE (
+					SUMX (
+						CROSSJOIN ( VALUES ( Dim_Ansvar[Ansvar_Kode] ), VALUES ( Dim_Funksjon[KOSTRA_Funksjon_ID] ), VALUES ( Dim_Konto[Kontokode_6Siffer] ) ),
+						VAR _Avvik = CALCULATE ( SUM ( fact_tbl[Regnskap hiå. 2026] ) - SUM ( fact_tbl[Budsjett_HIA] ), Dim_Dato[Dato] = _Dato )
+						VAR _Arsbudsjett = CALCULATE ( SUM ( fact_tbl[Arsbudsjett] ), Dim_Dato[Dato] = _Dato )
+						RETURN
+							ABS ( _Avvik - CALCULATE ( SUM ( Analyse_Arsak[Avvik] ) ) ) + ABS ( _Arsbudsjett - CALCULATE ( SUM ( Analyse_Arsak[Arsbudsjett] ) ) )
+					),
+					REMOVEFILTERS ()
+				)
+		isHidden
+		formatString: #,##0 "kr"
+		displayFolder: Analyse
+		lineageTag: b48cf766-64e9-4d0e-b57c-d58d25568f9f
+
+	/// Sier om analysefilene er laget av de samme tallene som resten av rapporten.
+	measure 'Analysefiler status' =
+			VAR _Fil = CALCULATE ( MAX ( Analyse_Arsak[Dato] ), REMOVEFILTERS () )
+			VAR _Lukket = [Siste regnskapsdato]
+			RETURN
+				SWITCH (
+					TRUE (),
+					ISBLANK ( _Fil ), "Analysefilene mangler",
+					_Fil <> _Lukket || [Analysefiler avvik kr] > 1, "Utdatert: lag analysefilene på nytt",
+					"Stemmer per " & FORMAT ( _Lukket, "dd.MM.yyyy", "nb-NO" )
+				)
+		displayFolder: Analyse
+		lineageTag: ce10a0aa-2d16-4eab-b2e9-870c7a2693cd
+
+	/// Fargekode til statuskortet.
+	measure 'Analysefiler farge' = IF ( LEFT ( [Analysefiler status], 7 ) = "Stemmer", "#2E7D32", "#C00000" )
+		displayFolder: Hjelpemål
+		lineageTag: 0a98271c-0307-46b6-a133-6f81056d5667
+
 	column Kolonne
 		dataType: string
 		isHidden

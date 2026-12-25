@@ -96,13 +96,24 @@ table Dim_Dato
 
 		annotation UnderlyingDateTimeDataType = Date
 
+	/// Første dag i måneden. Tidsakse for månedstall, slik at punktet står ved riktig månedsnavn.
+	column Maanedsstart
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: ae7a9b2b-02cf-4533-b654-8c2d0226e454
+		summarizeBy: none
+		sourceColumn: Maanedsstart
+
+		annotation UnderlyingDateTimeDataType = Date
+
 	partition Dim_Dato = m
 		mode: import
 		source =
 				let
 					Kilde = Csv.Document(File.Contents(DataMappe & "dim\Dim_Dato.csv"), [Delimiter = ";", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
 					Overskrifter = Table.PromoteHeaders(Kilde, [PromoteAllScalars = true]),
-					Typer = Table.TransformColumnTypes(Overskrifter, {{"Dato", type date}, {"DatoNokkel", Int64.Type}, {"Aar", Int64.Type}, {"Kvartal", type text}, {"Maned", Int64.Type}, {"Maned_Navn", type text}, {"PeriodeNokkel", Int64.Type}, {"Aar_Maned", type text}, {"Uke", Int64.Type}, {"Ukedag", Int64.Type}, {"Ukedag_Navn", type text}, {"Er_Helg", type logical}, {"Maanedsslutt", type date}}, "en-US")
+					Typer = Table.TransformColumnTypes(Overskrifter, {{"Dato", type date}, {"DatoNokkel", Int64.Type}, {"Aar", Int64.Type}, {"Kvartal", type text}, {"Maned", Int64.Type}, {"Maned_Navn", type text}, {"PeriodeNokkel", Int64.Type}, {"Aar_Maned", type text}, {"Uke", Int64.Type}, {"Ukedag", Int64.Type}, {"Ukedag_Navn", type text}, {"Er_Helg", type logical}, {"Maanedsslutt", type date}}, "en-US"),
+					Maanedsstart = Table.AddColumn(Typer, "Maanedsstart", each Date.StartOfMonth([Dato]), type date)
 				in
-					Typer
+					Maanedsstart
 

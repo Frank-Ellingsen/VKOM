@@ -1,0 +1,95 @@
+/// Avviket per enhet, funksjon og konto, delt opp av src/reporting/pbi_analyse.py. Alle beløp kan summeres.
+table Analyse_Arsak
+	lineageTag: 12fdd9f6-8c3c-424d-aab1-a165b0e789fb
+
+	column Ansvar
+		dataType: string
+		isHidden
+		lineageTag: b864acd4-7cd4-42e2-83c9-6632fc240a7d
+		summarizeBy: none
+		sourceColumn: Ansvar
+
+	column Funksjon
+		dataType: string
+		isHidden
+		lineageTag: 42472287-d761-4dba-a77e-8290c684c86d
+		summarizeBy: none
+		sourceColumn: Funksjon
+
+	column Konto
+		dataType: string
+		isHidden
+		lineageTag: d592e952-f305-49a8-8033-71a4d796ff31
+		summarizeBy: none
+		sourceColumn: Konto
+
+	column Dato
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 00e63657-83e1-4040-96d9-38cfc696efc8
+		summarizeBy: none
+		sourceColumn: Dato
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Arsbudsjett
+		dataType: decimal
+		isHidden
+		formatString: #,##0
+		lineageTag: db26ab62-c79c-4eab-9f15-31a7d9bc845c
+		summarizeBy: none
+		sourceColumn: Arsbudsjett
+
+	column Avvik
+		dataType: decimal
+		isHidden
+		formatString: #,##0
+		lineageTag: 94c7f2a5-a944-42f5-a936-1b14699c7b4d
+		summarizeBy: none
+		sourceColumn: Avvik
+
+	column Niva
+		dataType: decimal
+		isHidden
+		formatString: #,##0
+		lineageTag: aeaf94e0-83d4-42b7-90e2-f2f242f8aa9f
+		summarizeBy: none
+		sourceColumn: Niva
+
+	column Periodisering
+		dataType: decimal
+		isHidden
+		formatString: #,##0
+		lineageTag: 2ce02ef7-b263-4138-aa63-1a575fd70a5a
+		summarizeBy: none
+		sourceColumn: Periodisering
+
+	column Felles
+		dataType: decimal
+		isHidden
+		formatString: #,##0
+		lineageTag: bc90f536-45dc-4db5-ac89-2663513bf02c
+		summarizeBy: none
+		sourceColumn: Felles
+
+	column Eget
+		dataType: decimal
+		isHidden
+		formatString: #,##0
+		lineageTag: ca9a54f6-9f97-4ec3-88c3-0e844db56a26
+		summarizeBy: none
+		sourceColumn: Eget
+
+	partition Analyse_Arsak = m
+		mode: import
+		source =
+				let
+					// Mangler filen, blir tabellen tom og [Analysefiler status] sier fra
+					Kilde = try Table.Buffer(Csv.Document(File.Contents(DataMappe & "analyse\arsak.csv"), [Delimiter = ";", Encoding = 65001, QuoteStyle = QuoteStyle.Csv])) otherwise null,
+					Overskrifter = if Kilde = null then #table({"Ansvar", "Funksjon", "Konto", "Dato", "Arsbudsjett", "Avvik", "Niva", "Periodisering", "Felles", "Eget"}, {}) else Table.PromoteHeaders(Kilde, [PromoteAllScalars = true]),
+					Tomme = Table.ReplaceValue(Overskrifter, "", null, Replacer.ReplaceValue, Table.ColumnNames(Overskrifter)),
+					Typer = Table.TransformColumnTypes(Tomme, {{"Ansvar", type text}, {"Funksjon", type text}, {"Konto", type text}, {"Dato", type date}, {"Arsbudsjett", Currency.Type}, {"Avvik", Currency.Type}, {"Niva", Currency.Type}, {"Periodisering", Currency.Type}, {"Felles", Currency.Type}, {"Eget", Currency.Type}}, "en-US")
+				in
+					Typer
+

@@ -114,3 +114,33 @@ def kontrollsporsmal(konto: str) -> list[str]:
 def feriemaaneder_med(maaned: int) -> bool:
     """Sann når både juni og juli er med, slik at periodiseringen mellom dem kan vurderes."""
     return maaned >= max(FERIEMAANEDER)
+
+
+def celler(d: Okonomidata, maaned: int | None = None) -> list[dict]:
+    """Avviket per enhet, funksjon og konto, delt på varig nivå, juni og juli, felles og eget.
+
+    Alle beløpene kan summeres på tvers, slik at Power BI kan filtrere fritt og få samme tall som arsaker().
+    """
+    maaned = d.kontroller_valg(None, maaned)
+    avvik: dict = defaultdict(dict)
+    budsjett: dict = defaultdict(float)
+    arsbudsjett: dict = defaultdict(float)
+    for ansvar, _, funk, _, konto, _, m, b, r in d.maanedslinjer():
+        celle = (ansvar, funk, konto)
+        arsbudsjett[celle] += b
+        if m <= maaned:
+            avvik[celle][m] = avvik[celle].get(m, 0.0) + r - b
+            budsjett[celle] += b
+    sum_avvik: dict = defaultdict(float)
+    sum_budsjett: dict = defaultdict(float)
+    for celle, v in avvik.items():
+        sum_avvik[celle[2]] += sum(v.values())
+        sum_budsjett[celle[2]] += budsjett[celle]
+    ut = []
+    for celle, v in sorted(avvik.items()):
+        p, konto = _post("", v, budsjett[celle]), celle[2]
+        felles = round(budsjett[celle] * sum_avvik[konto] / sum_budsjett[konto], 2) if sum_budsjett[konto] else 0.0
+        ut.append({"ansvar": celle[0], "funksjon": celle[1], "konto": konto, "arsbudsjett": round(arsbudsjett[celle], 2),
+                   "avvik": p["avvik"], "niva": p["niva"], "periodisering": round(p["avvik"] - p["niva"], 2),
+                   "felles": felles, "eget": round(p["avvik"] - felles, 2)})
+    return ut

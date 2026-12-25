@@ -12,7 +12,7 @@ annotation __PBI_TimeIntelligenceEnabled = 0
 
 annotation PBI_ProTooling = ["DevMode"]
 
-annotation PBI_QueryOrder = ["_Measures","fact_tbl","Dim_Ansvar","Dim_Funksjon","Dim_Konto","Dim_Prosjekt","Dim_Dato","Prognosemetode","Tiltakstrinn","DataMappe"]
+annotation PBI_QueryOrder = ["_Measures","fact_tbl","Dim_Ansvar","Dim_Funksjon","Dim_Konto","Dim_Prosjekt","Dim_Dato","Prognosemetode","Tiltakstrinn","Analyse_Arsak","Analyse_Prognose","Analyse_Metode","AI_Forslag","DataMappe"]
 
 ref table _Measures
 ref table fact_tbl
@@ -27,6 +27,10 @@ ref table pInnkjop
 ref table pVakanse
 ref table pForsinkelse
 ref table Tiltakstrinn
+ref table Analyse_Arsak
+ref table Analyse_Prognose
+ref table Analyse_Metode
+ref table AI_Forslag
 
 ref cultureInfo en-US
 
