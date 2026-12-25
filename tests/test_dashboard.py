@@ -203,9 +203,17 @@ def test_ai_text_is_shown_only_from_a_valid_draft(app, data):
     assert "Samordne innkjøp" not in " ".join(m.value for m in at.markdown)
 
 
+def test_short_term_measures_count_the_months_left_after_the_accounts(app, data):
+    enhet = max(data.grunnlag(), key=lambda e: e["behov"])
+    at = app(etikett(enhet), "Tiltak")
+    assert data.siste_maaned == 8
+    assert "for 4 måneder: september til desember" in " ".join(m.value for m in at.markdown)
+    assert not any("ingen beregnet innsparing" in i.value for i in at.info)
+
+
 def test_simulator_lowers_the_forecast(app, data):
     enhet = max(data.grunnlag(), key=lambda e: e["behov"])
     at = app(etikett(enhet), "Tiltak")
     at.slider(key="sim_innkjop").set_value(10).run()
-    spart = enhet["base"]["innkjop"] * 0.10 * 12
+    spart = enhet["base"]["innkjop"] * 0.10 * (12 - data.siste_maaned)
     assert any(kr(enhet["arsavvik"] - spart, True) in m.value for m in at.markdown)

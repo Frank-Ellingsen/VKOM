@@ -241,12 +241,12 @@ function notat() {
 
 /* ---------- Oppstart og hendelser ---------- */
 function fyllFra() {
-  const siste = Number($("maaned").value), naa = new Date(tilstand.meta.i_dag), aar = tilstand.meta.aar;
-  const idag = naa.getFullYear() > aar ? 13 : naa.getFullYear() < aar ? siste + 1 : Math.max(siste + 1, naa.getMonth() + (naa.getDate() <= 15 ? 1 : 2));
-  const behold = tilstand.fra && tilstand.fra > siste ? Number(tilstand.fra) : idag;
+  // Tiltak regnes fra måneden etter siste avsluttede regnskapsmåned, ikke fra dagens dato.
+  const siste = Number($("maaned").value), forste = siste + 1;
+  const behold = tilstand.fra && tilstand.fra > siste ? Number(tilstand.fra) : forste;
   const linjer = [];
-  for (let m = siste + 1; m <= 12; m++) linjer.push(`<option value="${m}">${stor(MND[m - 1])}${m === idag ? " (fra i dag)" : ""}</option>`);
-  linjer.push(`<option value="13">Neste år${idag === 13 ? " (fra i dag)" : ""}</option>`);
+  for (let m = forste; m <= 12; m++) linjer.push(`<option value="${m}">${stor(MND[m - 1])}</option>`);
+  linjer.push(`<option value="13">Neste år</option>`);
   document.querySelectorAll("[data-fra]").forEach((s) => { s.innerHTML = linjer.join(""); s.value = behold; });
   tilstand.fra = behold;
 }
