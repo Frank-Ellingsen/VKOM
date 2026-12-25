@@ -85,6 +85,11 @@ python -m src.reporting.avviksrapport_excel --enhet 20610
 # Dashboard like Power BI: one file per unit plus a combined file, to data/budsjettrapport/. Needs Excel on Windows for
 # slicers and calculated values (--uten-excel skips it). Existing files may hold comments: --overskriv replaces them.
 python -m src.reporting.budsjettrapport_excel
+# Optional tab "AI-anbefalinger" in both reports. Step 1 calls the model and saves a draft per unit (JSON in
+# data/anbefalinger/excel/). Step 2 only reads the draft. --modell lokal (Ollama) or claude.
+python -m src.agents.lag_utkast --modell lokal
+python -m src.reporting.budsjettrapport_excel --ai-utkast lokal
+python -m src.reporting.avviksrapport_excel --ai-utkast lokal
 
 # Regulation search: every PDF in data/pdf must be listed in config/rag_kilder.yaml.
 # First run embeds all chunks (hours on CPU); later runs embed only changed chunks.
@@ -100,6 +105,7 @@ pytest tests/
 ```
 
 Economy module rules:
+- Keep AI separate from data and rules. `src/okonomi`, `src/reporting` and `src/database` must never import `src/agents`, `src/llm_gateway` or a model SDK (`tests/test_ai_ark.py` checks this). The only link is the saved draft in `src/okonomi/utkast.py`, which is rejected when figures or rules have changed. No formula may refer to the AI tab.
 - The model only picks measure type, units and percentage. Code calculates amounts, applies caps and sets status, deciding body and legal basis from `config/tiltak.yaml`.
 - Every legal basis in `config/tiltak.yaml` must have a quote that exists verbatim in the regulation index. `tests/test_okonomi_app.py` checks this. Unconfirmed quotes give the status "Må avklares".
 - Prompts must never contain unit names or codes. `Tiltaksagent.sjekk_anonym` stops the call if they do.

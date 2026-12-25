@@ -30,8 +30,9 @@ from src.llm_gateway.gateway import LLMFeil, gemini_nokkel, lag_modell
 from src.okonomi.config import ROOT, load_llm, load_tiltak
 from src.okonomi.kontroll import Kontroll
 from src.okonomi.oppslag import slaa_opp
+from src.okonomi.plan import lag_plan
 from src.okonomi.rapport import DataFeil, Okonomidata
-from src.okonomi.tiltak import forste_tiltaksmaaned, kort_sikt, lang_sikt, simuler
+from src.okonomi.tiltak import simuler
 from src.vector_search.hurtig import Hurtigsok
 from src.vector_search.search import Regelverkssok, open_search
 
@@ -196,18 +197,7 @@ class Valg(BaseModel):
 
 
 def planlegg(v: Valg) -> tuple[list[dict], dict, dict, dict[str, float]]:
-    d = data()
-    maaned = d.kontroller_valg(v.enhet or None, v.maaned)
-    satser = load_tiltak()["satser"]
-    if v.niva not in ("tak", "realistisk"):
-        raise ValueError("Nivå må være tak eller realistisk")
-    fra = v.fra_maaned or forste_tiltaksmaaned(d.aar, maaned, date.today())
-    if not maaned < fra <= 13:
-        raise ValueError(f"Tiltak kan tidligst virke fra måned {maaned + 1}")
-    alle = d.grunnlag(None, maaned)
-    enheter = [e for e in alle if not v.enhet or e["kode"] == v.enhet]
-    kort = kort_sikt(enheter, alle, 13 - fra, satser[v.niva]) | {"fra_maaned": fra}
-    return enheter, kort, lang_sikt(enheter, kort["rest"], v.inndekning_aar), satser[v.niva]
+    return lag_plan(data(), v.enhet, v.maaned, v.fra_maaned, v.niva, v.inndekning_aar)
 
 
 @app.get("/api/tiltak")

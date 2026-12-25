@@ -37,6 +37,7 @@ from openpyxl.writer.theme import theme_xml
 
 from src.okonomi.config import load_tiltak
 from src.okonomi.rapport import FERIEMAANEDER, DataFeil, Okonomidata
+from src.reporting.ai_ark import ai_valg, legg_til_ai_ark
 from src.reporting.avviksrapport_excel import (BOLD, GRAA, INNDATA, KORT, KR, KR_TABELL, MAANEDER, PROSENT, TOPP,
                                                VENSTRE, _bredder, _farger, _hode, _status, _tittel, _utskrift)
 
@@ -475,7 +476,7 @@ def fjern_spor(inn: Path, ut: Path) -> None:
 
 
 def lag_rapporter(data: Okonomidata, enheter: list[str | None], maaned: int, ut: Path, overskriv: bool = False,
-                  bruk_excel: bool = True) -> list[Path]:
+                  bruk_excel: bool = True, ai_utkast: str | None = None) -> list[Path]:
     maal = [ut / filnavn(data, e, maaned) for e in enheter]
     finnes = [m.name for m in maal if m.exists()]
     if finnes and not overskriv:
@@ -486,7 +487,10 @@ def lag_rapporter(data: Okonomidata, enheter: list[str | None], maaned: int, ut:
         jobber = []
         for enhet, fil in zip(enheter, maal):
             kladd = Path(tmp) / f"kladd_{fil.name}"
-            build_workbook(data, enhet, maaned).save(kladd)
+            wb = build_workbook(data, enhet, maaned)
+            if ai_utkast:
+                legg_til_ai_ark(wb, data, enhet, maaned, ai_utkast)
+            wb.save(kladd)
             bokser = ([] if enhet else ["Enhet"]) + ["Funksjon", "Kontogruppe"]
             jobber.append({"inn": str(kladd), "ut": str(Path(tmp) / fil.name), "bokser": bokser})
         if bruk_excel:
@@ -504,13 +508,16 @@ def main() -> int:
     parser.add_argument("--ut", type=Path, default=UT_MAPPE, help=f"mappe for rapportene, standard {UT_MAPPE}")
     parser.add_argument("--overskriv", action="store_true", help="erstatt filer som finnes, også kommentarene i dem")
     parser.add_argument("--uten-excel", action="store_true", help="hopp over Excel: ingen slicere eller beregnede verdier")
+    parser.add_argument("--ai-utkast", choices=ai_valg(), help="legg til arket AI-anbefalinger fra lagret utkast "
+                        "(lages først med python -m src.agents.lag_utkast)")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     try:
         data = Okonomidata(args.data)
         maaned = data.kontroller_valg(args.enhet, args.maaned)
         enheter = [args.enhet] if args.enhet else [None, *(e["kode"] for e in data.enheter())]
-        filer = lag_rapporter(data, enheter, maaned, args.ut, args.overskriv, not args.uten_excel)
+        filer = lag_rapporter(data, enheter, maaned, args.ut, args.overskriv, not args.uten_excel,
+                              args.ai_utkast)
     except PermissionError:
         logger.error("Kan ikke skrive rapporten. Er filen åpen i Excel?")
         return 1

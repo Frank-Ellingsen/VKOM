@@ -47,6 +47,37 @@ def anbefaling(type_: str, horisont: str, kilde: str, belop: dict[str, float] | 
             "andel": round(total / grunnlag, 4) if linjer and grunnlag else None, "merknader": [], **ekstra}
 
 
+def tiltaksbelop(type_: str, horisont: str, onsket: float, valgt: list[dict], tak: float, maaneder: int,
+                 brukt: dict[tuple[str, str, str], float]) -> dict[str, float]:
+    """Beløp per enhet for ønsket andel, begrenset av det som er igjen av taket. Oppdaterer brukt."""
+    belop: dict[str, float] = {}
+    for e in valgt:
+        nokkel = (horisont, type_, e["kode"])
+        andel = max(0.0, min(onsket, tak - brukt.get(nokkel, 0.0)))
+        brukt[nokkel] = brukt.get(nokkel, 0.0) + andel
+        kutt = andel * e["base"][type_] * maaneder
+        if kutt > 0.5:
+            belop[e["kode"]] = kutt
+    return belop
+
+
+def balanse(enheter: list[dict], rest: dict[str, float], inndekning_aar: int, tiltak: list[dict]) -> dict:
+    """Behov mot effekt av tiltakene. Effekten teller bare opp til behovet i hver enhet."""
+    behov_per = {"kort": {e["kode"]: e["behov"] for e in enheter},
+                 "lang": {e["kode"]: e["behov"] + rest[e["kode"]] / inndekning_aar for e in enheter}}
+    ut = {}
+    for h, behov in behov_per.items():
+        effekt = dict.fromkeys(behov, 0.0)
+        for a in tiltak:
+            if a["horisont"] == h:
+                for x in a["enheter"]:
+                    effekt[x["kode"]] += x["belop"]
+        total = sum(behov.values())
+        dekket = sum(min(effekt[k], behov[k]) for k in behov)
+        ut[h] = {"behov": round(total, 2), "dekket": round(dekket, 2), "udekket": round(total - dekket, 2)}
+    return ut
+
+
 def kort_sikt(enheter: list[dict], alle: list[dict], maaneder: int, satser: dict[str, float]) -> dict:
     behov = {e["kode"]: e["behov"] for e in enheter}
     belop, rest = fordel(enheter, behov, TALLFESTET_KORT, satser, maaneder)
