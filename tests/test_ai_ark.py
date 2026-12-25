@@ -64,7 +64,7 @@ def _importer(fil: Path) -> set[str]:
     return ut
 
 
-@pytest.mark.parametrize("lag", ["okonomi", "reporting", "database"])
+@pytest.mark.parametrize("lag", ["okonomi", "reporting", "database", "dashboard"])
 def test_data_rules_and_reports_never_import_ai(lag):
     forbudt = ("src.agents", "src.llm_gateway", "anthropic", "openai", "google", "ollama")
     for fil in (ROOT / "src" / lag).glob("*.py"):

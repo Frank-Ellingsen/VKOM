@@ -142,3 +142,12 @@ def simuler(enheter: list[dict], maaneder: int, andeler: dict[str, float]) -> di
     uten = sum(e["arsavvik"] for e in enheter)
     return {"uten": round(uten, 2), "deler": deler, "innsparing": round(sum(deler.values()), 2),
             "med": round(uten - sum(deler.values()), 2)}
+
+
+def nodvendig_andel(enheter: list[dict], behov: float, maaneder: int = 12) -> dict[str, float | None]:
+    """Hvor stor reduksjon hvert tiltak alene måtte gi for å dekke behovet. Over 1 betyr at det ikke er mulig."""
+    ut = {}
+    for t in TALLFESTET_LANG:
+        grunnlag = sum(e["base"][t] for e in enheter) * maaneder
+        ut[t] = round(behov / grunnlag, 4) if grunnlag else None
+    return ut

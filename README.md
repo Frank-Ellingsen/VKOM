@@ -259,10 +259,20 @@ python -m src.vector_search.ingest_laws   # first run takes hours on CPU
 
 ```powershell
 python -m src.app.server   # http://127.0.0.1:8000
+streamlit run streamlit_app.py   # variance analysis, http://127.0.0.1:8501
 python -m src.reporting.budsjettrapport_excel # Excel dashboard per budget owner to data/budsjettrapport/
 python -m src.reporting.avviksrapport_excel   # Excel table report to data/avviksrapport/
 pytest
 ```
+
+The variance analysis app has one tab for all units and one tab per budget owner. Each tab shows:
+
+- **Oversikt:** key figures and a short explanation of the variance.
+- **Årsaker:** the variance split by account, service and month, and into a level shared by all units and the unit's own part. Every split adds up to the reported variance.
+- **Prognose:** five simple forecast methods with a backtest, and an 80 % interval. There is only one year of data, so seasonality across years cannot be estimated.
+- **Tiltak:** rule-based measures with legal basis, a simulator, and AI proposals from saved drafts. The app never calls a model.
+
+The address in the browser opens the same tab and view. **Del** downloads an HTML file with only that unit's data. The app has no login and shows every unit, so it only listens on this machine. Share the files, not the app.
 
 Both budget reports can include a separate tab with AI recommendations. The AI step runs on its own and saves a draft, and the report only reads that draft. Figures, caps, status and legal basis come from fixed rules, and no other sheet uses the AI tab.
 
