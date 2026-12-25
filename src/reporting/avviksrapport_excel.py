@@ -386,10 +386,14 @@ def build_workbook(data: Okonomidata, maaned: int | None = None, enhet: str | No
 
 
 def main() -> int:
+    from src.reporting.ai_ark import ai_valg, legg_til_ai_ark  # ai_ark henter stilene herfra
+
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--maaned", type=int, choices=range(1, 13), help="standard: siste avsluttede måned")
     parser.add_argument("--enhet", help="ansvar, f.eks. 20610: lag en fil som bare inneholder denne enheten")
     parser.add_argument("--ut", type=Path, help="standard: data/avviksrapport/avviksrapport_<år>_<måned>[_<enhet>].xlsx")
+    parser.add_argument("--ai-utkast", choices=ai_valg(), help="legg til arket AI-anbefalinger fra lagret utkast "
+                        "(lages først med python -m src.agents.lag_utkast)")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     try:
@@ -398,6 +402,8 @@ def main() -> int:
         del_enhet = f"_{args.enhet}" if args.enhet else ""
         ut = args.ut or Path(f"data/avviksrapport/avviksrapport_{data.aar}_{maaned:02d}{del_enhet}.xlsx")
         wb = build_workbook(data, maaned, args.enhet)
+        if args.ai_utkast:
+            legg_til_ai_ark(wb, data, args.enhet, maaned, args.ai_utkast)
         ut.parent.mkdir(parents=True, exist_ok=True)
         wb.save(ut)
     except PermissionError:

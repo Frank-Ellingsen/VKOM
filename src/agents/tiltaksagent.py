@@ -15,7 +15,7 @@ from pydantic import BaseModel, Field, ValidationError
 from src.llm_gateway.gateway import LLMFeil, Modell
 from src.okonomi.config import load_llm, load_tiltak
 from src.okonomi.kontroll import Kontroll, normaliser, skjerp
-from src.okonomi.tiltak import TALLFESTET_KORT, TALLFESTET_LANG, anbefaling
+from src.okonomi.tiltak import TALLFESTET_KORT, TALLFESTET_LANG, anbefaling, balanse, tiltaksbelop
 
 logger = logging.getLogger(__name__)
 
@@ -142,16 +142,10 @@ class Tiltaksagent:
         maaneder = self.maaneder if f.horisont == "kort" else 12
         belop: dict[str, float] | None = None
         if f.type in tallfestet and f.type in self.typer[f.horisont]:
-            tak, onsket, belop = self.satser[f.horisont][f.type], f.andel_prosent / 100, {}
+            tak, onsket = self.satser[f.horisont][f.type], f.andel_prosent / 100
             if onsket > tak:
                 merknader.append(f"Modellen foreslo {f.andel_prosent:.0f} %. Taket er {tak * 100:.0f} %.")
-            for e in valgt:
-                nokkel = (f.horisont, f.type, e["kode"])
-                andel = max(0.0, min(onsket, tak - self.brukt.get(nokkel, 0.0)))
-                self.brukt[nokkel] = self.brukt.get(nokkel, 0.0) + andel
-                kutt = andel * e["base"][f.type] * maaneder
-                if kutt > 0.5:
-                    belop[e["kode"]] = kutt
+            belop = tiltaksbelop(f.type, f.horisont, onsket, valgt, tak, maaneder, self.brukt)
         tekst, i_tekst = rens(f.tiltak)
         tittel, i_tittel = rens(f.tittel)
         risiko, i_risiko = rens(f.risiko)
@@ -272,18 +266,4 @@ class Tiltaksagent:
         return [f"{forkastet} innvendinger uten gyldig sitat er forkastet."] if forkastet else []
 
     def _balanse(self, tiltak: list[dict]) -> dict:
-        """Effekten teller bare opp til behovet i hver enhet."""
-        rest, aar = self.kort["rest"], self.lang["inndekning_aar"]
-        behov_per = {"kort": {e["kode"]: e["behov"] for e in self.enheter},
-                     "lang": {e["kode"]: e["behov"] + rest[e["kode"]] / aar for e in self.enheter}}
-        ut = {}
-        for h, behov in behov_per.items():
-            effekt = dict.fromkeys(behov, 0.0)
-            for a in tiltak:
-                if a["horisont"] == h:
-                    for x in a["enheter"]:
-                        effekt[x["kode"]] += x["belop"]
-            total = sum(behov.values())
-            dekket = sum(min(effekt[k], behov[k]) for k in behov)
-            ut[h] = {"behov": round(total, 2), "dekket": round(dekket, 2), "udekket": round(total - dekket, 2)}
-        return ut
+        return balanse(self.enheter, self.kort["rest"], self.lang["inndekning_aar"], tiltak)

@@ -264,6 +264,15 @@ python -m src.reporting.avviksrapport_excel   # Excel table report to data/avvik
 pytest
 ```
 
+Both budget reports can include a separate tab with AI recommendations. The AI step runs on its own and saves a draft, and the report only reads that draft. Figures, caps, status and legal basis come from fixed rules, and no other sheet uses the AI tab.
+
+```powershell
+python -m src.agents.lag_utkast --modell lokal                    # Ollama. Use claude for the cloud model
+python -m src.reporting.budsjettrapport_excel --ai-utkast lokal
+```
+
+`python -m src.reporting.ai_ark_i_fil <files or folders> --ai-utkast lokal` adds the same tab to workbooks that already exist. It needs Excel for Windows, backs up each file first, and skips files whose figures differ from the source. The tab lists the regulations found by the search for each measure.
+
 The dashboard needs Excel for Windows to add the slicers and calculate the values. `--uten-excel` skips that step. Files that already exist are never replaced without `--overskriv`, because they can contain comments from the budget owner.
 
 The lookup page (`/oppslag`) searches figures and regulations while you type. It runs locally and uses fixed rules, keyword search and embeddings, with no language model. **Lag svar** is optional and sends the question, the figures and the excerpts to Claude or Gemini. Unit names and codes are replaced with neutral keys first.
