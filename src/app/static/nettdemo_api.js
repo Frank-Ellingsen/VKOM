@@ -119,7 +119,7 @@ const demoApi = (() => {
   }
   return async (sti) => {
     const url = new URL(sti, "http://demo"), v = Object.fromEntries(url.searchParams);
-    if (url.pathname === "/api/meta") return { aar: DEMO.aar, siste_maaned: DEMO.siste, i_dag: DEMO.i_dag, standardmodell: "ingen", modeller: [{ id: "ingen", navn: "Ikke med i nettdemoen", sky: false, klar: false }],
+    if (url.pathname === "/api/meta") return { aar: DEMO.aar, siste_maaned: DEMO.siste, standardmodell: "ingen", modeller: [{ id: "ingen", navn: "Ikke med i nettdemoen", sky: false, klar: false }],
       enheter: Object.entries(DEMO.enheter).map(([kode, e]) => ({ kode, navn: e.navn })) };
     if (url.pathname === "/api/rapport") return rapport(v.enhet, v.maaned);
     if (url.pathname === "/api/tiltak") return tiltak(v);

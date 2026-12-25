@@ -13,6 +13,9 @@ from src.okonomi.config import ROOT, load_llm, load_tiltak
 from src.okonomi.rapport import Okonomidata
 
 VERSJON = 1
+# Øk når beregningen av tiltak endres i koden, slik at gamle utkast blir avvist.
+# 2: måneder igjen av året regnes fra siste avsluttede regnskapsmåned, ikke fra dagens dato.
+REGELVERSJON = 2
 
 
 class UtkastFeil(Exception):
@@ -22,7 +25,7 @@ class UtkastFeil(Exception):
 def fingeravtrykk(d: Okonomidata, maaned: int) -> str:
     grunnlag = [{k: round(v, 2) if isinstance(v, float) else v for k, v in e.items() if k != "base"}
                 | {"base": {k: round(v, 2) for k, v in e["base"].items()}} for e in d.grunnlag(None, maaned)]
-    tekst = json.dumps([d.aar, maaned, grunnlag, load_tiltak()], sort_keys=True, default=str, ensure_ascii=False)
+    tekst = json.dumps([REGELVERSJON, d.aar, maaned, grunnlag, load_tiltak()], sort_keys=True, default=str, ensure_ascii=False)
     return hashlib.sha256(tekst.encode("utf-8")).hexdigest()
 
 

@@ -13,7 +13,7 @@ import re
 import threading
 import time
 import uuid
-from datetime import date, datetime
+from datetime import datetime
 from pathlib import Path
 
 import duckdb
@@ -177,7 +177,7 @@ def meta() -> dict:
     d = data()
     llm = load_llm()
     claude_klar = _claude_klar()
-    return {"aar": d.aar, "siste_maaned": d.siste_maaned, "enheter": d.enheter(), "i_dag": date.today().isoformat(),
+    return {"aar": d.aar, "siste_maaned": d.siste_maaned, "enheter": d.enheter(),
             "satser": load_tiltak()["satser"], "standardmodell": llm["standard"],
             "modeller": [{"id": k, "navn": v["navn"], "sky": k == "claude", "klar": k != "claude" or claude_klar}
                          for k, v in llm["leverandorer"].items()]}

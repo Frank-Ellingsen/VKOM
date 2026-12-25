@@ -19,7 +19,6 @@ STATISK = ROOT / "src" / "app" / "static"
 UT = ROOT / "app" / "index.html"
 NAVN = {"school": "Skole", "kindergarten": "Barnehage", "oppvekst": "Oppvekstsenter", "adult": "Voksenopplæring",
         "family": "Familieenhet", "section": "Seksjon"}
-RAPPORTDATO = "2026-09-01"  # SnapshotDato i faktafilen. Med dagens dato ville året være over, og ingen tiltak ha virkning
 
 
 def nye_koder(d: Okonomidata) -> dict[str, dict]:
@@ -58,7 +57,7 @@ def demodata(d: Okonomidata) -> dict:
         sok.con.close()
     navn = {n: dict(d._sporr(f"SELECT DISTINCT {k}, {v} FROM f ORDER BY 1", []))
             for n, k, v in (("funksjoner", "Funksjon", "KOSTRA_Funksjon_Navn"), ("kontoer", "Konto", "Kontonavn"))}
-    return {"aar": d.aar, "siste": d.siste_maaned, "i_dag": RAPPORTDATO, **navn,
+    return {"aar": d.aar, "siste": d.siste_maaned, **navn,
             "enheter": {k["ny"]: {f: k[f] for f in ("navn", "barnehage", "skole")} for k in koder.values()},
             "rader": [{"enhet": koder[r[0]]["ny"], "funksjon": r[1], "konto": r[2], "art": r[3],
                        "kjop": r[4] == "Kjøp av varer og tjenester", "r": r[5], "b": r[6], "a": r[7]} for r in rader],

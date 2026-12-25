@@ -3,7 +3,6 @@
 import asyncio
 import copy
 import json
-from datetime import date
 from types import SimpleNamespace
 
 import anthropic
@@ -17,8 +16,9 @@ from src.llm_gateway import gateway
 from src.llm_gateway.gateway import ClaudeModell, LLMFeil, uten_grenser
 from src.okonomi.config import ROOT, load_llm, load_tiltak
 from src.okonomi.kontroll import Kontroll, skjerp, vernede_rettigheter
+from src.okonomi.plan import lag_plan
 from src.okonomi.rapport import _linje, rag
-from src.okonomi.tiltak import forste_tiltaksmaaned, kort_sikt, lang_sikt
+from src.okonomi.tiltak import kort_sikt, lang_sikt
 
 INDEKS = ROOT / "data/vector_db/regelverk.duckdb"
 DATA = ROOT / load_tiltak()["data_mappe"] / "fact/fact_tbl.csv"
@@ -105,9 +105,18 @@ def test_inntektssvikt_vurderes_som_merforbruk() -> None:
     assert _linje(-5_000_000, -10_000_000, -15_000_000, 8)["avvik_andel"] == 0.5
 
 
-def test_tiltak_kan_ikke_virke_for_neste_hele_maaned() -> None:
-    assert forste_tiltaksmaaned(2026, 8, date(2026, 8, 3)) == 9
-    assert forste_tiltaksmaaned(2026, 8, date(2026, 12, 17)) == 13
+@krever_data
+@pytest.mark.parametrize("maaned", [1, 6, 8])
+def test_maaneder_igjen_regnes_fra_siste_avsluttede_maaned(maaned) -> None:
+    """Regnskap per 31.08 gir fire måneder, september til desember, uansett hvilken dag planen lages."""
+    _, kort, _, _ = lag_plan(server.data(), None, maaned)
+    assert (kort["fra_maaned"], kort["maaneder"]) == (maaned + 1, 12 - maaned)
+
+
+def test_beregningen_bruker_ikke_dagens_dato() -> None:
+    for fil in ("plan.py", "tiltak.py", "rapport.py", "prognose.py", "arsak.py"):
+        kode = (ROOT / "src/okonomi" / fil).read_text(encoding="utf-8")
+        assert "today" not in kode and "now(" not in kode, fil
 
 
 # --- Lovlighetskontroll ---

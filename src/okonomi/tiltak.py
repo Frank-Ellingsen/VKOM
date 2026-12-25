@@ -1,21 +1,9 @@
 """Regelbaserte tiltak på kort og lang sikt. All beregning skjer her, også for AI-forslagene."""
 
-from datetime import date
-
 from src.okonomi.config import load_tiltak
 
 TALLFESTET_KORT = ("variabel_lonn", "innkjop", "vakanse")
 TALLFESTET_LANG = ("variabel_lonn", "innkjop", "bemanningsplan")
-
-
-def forste_tiltaksmaaned(aar: int, siste_maaned: int, i_dag: date) -> int:
-    """Første hele måned et tiltak kan virke. 13 betyr at året i praksis er over."""
-    if i_dag.year > aar:
-        return 13
-    if i_dag.year < aar:
-        return siste_maaned + 1
-    naa = i_dag.month if i_dag.day <= 15 else i_dag.month + 1
-    return max(naa, siste_maaned + 1)
 
 
 def fordel(enheter: list[dict], behov: dict[str, float], typer: tuple[str, ...], satser: dict[str, float],
@@ -144,10 +132,10 @@ def simuler(enheter: list[dict], maaneder: int, andeler: dict[str, float]) -> di
             "med": round(uten - sum(deler.values()), 2)}
 
 
-def nodvendig_andel(enheter: list[dict], behov: float, maaneder: int = 12) -> dict[str, float | None]:
-    """Hvor stor reduksjon hvert tiltak alene måtte gi for å dekke behovet. Over 1 betyr at det ikke er mulig."""
+def nodvendig_andel(enheter: list[dict], behov: float, maaneder: int) -> dict[str, float | None]:
+    """Hvor stor reduksjon hvert tiltak alene måtte gi for å dekke behovet i år. Over 1 betyr at det ikke er mulig."""
     ut = {}
-    for t in TALLFESTET_LANG:
+    for t in TALLFESTET_KORT:
         grunnlag = sum(e["base"][t] for e in enheter) * maaneder
         ut[t] = round(behov / grunnlag, 4) if grunnlag else None
     return ut

@@ -178,19 +178,36 @@ def _tiltak(a: dict, ai: bool) -> None:
             _kilder(k)
 
 
-def _simulator(enheter: list[dict], satser: dict[str, float]) -> None:
-    with st.card("Regn på egne tiltak", icon=":material/tune:", caption="Virkning over tolv måneder med dagens driftsnivå"):
+INGEN_MAANEDER = "Regnskapet er avsluttet for hele året. Tiltak på kort sikt gir derfor ingen beregnet innsparing."
+
+
+def _igjen(maaneder: int) -> str:
+    """Perioden tiltak på kort sikt virker i, regnet fra siste avsluttede regnskapsmåned."""
+    if maaneder <= 0:
+        return "uten måneder igjen av året"
+    if maaneder == 1:
+        return "for 1 måned: desember"
+    return f"for {maaneder} måneder: {MAANED[13 - maaneder]} til desember"
+
+
+def _simulator(enheter: list[dict], satser: dict[str, float], maaneder: int) -> None:
+    if not maaneder:
+        st.info(INGEN_MAANEDER)
+        return
+    with st.card("Regn på egne tiltak", icon=":material/tune:",
+                 caption=f"Virkning i år, {_igjen(maaneder)}"):
         behov = sum(e["behov"] for e in enheter)
-        krav = nodvendig_andel(enheter, behov)
+        krav = nodvendig_andel(enheter, behov, maaneder)
         if behov > 0:
             st.markdown("Reduksjonen som trengs hvis ett tiltak skal dekke hele merforbruket: " + ", ".join(
-                f"{TYPENAVN[t].lower()} {prosent(v)}" for t, v in krav.items() if v is not None) + ".")
+                f"{TYPENAVN[t].lower()} {prosent(v)}" for t, v in krav.items() if v is not None) + "."
+                + (" Over 100 % betyr at tiltaket ikke er nok alene." if any((v or 0) > 1 for v in krav.values()) else ""))
         andeler = {}
         for t, kolonne in zip(TALLFESTET_KORT, st.columns(3)):
             topp = round(satser[t] * 100)
             andeler[t] = kolonne.slider(f"{TYPENAVN[t]}, reduksjon i prosent", 0, topp, 0, key=f"sim_{t}",
                                         help=f"Taket er {topp} %, satt i config/tiltak.yaml.") / 100
-        s = simuler(enheter, 12, andeler)
+        s = simuler(enheter, maaneder, andeler)
         rader = [("Ventet årsavvik", s["uten"])] + [(TYPENAVN[t], -v) for t, v in s["deler"].items() if v]
         st.echarts_chart(figurer.fossefall(rader, "Etter tiltak", farger(), start="ja"), height=_hoyde(5), key="sim",
                          alt=f"Årsavviket går fra {kr(s['uten'], True)} til {kr(s['med'], True)}")
@@ -205,10 +222,10 @@ def _regler(plan: dict) -> None:
     if kort["behov"] <= 0:
         st.success("Prognosen viser ikke noe merforbruk, så det trengs ingen tiltak nå.")
     elif not kort["maaneder"]:
-        st.info("Det er ingen hel måned igjen av budsjettåret. Tiltak på kort sikt gir derfor ingen beregnet innsparing.")
+        st.info(INGEN_MAANEDER)
     for navn, del_, forklaring in (
-            ("Lang sikt", lang, "Behovet er merforbruket i driften neste år pluss inndekning av årets underskudd."),
-            ("Kort sikt", kort, "Behovet er ventet merforbruk i år.")):
+            ("Kort sikt", kort, f"Behovet er ventet merforbruk i år. Tiltakene regnes {_igjen(kort['maaneder'])}."),
+            ("Lang sikt", lang, "Behovet er merforbruket i driften neste år pluss inndekning av årets underskudd.")):
         if del_["tiltak"]:
             st.subheader(navn)
             st.markdown(f"Behov {kr(del_['behov'])}, dekket {kr(del_['dekket'])}, udekket {kr(del_['udekket'])}. {forklaring}")
@@ -244,6 +261,6 @@ def tiltak(plan: dict, utkast: dict[str, dict], grunn: str, enhet: dict | None, 
     with regler:
         _regler(plan)
     with simulator:
-        _simulator(plan["enheter"], satser)
+        _simulator(plan["enheter"], satser, plan["kort"]["maaneder"])
     with ai:
         _ai(utkast, grunn, enhet)
