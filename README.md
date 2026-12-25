@@ -281,7 +281,7 @@ python -m src.agents.lag_utkast --modell lokal                    # Ollama. Use 
 python -m src.reporting.budsjettrapport_excel --ai-utkast lokal
 ```
 
-`python -m src.reporting.ai_ark_i_fil <files or folders> --ai-utkast lokal` adds the same tab to workbooks that already exist. It needs Excel for Windows, backs up each file first, and skips files whose figures differ from the source. The tab lists the regulations found by the search for each measure.
+`python -m src.reporting.ai_ark_i_fil <files or folders> --ai-utkast lokal` adds the same tab to workbooks that already exist. It needs Excel for Windows, backs up each file first, and skips files whose figures differ from the source. The tab lists the regulations found by the search for each measure. Add `--prognose` for the tab "Prognoseanalyse": total budget, salaries and other costs per budget owner, with five forecast methods and an 80 % range. It uses fixed formulas, not a language model. The salary budget workbook gets the forecast from its own figures, but no AI proposals, because it has another data source.
 
 The dashboard needs Excel for Windows to add the slicers and calculate the values. `--uten-excel` skips that step. Files that already exist are never replaced without `--overskriv`, because they can contain comments from the budget owner.
 

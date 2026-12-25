@@ -42,12 +42,15 @@ HOVEDMETODE = "Lineær framskriving"  # samme prognose som i Power BI, Excel og 
 INTERVALLMETODE = "Normalmåneder uten juni og juli"
 
 
-def maanedsserier(d: Okonomidata, enhet: str | None = None, maaned: int | None = None) -> tuple[Serie, Serie]:
-    """Regnskap til og med valgt måned og budsjett for hele året, hver måned alene."""
+def maanedsserier(d: Okonomidata, enhet: str | None = None, maaned: int | None = None,
+                  kontoer: set[str] | None = None) -> tuple[Serie, Serie]:
+    """Regnskap til og med valgt måned og budsjett for hele året, hver måned alene. Kan avgrenses til noen konti."""
     maaned = d.kontroller_valg(enhet, maaned)
     regnskap: Serie = {}
     budsjett: Serie = {}
-    for *_, m, b, r in d.maanedslinjer(enhet):
+    for *_, konto, _, m, b, r in d.maanedslinjer(enhet):
+        if kontoer is not None and konto not in kontoer:
+            continue
         budsjett[m] = budsjett.get(m, 0.0) + b
         if m <= maaned:
             regnskap[m] = regnskap.get(m, 0.0) + r
@@ -80,9 +83,14 @@ def kontrollgrenser(avvik: Serie) -> dict:
             "signaler": [m for m, v in avvik.items() if abs(v - snitt) > utslag]}
 
 
-def prognose(d: Okonomidata, enhet: str | None = None, maaned: int | None = None) -> dict:
+def prognose(d: Okonomidata, enhet: str | None = None, maaned: int | None = None,
+             kontoer: set[str] | None = None) -> dict:
     """Årsavvik per metode med ettertest, og akkumulert avvik per måned med 80 % intervall."""
-    regnskap, budsjett = maanedsserier(d, enhet, maaned)
+    return prognose_serie(*maanedsserier(d, enhet, maaned, kontoer))
+
+
+def prognose_serie(regnskap: Serie, budsjett: Serie) -> dict:
+    """Samme prognose for en vilkårlig månedsserie, for eksempel fra en annen kilde."""
     siste = max(regnskap)
     rest = [m for m in budsjett if m > siste]
     hittil = sum(regnskap.values()) - sum(budsjett[m] for m in regnskap)

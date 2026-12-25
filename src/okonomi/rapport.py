@@ -82,6 +82,10 @@ class Okonomidata:
         return [{"kode": k, "navn": n, "type": t} for k, n, t in
                 self._sporr("SELECT DISTINCT Ansvar, Enhet_Navn, Enhet_Type FROM f ORDER BY 1", [])]
 
+    def lonnskontoer(self) -> set[str]:
+        """Konti for lønn og sosiale utgifter, slik kontoplanen grupperer dem."""
+        return {k for k, in self._sporr("SELECT DISTINCT Konto FROM f WHERE kategori = 'Lønn og sosiale utgifter'", [])}
+
     def kontroller_valg(self, enhet: str | None, maaned: int | None) -> int:
         maaned = maaned or self.siste_maaned
         if not 1 <= maaned <= self.siste_maaned:
