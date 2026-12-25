@@ -32,11 +32,13 @@ The assistant combines:
 ├── src/
 │   ├── agents/                   # Agent for proposed measures
 │   ├── app/                      # Local web app, pages in static/
+│   ├── dashboard/                # Streamlit views, chart specs and shareable HTML report
 │   ├── database/                 # Schema, ingestion, quality checks, SQL views
 │   ├── llm_gateway/              # Client for local and cloud models
 │   ├── okonomi/                  # Economy module: figures, measures and checks
 │   ├── reporting/                # Excel reports
 │   └── vector_search/            # PDF extraction, chunking, embeddings and search
+├── streamlit_app.py             # Variance analysis app, one tab per budget owner
 ├── tests/
 ├── requirements.txt              # Direct dependencies
 └── requirements.lock.txt         # Exact versions that the tests passed with
@@ -104,14 +106,19 @@ python -m src.vector_search.search "koml § 14-11" --hele-teksten
 # Local web app on http://127.0.0.1:8000 (no login, so it only listens on this machine)
 python -m src.app.server
 
+# Variance analysis on http://127.0.0.1:8501: root causes, forecast, measures and saved AI drafts per unit
+streamlit run streamlit_app.py
+
 pytest tests/
 ```
 
 Economy module rules:
-- Keep AI separate from data and rules. `src/okonomi`, `src/reporting` and `src/database` must never import `src/agents`, `src/llm_gateway` or a model SDK (`tests/test_ai_ark.py` checks this). The only link is the saved draft in `src/okonomi/utkast.py`, which is rejected when figures or rules have changed. No formula may refer to the AI tab.
+- Keep AI separate from data and rules. `src/okonomi`, `src/reporting`, `src/database` and `src/dashboard` must never import `src/agents`, `src/llm_gateway` or a model SDK (`tests/test_ai_ark.py` checks this). The only link is the saved draft in `src/okonomi/utkast.py`, which is rejected when figures or rules have changed. No formula may refer to the AI tab.
 - The model only picks measure type, units and percentage. Code calculates amounts, applies caps and sets status, deciding body and legal basis from `config/tiltak.yaml`.
 - Every legal basis in `config/tiltak.yaml` must have a quote that exists verbatim in the regulation index. `tests/test_okonomi_app.py` checks this. Unconfirmed quotes give the status "Må avklares".
 - Prompts must never contain unit names or codes. `Tiltaksagent.sjekk_anonym` stops the call if they do.
+- `src/okonomi/arsak.py` and `src/okonomi/prognose.py` hold the analysis. Every split must add up to the reported variance, and the linear forecast stays the official one, as in Power BI. Limits and check questions are in `config/analyse.yaml`.
+- A shared file for one unit (`src/dashboard/delbar.py`) must never contain another unit's name, code or figures (`tests/test_dashboard.py` checks this).
 - The lookup page (`/oppslag`) interprets figures with fixed rules in `src/okonomi/oppslag.py`. Only "Lag svar" calls a cloud model (`src/agents/oppslagssvar.py`, models under `oppslag` in `config/llm_routing.yaml`). API keys come from environment variables, not `.env`.
 - Set `budsjettforslag.vedtatt: true` only after checking the council minutes.
 

@@ -1,0 +1,24 @@
+# Grenser og kontrollspørsmål for årsaksanalysen. Endringer her påvirker ikke tiltak eller AI-utkast.
+
+# Andel av de normale månedene som må ha samme fortegn som avviket før det regnes som et varig nivå.
+varig_andel: 0.8
+# Én måned må stå for minst så mye av svingningene før avviket regnes som en enkelthendelse.
+enkelt_andel: 0.5
+
+# Datagrunnlaget viser hvor og når avviket oppstår, ikke hvorfor. Dette må enheten svare på. Nøkkel: KOSTRA-art.
+kontrollsporsmal:
+  "1010":
+    - Hvor mange årsverk er budsjettert, og hvor mange er i bruk per måned?
+    - Er lønnsoppgjøret lagt inn i budsjettet?
+  "1050":
+    - Hvor mye gjelder faste tillegg, og hvor mye gjelder vikar, ekstrahjelp og overtid?
+    - Er sykefravær og refusjoner ført i samme periode som vikarutgiften?
+    - Er budsjettet satt etter faktisk nivå tidligere år?
+  "1090":
+    - Stemmer pensjonssatsen i budsjettet med satsen som er brukt i regnskapet?
+  "1200":
+    - Er innkjøp utsatt til høsten, slik at mindreforbruket forsvinner før årsslutt?
+  "1350":
+    - Er antall barn og sats per plass i avtalen de samme som i budsjettet?
+generelt:
+  - Er det ført utgifter som hører til en annen enhet, funksjon eller periode?
