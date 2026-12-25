@@ -1,0 +1,54 @@
+/// Årsavvik og gjennomsnittlig feil i ettertesten for fem prognosemetoder. Frittstående.
+table Analyse_Metode
+	lineageTag: 8d174e7d-95c2-41e3-832d-4ed3ccce2079
+
+	column Enhet
+		dataType: string
+		isHidden
+		lineageTag: c6d9fd2b-3de6-455d-8ad2-389cb8e6a545
+		summarizeBy: none
+		sourceColumn: Enhet
+
+	column Nr
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 10f4a93a-2516-49cf-9530-640190cd3fb5
+		summarizeBy: none
+		sourceColumn: Nr
+
+	column Metode
+		dataType: string
+		lineageTag: 17f2c7e6-f7f3-4e46-adfb-3097a68d899e
+		summarizeBy: none
+		sourceColumn: Metode
+		sortByColumn: Nr
+
+	column Arsavvik
+		dataType: decimal
+		isHidden
+		formatString: #,##0
+		lineageTag: 7fa98d45-4788-49ff-acde-7f767edb5fb9
+		summarizeBy: none
+		sourceColumn: Arsavvik
+
+	column Feil
+		dataType: decimal
+		isHidden
+		formatString: #,##0
+		lineageTag: 6a04ff79-d11b-4ab3-880a-e5de657be242
+		summarizeBy: none
+		sourceColumn: Feil
+
+	partition Analyse_Metode = m
+		mode: import
+		source =
+				let
+					// Mangler filen, blir tabellen tom og [Analysefiler status] sier fra
+					Kilde = try Table.Buffer(Csv.Document(File.Contents(DataMappe & "analyse\metoder.csv"), [Delimiter = ";", Encoding = 65001, QuoteStyle = QuoteStyle.Csv])) otherwise null,
+					Overskrifter = if Kilde = null then #table({"Enhet", "Nr", "Metode", "Arsavvik", "Feil"}, {}) else Table.PromoteHeaders(Kilde, [PromoteAllScalars = true]),
+					Tomme = Table.ReplaceValue(Overskrifter, "", null, Replacer.ReplaceValue, Table.ColumnNames(Overskrifter)),
+					Typer = Table.TransformColumnTypes(Tomme, {{"Enhet", type text}, {"Nr", Int64.Type}, {"Metode", type text}, {"Arsavvik", Currency.Type}, {"Feil", Currency.Type}}, "en-US")
+				in
+					Typer
+

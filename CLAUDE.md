@@ -96,6 +96,10 @@ python -m src.reporting.avviksrapport_excel --ai-utkast lokal
 # Skips files that are open, have other figures than the source, or have human reviews in the tab.
 python -m src.reporting.ai_ark_i_fil "Statusrapport HIÅ.xlsx" Excel --ai-utkast lokal
 
+# CSV files for the pages "Årsaksanalyse" and "AI-forslag" in Power BI, to data/raw/PBI/analyse/.
+# Run it after new accounts or new AI drafts, before refreshing the report. Never calls a model.
+python -m src.reporting.pbi_analyse
+
 # Regulation search: every PDF in data/pdf must be listed in config/rag_kilder.yaml.
 # First run embeds all chunks (hours on CPU); later runs embed only changed chunks.
 python -m src.vector_search.ingest_laws
@@ -118,6 +122,7 @@ Economy module rules:
 - Every legal basis in `config/tiltak.yaml` must have a quote that exists verbatim in the regulation index. `tests/test_okonomi_app.py` checks this. Unconfirmed quotes give the status "Må avklares".
 - Prompts must never contain unit names or codes. `Tiltaksagent.sjekk_anonym` stops the call if they do.
 - `src/okonomi/arsak.py` and `src/okonomi/prognose.py` hold the analysis. Every split must add up to the reported variance, and the linear forecast stays the official one, as in Power BI. Limits and check questions are in `config/analyse.yaml`.
+- In Power BI, the table `AI_Forslag` is shown only on the page "AI-forslag". No DAX measure may use it, and stopped or outdated proposals are never exported (`tests/test_pbi_analyse.py` checks this).
 - A shared file for one unit (`src/dashboard/delbar.py`) must never contain another unit's name, code or figures (`tests/test_dashboard.py` checks this).
 - The lookup page (`/oppslag`) interprets figures with fixed rules in `src/okonomi/oppslag.py`. Only "Lag svar" calls a cloud model (`src/agents/oppslagssvar.py`, models under `oppslag` in `config/llm_routing.yaml`). API keys come from environment variables, not `.env`.
 - Set `budsjettforslag.vedtatt: true` only after checking the council minutes.

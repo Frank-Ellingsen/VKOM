@@ -243,6 +243,20 @@ Savings are calculated against the linear forecast: monthly average so far x red
 - Waterfall from forecast variance to result. Matrix with recommended actions per unit. Text card `[Anbefalinger EOY]`.
 - Legal references in the text: kommuneloven § 14-5 and § 14-11, delegeringsreglementet § 4-1 c, økonomireglementet kap. 3, barnehageloven §§ 25 and 26. Check them when the rules change.
 
+### Root Cause Page (`Årsaksanalyse`)
+- Run `python -m src.reporting.pbi_analyse` before refresh. It writes four CSV files to `DataMappe & "analyse\"`. If a file is missing, its table is empty and the rest of the report still refreshes.
+- `[Analysefiler status]` compares the files with the accounts per unit, function and account. Red text means the files are missing or outdated.
+- Slicers: area, unit, account group. No month slicer: the analysis always uses the last closed month.
+- Cards: `[Avvik HIÅ kr]`, `[Varig nivå kr]`, `[Juni og juli kr]` (level + June and July = variance), `[Årsavvik intervall]`.
+- Decomposition tree on `[Avvik HIÅ kr]` by account, unit and function. Line chart of `[Avvik måned]` with built-in anomaly detection, which needs a single series and the date axis `Dim_Dato[Maanedsstart]` (month-end dates put each point at the next month's label).
+- Matrix: lasting level, June and July, shared and own part. Shared + own = variance.
+- `Analyse_Prognose` and `Analyse_Metode` have no relationships, because an 80 % range cannot be summed over units. `[Analyseutvalg]` picks the row set: all units or one unit. Other selections give blank values.
+- The linear forecast `[Forventet Årsavvik kr]` is still the official one.
+
+### AI Page (`AI-forslag`)
+- Purple heading. Shows `AI_Forslag`: saved proposals per unit, never recalculated in Power BI. No measure and no other page may use this table.
+- The combined draft is left out, because its amounts overlap with those of the units.
+
 ---
 
 ## 6. Power BI Developer Tools & Automation

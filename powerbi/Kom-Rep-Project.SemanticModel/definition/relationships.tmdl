@@ -18,3 +18,19 @@ relationship fact_Dato
 	fromColumn: fact_tbl.Dato
 	toColumn: Dim_Dato.Dato
 
+relationship Analyse_Arsak_Ansvar
+	fromColumn: Analyse_Arsak.Ansvar
+	toColumn: Dim_Ansvar.Ansvar_Kode
+
+relationship Analyse_Arsak_Funksjon
+	fromColumn: Analyse_Arsak.Funksjon
+	toColumn: Dim_Funksjon.KOSTRA_Funksjon_ID
+
+relationship Analyse_Arsak_Konto
+	fromColumn: Analyse_Arsak.Konto
+	toColumn: Dim_Konto.Kontokode_6Siffer
+
+relationship AI_Forslag_Ansvar
+	fromColumn: AI_Forslag.Ansvar
+	toColumn: Dim_Ansvar.Ansvar_Kode
+

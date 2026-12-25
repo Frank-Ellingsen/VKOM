@@ -1,0 +1,57 @@
+/// Akkumulert avvik per måned med 80 % intervall, for hver enhet og samlet. Frittstående: intervaller kan ikke summeres over enheter.
+table Analyse_Prognose
+	lineageTag: 8b2afa0f-d44a-42bf-b488-bb58c8b4a7a5
+
+	column Enhet
+		dataType: string
+		isHidden
+		lineageTag: 39a75f13-4210-40e5-9b09-4bc8c100cc1b
+		summarizeBy: none
+		sourceColumn: Enhet
+
+	column Dato
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 6fc5f9ec-dc1c-48f2-af65-113f0901b176
+		summarizeBy: none
+		sourceColumn: Dato
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Avvik
+		dataType: decimal
+		isHidden
+		formatString: #,##0
+		lineageTag: 56e44926-0474-4190-b6f1-bc86d42f5d59
+		summarizeBy: none
+		sourceColumn: Avvik
+
+	column Nedre
+		dataType: decimal
+		isHidden
+		formatString: #,##0
+		lineageTag: e2149794-1b2a-4c88-b135-264c3dfbd950
+		summarizeBy: none
+		sourceColumn: Nedre
+
+	column Ovre
+		dataType: decimal
+		isHidden
+		formatString: #,##0
+		lineageTag: 5de1a2b4-d24e-4e77-8505-b23e37a0de1f
+		summarizeBy: none
+		sourceColumn: Ovre
+
+	partition Analyse_Prognose = m
+		mode: import
+		source =
+				let
+					// Mangler filen, blir tabellen tom og [Analysefiler status] sier fra
+					Kilde = try Table.Buffer(Csv.Document(File.Contents(DataMappe & "analyse\prognose.csv"), [Delimiter = ";", Encoding = 65001, QuoteStyle = QuoteStyle.Csv])) otherwise null,
+					Overskrifter = if Kilde = null then #table({"Enhet", "Dato", "Avvik", "Nedre", "Ovre"}, {}) else Table.PromoteHeaders(Kilde, [PromoteAllScalars = true]),
+					Tomme = Table.ReplaceValue(Overskrifter, "", null, Replacer.ReplaceValue, Table.ColumnNames(Overskrifter)),
+					Typer = Table.TransformColumnTypes(Tomme, {{"Enhet", type text}, {"Dato", type date}, {"Avvik", Currency.Type}, {"Nedre", Currency.Type}, {"Ovre", Currency.Type}}, "en-US")
+				in
+					Typer
+

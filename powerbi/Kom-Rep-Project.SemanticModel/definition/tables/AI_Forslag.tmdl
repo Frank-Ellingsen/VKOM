@@ -1,0 +1,107 @@
+/// Lagrede forslag fra språkmodellen. Beslutningsstøtte. Ingen DAX-mål skal bruke denne tabellen.
+table AI_Forslag
+	lineageTag: e16752c9-a794-4eac-b7e5-22f9ccbf9d52
+
+	column Ansvar
+		dataType: string
+		isHidden
+		lineageTag: 25a8fb73-e15b-49d2-97c8-81373f27a64e
+		summarizeBy: none
+		sourceColumn: Ansvar
+
+	column Enhet
+		dataType: string
+		lineageTag: 4b33924b-b804-4472-af03-d6943c65c230
+		summarizeBy: none
+		sourceColumn: Enhet
+
+	column Nr
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 22f70d26-469d-4087-822b-f31dad148351
+		summarizeBy: none
+		sourceColumn: Nr
+
+	column Horisont
+		dataType: string
+		lineageTag: 13ccacf8-794c-46df-bf4d-48d081c3a752
+		summarizeBy: none
+		sourceColumn: Horisont
+
+	column Tiltak
+		dataType: string
+		lineageTag: a548a2e3-95b9-45d8-872c-e53d3e20f38e
+		summarizeBy: none
+		sourceColumn: Tiltak
+
+	column Beskrivelse
+		dataType: string
+		lineageTag: f203f0a2-e9c8-4fd0-921c-ed9c657b4525
+		summarizeBy: none
+		sourceColumn: Beskrivelse
+
+	column Risiko
+		dataType: string
+		lineageTag: 3426fee6-dbc0-4da0-916c-9799ad0c891e
+		summarizeBy: none
+		sourceColumn: Risiko
+
+	column Belop
+		dataType: decimal
+		formatString: #,##0
+		lineageTag: 05136bbf-3fef-4370-b32a-cc1ebb52af6d
+		summarizeBy: none
+		sourceColumn: Belop
+
+	column Status
+		dataType: string
+		lineageTag: 3ecdde7a-4417-420e-ba18-31ae9a6aef91
+		summarizeBy: none
+		sourceColumn: Status
+
+	column Organ
+		dataType: string
+		lineageTag: 47c8f6d5-0559-47a3-b846-144fa5513cd3
+		summarizeBy: none
+		sourceColumn: Organ
+
+	column Hjemler
+		dataType: string
+		lineageTag: 7feda989-6a12-4709-9e86-10b946210295
+		summarizeBy: none
+		sourceColumn: Hjemler
+
+	column Merknader
+		dataType: string
+		lineageTag: 76b95761-728d-4f1e-ac27-37116faa928e
+		summarizeBy: none
+		sourceColumn: Merknader
+
+	column Modell
+		dataType: string
+		lineageTag: 292d9b9f-59c7-4617-9016-18621c69cdd3
+		summarizeBy: none
+		sourceColumn: Modell
+
+	column Laget
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: be155d3f-5974-41c8-b890-b0b0cea9ac60
+		summarizeBy: none
+		sourceColumn: Laget
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition AI_Forslag = m
+		mode: import
+		source =
+				let
+					// Mangler filen, blir tabellen tom og [Analysefiler status] sier fra
+					Kilde = try Table.Buffer(Csv.Document(File.Contents(DataMappe & "analyse\ai_forslag.csv"), [Delimiter = ";", Encoding = 65001, QuoteStyle = QuoteStyle.Csv])) otherwise null,
+					Overskrifter = if Kilde = null then #table({"Ansvar", "Enhet", "Nr", "Horisont", "Tiltak", "Beskrivelse", "Risiko", "Belop", "Status", "Organ", "Hjemler", "Merknader", "Modell", "Laget"}, {}) else Table.PromoteHeaders(Kilde, [PromoteAllScalars = true]),
+					Tomme = Table.ReplaceValue(Overskrifter, "", null, Replacer.ReplaceValue, Table.ColumnNames(Overskrifter)),
+					Typer = Table.TransformColumnTypes(Tomme, {{"Ansvar", type text}, {"Enhet", type text}, {"Nr", Int64.Type}, {"Horisont", type text}, {"Tiltak", type text}, {"Beskrivelse", type text}, {"Risiko", type text}, {"Belop", Currency.Type}, {"Status", type text}, {"Organ", type text}, {"Hjemler", type text}, {"Merknader", type text}, {"Modell", type text}, {"Laget", type date}}, "en-US")
+				in
+					Typer
+

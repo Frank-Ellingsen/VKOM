@@ -291,6 +291,8 @@ AI proposals use a local Ollama model by default. Claude needs `ANTHROPIC_API_KE
 
 For Power BI, open `powerbi/Kom-Rep-Project.pbip`. If the project is not in `C:\dev\kom`, change the parameter `DataMappe`.
 
+The pages "Årsaksanalyse" (root causes, unusual months, 80 % forecast range) and "AI-forslag" (saved AI proposals, kept apart from all figures) read files from `python -m src.reporting.pbi_analyse`. Run it before you refresh the report. A status card turns red when the files do not match the accounts.
+
 ## More
 
 - [Architecture](docs/ARCHITECTURE.md)
