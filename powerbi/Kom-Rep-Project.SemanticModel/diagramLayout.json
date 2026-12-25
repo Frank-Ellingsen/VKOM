@@ -171,6 +171,58 @@
             "width": 234
           },
           "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2720.3440701110785,
+            "y": 0
+          },
+          "nodeIndex": "AI_Forslag",
+          "nodeLineageTag": "e16752c9-a794-4eac-b7e5-22f9ccbf9d52",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3126.4172596349285,
+            "y": 0
+          },
+          "nodeIndex": "Analyse_Arsak",
+          "nodeLineageTag": "12fdd9f6-8c3c-424d-aab1-a165b0e789fb",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3532.4904491587786,
+            "y": 50
+          },
+          "nodeIndex": "Analyse_Metode",
+          "nodeLineageTag": "8d174e7d-95c2-41e3-832d-4ed3ccce2079",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3938.5636386826282,
+            "y": 50
+          },
+          "nodeIndex": "Analyse_Prognose",
+          "nodeLineageTag": "8b2afa0f-d44a-42bf-b488-bb58c8b4a7a5",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
         }
       ],
       "name": "All tables",

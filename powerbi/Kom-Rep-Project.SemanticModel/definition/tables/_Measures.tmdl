@@ -830,8 +830,8 @@ table _Measures
 					),
 					REMOVEFILTERS ()
 				)
-		isHidden
 		formatString: #,##0 "kr"
+		isHidden
 		displayFolder: Analyse
 		lineageTag: b48cf766-64e9-4d0e-b57c-d58d25568f9f
 

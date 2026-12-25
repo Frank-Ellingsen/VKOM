@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "ars_tre",
   "position": {
     "x": 24,
@@ -104,6 +104,35 @@
         "isDefaultSort": true
       }
     },
+    "expansionStates": [
+      {
+        "roles": [
+          "ExplainBy"
+        ],
+        "levels": [
+          {
+            "queryRefs": [
+              "Dim_Konto.Konto_Kode_Navn"
+            ],
+            "isCollapsed": true,
+            "isPinned": true
+          },
+          {
+            "queryRefs": [
+              "Dim_Ansvar.Ansvar_Kode_Navn"
+            ],
+            "isCollapsed": true
+          },
+          {
+            "queryRefs": [
+              "Dim_Funksjon.Funksjon_Kode_Navn"
+            ],
+            "isCollapsed": true
+          }
+        ],
+        "root": {}
+      }
+    ],
     "objects": {
       "tree": [
         {
@@ -111,7 +140,7 @@
             "effectiveBarsPerLevel": {
               "expr": {
                 "Literal": {
-                  "Value": "6L"
+                  "Value": "4L"
                 }
               }
             }
@@ -254,35 +283,6 @@
         }
       ]
     },
-    "drillFilterOtherVisuals": true,
-    "expansionStates": [
-      {
-        "roles": [
-          "ExplainBy"
-        ],
-        "levels": [
-          {
-            "queryRefs": [
-              "Dim_Konto.Konto_Kode_Navn"
-            ],
-            "isCollapsed": true,
-            "isPinned": true
-          },
-          {
-            "queryRefs": [
-              "Dim_Ansvar.Ansvar_Kode_Navn"
-            ],
-            "isCollapsed": true
-          },
-          {
-            "queryRefs": [
-              "Dim_Funksjon.Funksjon_Kode_Navn"
-            ],
-            "isCollapsed": true
-          }
-        ],
-        "root": {}
-      }
-    ]
+    "drillFilterOtherVisuals": true
   }
 }
