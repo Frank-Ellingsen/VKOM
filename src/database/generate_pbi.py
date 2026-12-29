@@ -83,6 +83,19 @@ KONTOER = {
 }
 BETALING_FUNKSJONER = ("201", "215")
 
+# Skole, hovedtrinn, elevtimer, timer til tilrettelagt opplæring og særskilt norsk, ordinære lærertimer (som i GSI).
+# Furulia har lite å gå på, slik at et kutt i stillinger bryter lærernormen. De andre har rom.
+LAERERTIMER = (
+    ("90110", "1-4", 116_000, 3_900, 2_000, 7_500),
+    ("90110", "5-7", 100_000, 3_300, 1_500, 5_000),
+    ("90210", "1-4", 128_000, 4_200, 1_800, 9_600),
+    ("90210", "5-7", 120_000, 4_000, 1_200, 7_400),
+    ("90310", "8-10", 296_000, 7_500, 2_500, 16_800),
+    ("90410", "1-4", 52_000, 1_500, 500, 4_400),
+    ("90410", "5-7", 48_000, 1_600, 400, 3_300),
+)
+LAERERTIMER_HODE = ["Ansvar", "Hovedtrinn", "Elevtimer", "Timer_tilrettelagt", "Timer_saerskilt_norsk", "Laerertimer"]
+
 ANSVAR_HODE = ("Ansvar_Kode Enhet_Navn Ansvar_Navn Omrade_Kode Omrade_Navn Omrade_Kode_Navn Ansvar_Kode_Navn "
                "Enhet_Type Er_Aktiv").split()
 FUNKSJON_HODE = ("KOSTRA_Funksjon_ID KOSTRA_Funksjon_Navn Funksjon_Kode_Navn KOSTRA_Funksjonsgruppe_Kode "
@@ -192,6 +205,7 @@ def generer(ut: Path, siste_maaned: int = 8, seed: int = 42) -> None:
     skriv(ut / "dim/dim_prosjekt.csv", ["Prosjekt_Kode", "Prosjekt_Navn", "Kategori", "Er_Aktiv"],
           [["0000", "Ordinær drift", "Drift", True]])
     skriv(ut / "dim/Dim_Dato.csv", DATO_HODE, dato_rader())
+    skriv(ut / "skole/laerertimer.csv", LAERERTIMER_HODE, LAERERTIMER)
     skriv(ut / "fact/fact_tbl.csv", FAKTA_HODE, fakta_rader(siste_maaned, random.Random(seed)))
 
 

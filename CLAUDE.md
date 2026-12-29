@@ -113,6 +113,10 @@ python -m src.vector_search.search "koml § 14-11" --hele-teksten
 # Local web app on http://127.0.0.1:8000 (no login, so it only listens on this machine)
 python -m src.app.server
 
+# Teacher norm per school and stage (exit code 1 on a breach). Needs skole/laerertimer.csv in the Power BI folder, with
+# hours from GSI. generate_pbi makes a synthetic file. Without the file, measures are checked as before.
+python -m src.okonomi.laerernorm
+
 # Variance analysis on http://127.0.0.1:8501: root causes, forecast, measures and saved AI drafts per unit
 streamlit run streamlit_app.py
 
@@ -123,6 +127,7 @@ Economy module rules:
 - Keep AI separate from data and rules. `src/okonomi`, `src/reporting`, `src/database` and `src/dashboard` must never import `src/agents`, `src/llm_gateway` or a model SDK (`tests/test_ai_ark.py` checks this). The only link is the saved draft in `src/okonomi/utkast.py`, which is rejected when figures or rules have changed. No formula may refer to the AI tab.
 - The model only picks measure type, units and percentage. Code calculates amounts, applies caps and sets status, deciding body and legal basis from `config/tiltak.yaml`.
 - Every legal basis in `config/tiltak.yaml` must have a quote that exists verbatim in the regulation index. `tests/test_okonomi_app.py` checks this. Unconfirmed quotes give the status "Må avklares".
+- The teacher norm (`src/okonomi/laerernorm.py`, `config/laerernorm.yaml`) can only make the status of a staffing cut stricter, never stop it. The pay per teacher position is an assumption.
 - Prompts must never contain unit names or codes. `Tiltaksagent.sjekk_anonym` stops the call if they do.
 - `src/okonomi/arsak.py` and `src/okonomi/prognose.py` hold the analysis. Every split must add up to the reported variance, and the linear forecast stays the official one, as in Power BI. Limits and check questions are in `config/analyse.yaml`.
 - In Power BI, the table `AI_Forslag` is shown only on the page "AI-forslag". No DAX measure may use it, and stopped or outdated proposals are never exported (`tests/test_pbi_analyse.py` checks this).

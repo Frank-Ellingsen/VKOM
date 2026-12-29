@@ -1,0 +1,15 @@
+# Lærernorm: største gjennomsnittlige antall elever per lærer i ordinær undervisning (gruppestørrelse 2), per skole.
+hjemmel: opplæringsforskrifta § 12-19
+kilde: https://lovdata.no/dokument/SF/forskrift/2024-06-03-900/%C2%A712-19
+kontrollert: 2026-12-29
+fil: skole/laerertimer.csv
+
+# arsramme: undervisningstimer (60 min) per lærerårsverk, SFS 2213 vedlegg 1. Ungdomstrinnet varierer fra 606 til 664
+# etter fag. Høyeste ramme er brukt, fordi et kutt da koster flest timer.
+hovedtrinn:
+  "1-4": {maks_elever: 15, arsramme: 741}
+  "5-7": {maks_elever: 20, arsramme: 741}
+  "8-10": {maks_elever: 20, arsramme: 664}
+
+# Antakelse som økonomirådgiver må vurdere: snitt fastlønn (art 1010) per lærerårsverk, uten sosiale utgifter.
+fastlonn_per_aarsverk: 650000

@@ -17,6 +17,7 @@ from src.agents.tiltaksagent import Tiltaksagent
 from src.llm_gateway.gateway import LLMFeil, Modell, lag_modell
 from src.okonomi.config import load_llm
 from src.okonomi.kontroll import Kontroll
+from src.okonomi.laerernorm import les_laerernorm
 from src.okonomi.plan import lag_plan
 from src.okonomi.rapport import DataFeil, Okonomidata
 from src.okonomi.utkast import UtkastFeil, les_utkast, skriv_utkast
@@ -75,7 +76,7 @@ def main() -> int:
             sok = Hurtigsok(embedder=OllamaEmbedder.from_settings(load_settings())).i_minnet()
         except (FileNotFoundError, duckdb.Error) as exc:
             logger.warning("Regelverksindeksen mangler, så ingen hjemler kan bekreftes: %s", exc)
-        feilet = lag_utkast(d, enheter, maaned, args.modell, lag_modell(args.modell), Kontroll(sok), args.paa_nytt)
+        feilet = lag_utkast(d, enheter, maaned, args.modell, lag_modell(args.modell), Kontroll(sok, les_laerernorm(d)), args.paa_nytt)
     except (DataFeil, ValueError, OSError) as exc:
         logger.error("Utkastene kunne ikke lages: %s", exc)
         return 1

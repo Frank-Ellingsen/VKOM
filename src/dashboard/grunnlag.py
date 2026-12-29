@@ -8,6 +8,7 @@ import streamlit as st
 from src.okonomi.arsak import arsaker
 from src.okonomi.config import ROOT, load_llm, load_tiltak
 from src.okonomi.kontroll import Kontroll
+from src.okonomi.laerernorm import les_laerernorm
 from src.okonomi.plan import lag_plan
 from src.okonomi.prognose import prognose
 from src.okonomi.rapport import DataFeil, Okonomidata
@@ -46,7 +47,7 @@ def plan(v: float, enhet: str | None) -> dict:
     except (FileNotFoundError, duckdb.Error) as exc:
         logger.warning("Regelverksindeksen er ikke tilgjengelig: %s", exc)
     try:
-        kontroll = Kontroll(sok)
+        kontroll = Kontroll(sok, les_laerernorm(data(v)))
         for a in kort["tiltak"] + lang["tiltak"]:
             a["kontroll"] = kontroll.vurder(a, enheter)
     finally:

@@ -8,6 +8,7 @@ import logging
 import re
 
 from src.okonomi.config import load_tiltak
+from src.okonomi.laerernorm import Laerernorm
 from src.vector_search.search import Regelverkssok, Treff
 
 logger = logging.getLogger(__name__)
@@ -65,8 +66,11 @@ def vernede_rettigheter(tekst: str) -> tuple[list[dict], list[dict]]:
 
 
 class Kontroll:
-    def __init__(self, sok: Regelverkssok | None) -> None:
+    laerernorm: Laerernorm | None = None  # uten lærertimer er kontrollen som før
+
+    def __init__(self, sok: Regelverkssok | None, laerernorm: Laerernorm | None = None) -> None:
         self.sok = sok
+        self.laerernorm = laerernorm
         self.cfg = load_tiltak()
         self._buffer: dict[str, dict] = {}
 
@@ -153,6 +157,11 @@ class Kontroll:
         if a["type"] in ("vakanse", "bemanningsplan"):
             grunner.append("Drøfting med tillitsvalgte og stillingsvern må vurderes særskilt. Arbeidsmiljøloven må "
                            "kontrolleres utenfor appen.")
+        if self.laerernorm:
+            linjer, brudd = self.laerernorm.vurder(a, berort)
+            grunner += linjer
+            if brudd and status in ("administrativ", "vilkar"):
+                status = "avklar"
         for v in omtales:
             navn += v["hjemler"]
             grunner.append(f"Teksten omtaler {v['navn']}. Kontroller at rettigheten ikke blir svekket.")
