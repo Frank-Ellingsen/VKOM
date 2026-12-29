@@ -5,6 +5,7 @@ import json
 import logging
 import sys
 from dataclasses import dataclass
+from decimal import Decimal
 from pathlib import Path
 
 import duckdb
@@ -131,6 +132,55 @@ def check_kostra(con: duckdb.DuckDBPyConnection) -> list[Finding]:
     return sorted(findings, key=lambda f: f.detail)
 
 
+# Bare beløp ulik null per år regnes, som hos SSB. Hver budsjettversjon vurderes for seg.
+KOSTRA_BELOEP = """
+    SELECT kilde, k.kontoklasse, k.kostra_art, f.funksjon_id, SUM(f.beloep) AS beloep
+    FROM (SELECT 'regnskap ' || (periode // 100) AS kilde, konto_id, funksjon_id, beloep FROM FactERPRegnskap
+          UNION ALL
+          SELECT 'budsjett ' || aaret || ' ' || budsjett_versjon, konto_id, funksjon_id, beloep_budsjett
+          FROM FactFramsiktBudsjett) f
+    JOIN DimKonto k USING (konto_id)
+    WHERE k.kontoklasse IN (0, 1) AND k.kostra_art IS NOT NULL AND f.funksjon_id IS NOT NULL
+    GROUP BY ALL HAVING SUM(f.beloep) <> 0 ORDER BY ALL"""
+
+
+def _breaks_combination(kind: str, rule: dict, art: str, function: str) -> bool:
+    in_arts, in_functions = art in rule["arter"], function in rule["funksjoner"]
+    return {"arter_krever_funksjon": in_arts and not in_functions,
+            "funksjon_krever_arter": in_functions and not in_arts,
+            "arter_ikke_paa_funksjon": in_arts and in_functions}[kind]
+
+
+def check_kostra_combinations(con: duckdb.DuckDBPyConnection) -> list[Finding]:
+    """Arter og funksjoner som bare er gyldige sammen (veileder pkt. 10.2.3 og SSBs kontroll 035-081, 160 og 165)."""
+    rules = json.loads(KOSTRA_PATH.read_text(encoding="utf-8"))["kombinasjoner"]
+    findings = []
+    for source, account_class, art, function, amount in con.execute(KOSTRA_BELOEP).fetchall():
+        for kind in ("arter_krever_funksjon", "funksjon_krever_arter", "arter_ikke_paa_funksjon"):
+            for rule in rules[kind]:
+                if account_class in rule["kontoklasser"] and _breaks_combination(kind, rule, art, function):
+                    guide = f", veileder pkt. {rule['punkt']}, s. {rule['side']}" if "punkt" in rule else ""
+                    findings.append(Finding(
+                        rule["nivaa"] == "ugyldig", f"KOSTRA {rule['nivaa']}",
+                        f"{source}: art {art} på funksjon {function} i kontoklasse {account_class}, {amount} kr "
+                        f"(SSB kontroll {rule['ssb']}{guide})"))
+    return findings
+
+
+def check_kostra_sums(con: duckdb.DuckDBPyConnection) -> list[Finding]:
+    """Poster som skal gå mot hverandre i året (SSBs kontroll 140, 170 og 175)."""
+    config = json.loads(KOSTRA_PATH.read_text(encoding="utf-8"))["summer"]
+    totals: dict[tuple[str, int], Decimal] = {}
+    for source, account_class, art, function, amount in con.execute(KOSTRA_BELOEP).fetchall():
+        row = {"kontoklasse": account_class, "art": art, "funksjon": function}
+        for number, rule in enumerate(config["regler"]):
+            if any(all(row[key] == value for key, value in post.items()) for post in rule["poster"]):
+                totals[source, number] = totals.get((source, number), Decimal(0)) + amount
+    return [Finding(True, "KOSTRA sum", f"{source}: {config['regler'][number]['navn']} skal gå i null, "
+                                        f"differanse {total} kr (SSB kontroll {config['regler'][number]['ssb']})")
+            for (source, number), total in totals.items() if abs(total) > config["toleranse_kr"]]
+
+
 def check_depreciation(con: duckdb.DuckDBPyConnection) -> list[Finding]:
     """Avskrivninger (art 590) skal motposteres på art 990, funksjon 860."""
     rows = con.execute("""
@@ -176,7 +226,8 @@ def check_salary(con: duckdb.DuckDBPyConnection) -> list[Finding]:
 
 
 CHECKS = (check_has_data, check_unknown_keys, check_missing_segments, check_budget_versions,
-          check_reconciliation, check_kostra, check_depreciation, check_salary)
+          check_reconciliation, check_kostra, check_kostra_combinations, check_kostra_sums, check_depreciation,
+          check_salary)
 
 
 def run_checks(con: duckdb.DuckDBPyConnection) -> list[Finding]:

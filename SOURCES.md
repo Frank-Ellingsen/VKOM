@@ -8,3 +8,9 @@ Third-party documents used as references. They are kept locally and are not part
 | 60 Ways to Visualize Time | Andy Kriebel | Choice of chart type for monthly and accumulated figures |
 
 The regulations used by the search index are listed in [config/rag_kilder.yaml](config/rag_kilder.yaml).
+
+## Open source used as a reference
+
+| Project | Owner | Licence | Used for |
+|---|---|---|---|
+| [kostra-kontrollprogram](https://github.com/statisticsnorway/kostra-kontrollprogram) (commit 59b2643) | Statistics Norway | MIT, Copyright 2023 Statistisk sentralbyrå | Rules for valid combinations and sums in `config/kostra_mapping.json`. Rewritten in Python, no code copied |

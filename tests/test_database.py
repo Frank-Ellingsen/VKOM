@@ -8,7 +8,7 @@ import pytest
 from src.database.generate_synthetic import generate
 from src.database.ingest import SOURCES, IngestError, ingest_directory, load_file
 from src.database.init_duckdb import apply_schema
-from src.database.quality import report, run_checks
+from src.database.quality import check_kostra_combinations, check_kostra_sums, report, run_checks
 
 ERP = "erp_hovedbok_transaksjoner_2026.csv"
 BUDGET = "framsikt_detaljbudsjett_2026.csv"
@@ -155,6 +155,94 @@ def test_illogical_kostra_is_only_a_warning(con, raw):
     findings = run_checks(con)
     assert [f.check for f in findings] == ["KOSTRA ulogisk"]
     assert report(findings) == 0
+
+
+def post(con, konto: str, funksjon: str, beloep: int, nr: int = 1, periode: int = 202601) -> None:
+    """Ett bilag rett i regnskapet. Kontoklassen er første siffer og KOSTRA-arten de tre neste."""
+    con.execute("INSERT OR IGNORE INTO DimKonto VALUES (?, 'Test', ?, ?, 'Test', TRUE)",
+                [konto, int(konto[0]), konto[1:4]])
+    con.execute("INSERT INTO FactERPRegnskap BY NAME SELECT ? AS bilag_id, 1 AS bilag_linje, DATE '2026-01-10' AS "
+                "bokfoert_dato, ? AS periode, ? AS konto_id, '1200' AS ansvar_id, ? AS funksjon_id, ? AS beloep",
+                [f"T{nr}", periode, konto, funksjon, beloep])
+
+
+def kostra(con) -> list[tuple[bool, str]]:
+    return [(f.is_error, f.detail) for f in (*check_kostra_combinations(con), *check_kostra_sums(con))]
+
+
+@pytest.mark.parametrize("konto, feil, riktig, er_feil", [
+    ("180000", "202", "840", True),     # rammetilskudd
+    ("187000", "202", "800", True),     # skatt
+    ("153000", "120", "880", True),     # dekning av tidligere merforbruk
+    ("198000", "120", "899", True),
+    ("072900", "222", "841", True),     # mva.-kompensasjon i investering
+    ("152000", "202", "281", False),    # sosiale utlån
+    ("199000", "222", "860", True),     # motpost avskrivninger
+    ("159000", "860", "222", True),     # avskrivninger på finansfunksjon
+])
+def test_kostra_combination(con, konto, feil, riktig, er_feil):
+    post(con, konto, riktig, 1000)
+    assert check_kostra_combinations(con) == []
+    post(con, konto, feil, 1000, nr=2)
+    [(is_error, detail)] = [(f.is_error, f.detail) for f in check_kostra_combinations(con)]
+    assert is_error is er_feil
+    assert f"art {konto[1:4]}" in detail and f"funksjon {feil}" in detail and "2026" in detail
+
+
+def test_vat_compensation_in_operations_may_use_any_function(con):
+    """Kravet om funksjon 841 gjelder bare investering."""
+    post(con, "172900", "202", -1000)
+    assert kostra(con) == []
+
+
+def test_function_with_restricted_arts(con):
+    for nr, konto in enumerate(("145000", "181000", "185000"), start=1):
+        post(con, konto, "850", 1000, nr=nr)
+    assert kostra(con) == []
+    post(con, "112000", "850", 1000, nr=4)
+    post(con, "112000", "899", 1000, nr=5)
+    assert sorted(is_error for is_error, _ in kostra(con)) == [False, True]
+
+
+def test_reversed_posting_is_not_a_finding(con):
+    post(con, "180000", "202", 1000)
+    post(con, "180000", "202", -1000, nr=2, periode=202602)
+    assert kostra(con) == []
+
+
+def test_reversal_in_another_year_is_still_a_finding(con):
+    post(con, "180000", "202", 1000)
+    post(con, "180000", "202", -1000, nr=2, periode=202701)
+    assert len(kostra(con)) == 2
+
+
+def test_combination_in_one_budget_version_is_reported_with_its_name(con, raw):
+    edit(raw / BUDGET, ";Revidert_2026;101000;1200;120;", ";Revidert_2026;101000;1200;899;")
+    ingest_directory(con, raw)
+    [(is_error, detail)] = kostra(con)
+    assert is_error and "Revidert_2026" in detail
+
+
+def test_missing_function_is_left_to_the_segment_check(con):
+    """Manglende funksjon rapporteres av check_missing_segments, ikke som ugyldig kombinasjon."""
+    post(con, "180000", None, 1000)
+    assert kostra(con) == []
+
+
+@pytest.mark.parametrize("motpost, funn", [(-500_000, 0), (-470_000, 0), (-469_999, 1), (0, 1)])
+def test_transfer_from_operations_to_investment_must_balance(con, motpost, funn):
+    post(con, "157000", "880", 500_000)
+    post(con, "097000", "880", motpost, nr=2)
+    assert len(kostra(con)) == funn
+
+
+@pytest.mark.parametrize("konto", ["112000", "023000"])
+def test_function_290_must_net_to_zero(con, konto):
+    post(con, konto, "290", 30_000)
+    assert kostra(con) == []
+    post(con, konto, "290", 1, nr=2)
+    [(is_error, detail)] = kostra(con)
+    assert is_error and "290" in detail
 
 
 def test_two_current_versions_are_reported(con, raw):
