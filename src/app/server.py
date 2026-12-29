@@ -29,6 +29,7 @@ from src.agents.tiltaksagent import Tiltaksagent
 from src.llm_gateway.gateway import LLMFeil, gemini_nokkel, lag_modell
 from src.okonomi.config import ROOT, load_llm, load_tiltak
 from src.okonomi.kontroll import Kontroll
+from src.okonomi.laerernorm import les_laerernorm
 from src.okonomi.oppslag import slaa_opp
 from src.okonomi.plan import lag_plan
 from src.okonomi.rapport import DataFeil, Okonomidata
@@ -207,7 +208,7 @@ def tiltak(enhet: str | None = None, maaned: int | None = None, fra_maaned: int 
                                            inndekning_aar=inndekning_aar))
     sok = aapne_sok(embedding=False)
     try:
-        kontroll = Kontroll(sok)
+        kontroll = Kontroll(sok, les_laerernorm(data()))
         for a in kort["tiltak"] + lang["tiltak"]:
             a["kontroll"] = kontroll.vurder(a, enheter)
     finally:
@@ -241,7 +242,7 @@ async def _kjor(jobb: dict, b: Bestilling) -> None:
     try:
         enheter, kort, lang, satser = planlegg(b)
         sok = await asyncio.to_thread(aapne_sok, True)
-        agent = Tiltaksagent(lag_modell(b.modell), Kontroll(sok), enheter, kort, lang, satser,
+        agent = Tiltaksagent(lag_modell(b.modell), Kontroll(sok, les_laerernorm(data())), enheter, kort, lang, satser,
                              lambda steg: jobb.update(steg=steg))
         jobb["resultat"] = await agent.kjor()
         jobb["status"] = "ferdig"

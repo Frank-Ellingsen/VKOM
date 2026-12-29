@@ -6,10 +6,12 @@ Fingeravtrykket gjør at et utkast ikke vises når tallene eller reglene er endr
 
 import hashlib
 import json
+from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
 
 from src.okonomi.config import ROOT, load_llm, load_tiltak
+from src.okonomi.laerernorm import les_laerernorm, load_regler
 from src.okonomi.rapport import Okonomidata
 
 VERSJON = 1
@@ -25,7 +27,11 @@ class UtkastFeil(Exception):
 def fingeravtrykk(d: Okonomidata, maaned: int) -> str:
     grunnlag = [{k: round(v, 2) if isinstance(v, float) else v for k, v in e.items() if k != "base"}
                 | {"base": {k: round(v, 2) for k, v in e["base"].items()}} for e in d.grunnlag(None, maaned)]
-    tekst = json.dumps([REGELVERSJON, d.aar, maaned, grunnlag, load_tiltak()], sort_keys=True, default=str, ensure_ascii=False)
+    deler = [REGELVERSJON, d.aar, maaned, grunnlag, load_tiltak()]
+    # Bare når lærertimene finnes, slik at utkast laget uten dem fortsatt er gyldige.
+    if norm := les_laerernorm(d):
+        deler += [load_regler(), [asdict(t) for t in norm.trinn]]
+    tekst = json.dumps(deler, sort_keys=True, default=str, ensure_ascii=False)
     return hashlib.sha256(tekst.encode("utf-8")).hexdigest()
 
 
