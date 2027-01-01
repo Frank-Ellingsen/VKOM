@@ -2,7 +2,7 @@
 
 *Independent portfolio build · not commissioned by or affiliated with Vennesla kommune · demonstration data*
 
-Portfolio: https://frank-ellingsen.github.io/datafrank.github.io/
+[Read the short version: which units will overspend, and what can be done?](https://frank-ellingsen.github.io/municipal-finance/) · [Portfolio](https://frank-ellingsen.github.io/)
 
 Decision support for a municipal financial advisor (økonomirådgiver), modelled on a Norwegian municipality's public budget documents: a DuckDB finance database, search in laws and local regulations, a local web app, a variance analysis app with one tab per budget owner, Excel reports and a Power BI report.
 
