@@ -31,6 +31,11 @@ class Kilde:
     innledning: str | None = None
     grunn: str | None = None
 
+    @property
+    def fra_lovdata(self) -> bool:
+        """XML fra hent_lovdata. Alle andre kilder er PDF-er i data/pdf."""
+        return self.fil.endswith(".xml")
+
 
 def _read(name: str) -> Any:
     with (CONFIG_DIR / name).open(encoding="utf-8") as handle:

@@ -48,8 +48,15 @@ def _stolper(rader: list[tuple[str, float]], alt: str) -> str:
 
 def _hjemler(k: dict) -> str:
     # Flere sitater kan stå på samme sted. Stedet nevnes én gang.
-    return "; ".join(dict.fromkeys(f"{h['dokument']} {h['sted']}" + (
-        f", side {h['side']}" if h["bekreftet"] else " (ikke bekreftet)") for h in k["hjemler"]))
+    return "; ".join(dict.fromkeys(
+        f"{h['dokument']} {h['sted']}"
+        + (
+            f", side {h['side']}"
+            if h["bekreftet"] and h["side"]
+            else " (ikke bekreftet)"
+        )
+        for h in k["hjemler"]
+    ))
 
 
 def lag_html(enhet: dict | None, analyse: dict, plan: dict, utkast: dict | None) -> str:

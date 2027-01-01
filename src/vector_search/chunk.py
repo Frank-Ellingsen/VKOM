@@ -54,7 +54,7 @@ def _classify(line: Line, body_size: float) -> tuple[str, str | None] | None:
     return None
 
 
-def _split(lines: list[Line], max_chars: int) -> list[list[Line]]:
+def split_lines(lines: list[Line], max_chars: int) -> list[list[Line]]:
     """Deler en seksjon ved setningsslutt slik at hver del holder seg under max_chars."""
     parts: list[list[Line]] = []
     current: list[Line] = []
@@ -114,7 +114,7 @@ def chunk_lines(lines: list[Line], title: str, max_chars: int = 1500, min_chars:
         if sum(len(x.tekst) for x in content) < min_chars and not section.own_section:
             carry = body  # for kort: slås sammen med neste seksjon
             continue
-        for part in _split(body, max_chars):
+        for part in split_lines(body, max_chars):
             chunks.append(Tekstbit(
                 nr=len(chunks) + 1,
                 seksjon=section.heading,

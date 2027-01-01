@@ -4,7 +4,7 @@
 
 Portfolio: https://frank-ellingsen.github.io/datafrank.github.io/
 
-Decision support for a municipal financial advisor (økonomirådgiver), modelled on a Norwegian municipality's public budget documents: a DuckDB finance database, search in laws and local regulations, a local web app, Excel reports and a Power BI report.
+Decision support for a municipal financial advisor (økonomirådgiver), modelled on a Norwegian municipality's public budget documents: a DuckDB finance database, search in laws and local regulations, a local web app, a variance analysis app with one tab per budget owner, Excel reports and a Power BI report.
 
 It only supports decisions. It never posts transactions or submits reports.
 
@@ -45,6 +45,7 @@ flowchart LR
         SEM["Power BI semantic model<br/>Power Query and DAX"]
         RAG["Extract, chunk and embed<br/>src/vector_search"]
         IDX[("Regulation index<br/>DuckDB")]
+        UTK["Saved AI drafts<br/>src/agents, optional"]
     end
 
     subgraph R["Results"]
@@ -52,7 +53,8 @@ flowchart LR
         LONN["Salary budget<br/>CSV draft and Excel"]
         BUD["Budget report per budget owner<br/>Excel with slicers"]
         AVV["Monthly variance report<br/>Excel"]
-        WEB["Web app<br/>forecast, simulation, measures"]
+        WEB["Web app<br/>forecast, simulation, measures, lookup"]
+        ANA["Variance analysis app<br/>causes, forecast, measures"]
         REP["Power BI report"]
         SOK["Regulation search<br/>command line"]
     end
@@ -66,11 +68,18 @@ flowchart LR
     OKO --> BUD
     OKO --> AVV
     OKO --> WEB
+    OKO --> ANA
+    OKO -->|"analysis files"| REP
+    OKO --> UTK
     PDF --> RAG --> IDX --> SOK
     IDX -->|"legal basis, quoted word for word"| WEB
+    IDX --> UTK
     WEB <-->|"no unit names or codes"| LLM
+    UTK <-->|"no unit names or codes"| LLM
+    UTK -.->|"separate tab or page"| BUD & AVV & ANA & REP
     BUD --> HUM
     WEB --> HUM
+    ANA --> HUM
     REP --> HUM
     AVV --> HUM
     LONN --> HUM
@@ -245,11 +254,13 @@ Nothing in `data/` is in Git, because it can contain personal data. A fresh clon
 | `data/raw` | Extracts from Xledger, Framsikt and Visma GAT, or synthetic data from the command below |
 | `data/raw/PBI` | CSV files for Power BI and the economy module, or synthetic data from the command below |
 | `data/pdf` | The PDF files listed in `config/rag_kilder.yaml` |
+| `data/lovdata` | Current acts from Lovdata (NLOD 2.0), fetched with the command below |
 
 ```powershell
 python -m src.database.generate_synthetic --year 2026 --out data/raw
 python -m src.database.generate_pbi --out data/raw/PBI
 python -m src.database.build
+python -m src.vector_search.hent_lovdata
 python -m src.vector_search.ingest_laws   # first run takes hours on CPU
 ```
 
@@ -292,6 +303,12 @@ AI proposals use a local Ollama model by default. Claude needs `ANTHROPIC_API_KE
 For Power BI, open `powerbi/Kom-Rep-Project.pbip`. If the project is not in `C:\dev\kom`, change the parameter `DataMappe`.
 
 The pages "Årsaksanalyse" (root causes, unusual months, 80 % forecast range) and "AI-forslag" (saved AI proposals, kept apart from all figures) read files from `python -m src.reporting.pbi_analyse`. Run it before you refresh the report. A status card turns red when the files do not match the accounts.
+
+## Tests
+
+`pytest` runs everything. GitHub Actions runs the tests on Windows with Python 3.12 and 3.14 for each pull request, with synthetic data. Tests that need the regulation index or Ollama are skipped there.
+
+The tests also check the rules for AI: the data, rule and report code never imports AI code, no Power BI measure uses the AI proposals, and a file for one unit never contains another unit's name, code or figures.
 
 ## More
 

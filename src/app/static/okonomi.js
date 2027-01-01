@@ -151,7 +151,7 @@ function tiltakskort(a) {
   const enheter = a.enheter.length ? `<details><summary>Fordelt på ${a.enheter.length} ${a.enheter.length === 1 ? "enhet" : "enheter"}</summary><ul>${a.enheter.map((e) => `<li>${esc(e.navn)}: ${kr(e.belop)} (${pst(e.andel)})</li>`).join("")}</ul></details>`
     : a.gjelder_navn ? `<p class="dempet">Gjelder ${esc(a.gjelder_navn.join(", "))}.</p>` : "";
   const hjemler = k.hjemler.map((h) => `<li><strong>${esc(h.dokument)} ${esc(h.sted)}</strong>${h.side ? `, s. ${h.side}` : ""}${h.versjon ? ` (versjon ${esc(h.versjon)})` : ""}${h.bekreftet ? "" : " – <span class='mer'>ikke bekreftet i indeksen</span>"}<br><q>${esc(h.sitat)}</q>${h.advarsel ? `<br><span class="dempet">${esc(h.advarsel)}</span>` : ""}</li>`).join("");
-  const rel = k.relaterte.length ? `<p><strong>Andre treff i regelverkssøket</strong></p><ul>${k.relaterte.map((r) => `<li>${esc(r.dokument)}, ${esc(r.seksjon)}, s. ${esc(r.side)}<br><q>${esc(r.utdrag.replace(/\s+/g, " ").slice(0, 260))} …</q></li>`).join("")}</ul>` : "";
+  const rel = k.relaterte.length ? `<p><strong>Andre treff i regelverkssøket</strong></p><ul>${k.relaterte.map((r) => `<li>${esc(r.dokument)}, ${esc(r.seksjon)}${r.side ? `, s. ${esc(r.side)}` : ""}<br><q>${esc(r.utdrag.replace(/\s+/g, " ").slice(0, 260))} …</q></li>`).join("")}</ul>` : "";
   return `<article class="tiltak er-${esc(k.status)}"><header><h3>${esc(a.tittel)}</h3><strong>${hoyre}</strong></header>
     <p>${esc(a.tekst)}</p>${b ? `<p class="dempet">Kilde: ${esc(b.fil)}, side ${b.side}: «${esc(b.sitat)}»</p>` : ""}${a.risiko ? `<p>Risiko: ${esc(a.risiko)}</p>` : ""}
     ${merke(k.status, k.etikett)}<p class="organ">Besluttes av: ${esc(k.organ)}</p>${a.merknader.map((m) => `<p class="dempet">${esc(m)}</p>`).join("")}${enheter}

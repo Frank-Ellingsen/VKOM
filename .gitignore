@@ -2,6 +2,9 @@
 __pycache__/
 .pytest_cache/
 
+# Generated Excel reports
+*.xlsx
+
 # Hemmeligheter
 .env
 .env.*

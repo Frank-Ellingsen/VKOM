@@ -89,7 +89,7 @@ class Kontroll:
             for tittel, tekst, side, versjon, advarsel in rader:
                 ut["dokument"] = tittel
                 if normaliser(h["sitat"]) in normaliser(tekst):
-                    ut |= {"bekreftet": True, "side": side, "versjon": versjon, "advarsel": advarsel}
+                    ut |= {"bekreftet": True, "side": side or None, "versjon": versjon, "advarsel": advarsel}
                     break
         if not ut["bekreftet"]:
             logger.warning("Hjemmel %s er ikke bekreftet i indeksen", navn)

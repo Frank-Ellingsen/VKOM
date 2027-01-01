@@ -104,7 +104,9 @@ python -m src.reporting.ai_ark_i_fil "Statusrapport HIÅ.xlsx" Excel --prognose 
 python -m src.reporting.pbi_analyse
 
 # Regulation search: every PDF in data/pdf must be listed in config/rag_kilder.yaml.
+# .xml sources are current acts from Lovdata. Fetch them before ingest_laws; they have no page numbers.
 # First run embeds all chunks (hours on CPU); later runs embed only changed chunks.
+python -m src.vector_search.hent_lovdata
 python -m src.vector_search.ingest_laws
 python -m src.vector_search.ingest_laws --uten-embedding   # keyword search only, about 1 minute
 python -m src.vector_search.search "Hvor fort må et underskudd dekkes inn?"

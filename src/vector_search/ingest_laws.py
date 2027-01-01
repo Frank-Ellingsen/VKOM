@@ -1,4 +1,4 @@
-"""Bygger regelverksindeksen fra PDF-ene i kildelisten.
+"""Bygger regelverksindeksen fra PDF-ene og Lovdata-filene i kildelisten.
 
 Embeddinger lagres per tekst-hash og modell og beholdes mellom kjøringer, så bare
 nye eller endrede tekstbiter embeddes på nytt. Avbrutt kjøring kan startes igjen.
@@ -9,7 +9,7 @@ import hashlib
 import logging
 import sys
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import duckdb
@@ -18,8 +18,11 @@ from src.vector_search.chunk import Tekstbit, chunk_lines
 from src.vector_search.config import ROOT, ConfigError, Kilde, load_settings, load_sources
 from src.vector_search.embed import Embedder, EmbeddingError, OllamaEmbedder
 from src.vector_search.extract import extract_lines
+from src.vector_search.hent_lovdata import MAPPE
+from src.vector_search.lovdata import LovdataFormatfeil, les_lovdata
 
 logger = logging.getLogger(__name__)
+LOVDATA_DIR = MAPPE / "xml"
 
 STOPPORD = (
     "og i det som er en et ei til på av for med at kan den de ikke om fra eller være vi hva hvor "
@@ -46,26 +49,35 @@ def search_text(kilde: Kilde, bit: Tekstbit) -> str:
     return "\n".join(lines + [bit.tekst])
 
 
-def check_sources(sources: list[Kilde], pdf_dir: Path) -> list[Kilde]:
-    listed = [s.fil for s in sources]
+def check_sources(sources: list[Kilde], pdf_dir: Path, lovdata_dir: Path = LOVDATA_DIR) -> list[Kilde]:
+    listed = [s.fil for s in sources if not s.fra_lovdata]
+    lovdata = [s.fil for s in sources if s.fra_lovdata]
     on_disk = sorted(p.name for p in pdf_dir.iterdir() if p.suffix.lower() == ".pdf")
     problems = [f"ikke i kildelisten: {f}" for f in on_disk if f not in listed]
     problems += [f"finnes ikke i {pdf_dir}: {f}" for f in listed if f not in on_disk]
-    problems += [f"oppført flere ganger: {f}" for f in set(listed) if listed.count(f) > 1]
+    problems += [f"finnes ikke i {lovdata_dir}: {f}. Kjør python -m src.vector_search.hent_lovdata"
+                 for f in lovdata if not (lovdata_dir / f).is_file()]
+    alle = listed + lovdata
+    problems += [f"oppført flere ganger: {f}" for f in set(alle) if alle.count(f) > 1]
     if problems:
         raise IngestError("Kildelisten stemmer ikke med mappen:\n  " + "\n  ".join(problems))
     return [s for s in sources if s.inkluder]
 
 
-def read_documents(sources: list[Kilde], pdf_dir: Path, settings: dict) -> list[Dokument]:
+def read_documents(sources: list[Kilde], pdf_dir: Path, settings: dict,
+                   lovdata_dir: Path = LOVDATA_DIR) -> list[Dokument]:
     documents = []
     for source in sources:
-        path = pdf_dir / source.fil
+        path = (lovdata_dir if source.fra_lovdata else pdf_dir) / source.fil
         with path.open("rb") as handle:
             digest = hashlib.file_digest(handle, "sha256").hexdigest()
-        chunks = chunk_lines(extract_lines(path), source.tittel or source.fil,
-                             settings["oppdeling"]["maks_tegn"], settings["oppdeling"]["min_tegn"],
-                             source.innledning)
+        if source.fra_lovdata:
+            versjon, chunks = les_lovdata(path, settings["oppdeling"]["maks_tegn"])
+            source = replace(source, versjon=versjon)
+        else:
+            chunks = chunk_lines(extract_lines(path), source.tittel or source.fil,
+                                 settings["oppdeling"]["maks_tegn"], settings["oppdeling"]["min_tegn"],
+                                 source.innledning)
         if not chunks:
             raise IngestError(f"{source.fil}: ingen tekst funnet")
         logger.info("%s: %d tekstbiter", source.id, len(chunks))
@@ -168,7 +180,7 @@ def main() -> int:
             if not args.uten_embedding:
                 embed_missing(con, OllamaEmbedder.from_settings(settings),
                               settings["ollama"]["prefiks_dokument"], settings["ollama"]["batch"])
-    except (IngestError, ConfigError, EmbeddingError, duckdb.Error, OSError) as exc:
+    except (IngestError, ConfigError, LovdataFormatfeil, EmbeddingError, duckdb.Error, OSError) as exc:
         logger.error("Indekseringen stoppet: %s", exc)
         return 1
     return 0

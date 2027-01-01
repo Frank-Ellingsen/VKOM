@@ -55,7 +55,7 @@ def lag_melding(d: Okonomidata, sporsmal: str, tall: dict | None, treff: Sequenc
     for e in d.enheter():
         if re.search(rf"\b{e['kode']}\b", eget) or e["navn"].lower() in eget.lower():
             raise ValueError("Stanset: teksten til modellen inneholder navn eller kode på en enhet.")
-    utdrag = "\n\n".join(f"[{i}] {t.tittel}, side {t.sider}" + (f" (merk: {t.advarsel})" if t.advarsel else "")
+    utdrag = "\n\n".join(f"[{i}] {t.tittel}, " + (f"side {t.sider}" if t.sider else t.seksjon) + (f" (merk: {t.advarsel})" if t.advarsel else "")
                          + f"\n{t.tekst}" for i, t in enumerate(treff, 1)) or "Ingen utdrag."
     # Utdragene er offentlig regelverk og sendes uendret.
     return f"{eget}\n\nUTDRAG\n{utdrag}", {k: n for k, n in nokler.items() if re.search(rf"\b{k}\b", eget)}
