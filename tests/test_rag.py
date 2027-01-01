@@ -11,7 +11,7 @@ from src.vector_search.chunk import chunk_lines
 from src.vector_search.config import ROOT, Kilde, load_settings, load_sources
 from src.vector_search.embed import EmbeddingError
 from src.vector_search.extract import Line, is_noise
-from src.vector_search.ingest_laws import Dokument, check_sources, embed_missing, write_index
+from src.vector_search.ingest_laws import LOVDATA_DIR, Dokument, check_sources, embed_missing, write_index
 from src.vector_search.search import Regelverkssok
 
 PDF_DIR = ROOT / "data" / "pdf"
@@ -46,7 +46,7 @@ def law(*rows: tuple[str, bool]) -> list[Line]:
 
 # --- Kildelisten ---------------------------------------------------------------
 
-@pytest.mark.skipif(not PDF_DIR.exists(), reason="data/pdf mangler")
+@pytest.mark.skipif(not (PDF_DIR.exists() and LOVDATA_DIR.exists()), reason="data/pdf eller data/lovdata mangler")
 def test_every_pdf_is_listed_once():
     included = check_sources(load_sources(), PDF_DIR)
     assert len(included) >= 30
@@ -55,7 +55,7 @@ def test_every_pdf_is_listed_once():
 @pytest.mark.skipif(not PDF_DIR.exists(), reason="data/pdf mangler")
 def test_included_sources_have_distinct_text():
     fingerprints: dict[str, str] = {}
-    for source in [s for s in load_sources() if s.inkluder]:
+    for source in [s for s in load_sources() if s.inkluder and not s.fra_lovdata]:
         with pymupdf.open(PDF_DIR / source.fil) as doc:
             text = re.sub(r"\W", "", "".join(page.get_text() for page in doc))
         assert text, f"{source.fil} har ingen tekst"

@@ -46,12 +46,12 @@ def _kilde(t: dict) -> str:
     """Kildehenvisning og begynnelsen av utdraget som regelsøket fant."""
     utdrag = " ".join(t["utdrag"].split())
     utdrag = utdrag if len(utdrag) <= UTDRAG_TEGN else utdrag[:UTDRAG_TEGN].rsplit(" ", 1)[0] + " …"
-    return f"{t['dokument']}, side {t['side']}: «{utdrag}»" + (f" OBS: {t['advarsel']}" if t["advarsel"] else "")
+    return f"{t['dokument']}, {f"side {t['side']}" if t['side'] else t['seksjon']}: «{utdrag}»" + (f" OBS: {t['advarsel']}" if t["advarsel"] else "")
 
 
 def _rad(a: dict) -> list:
     k = a["kontroll"]
-    hjemler = [f"{h['dokument']} {h['sted']}" + (f", side {h['side']}" if h["bekreftet"] else " (ikke bekreftet)") for h in k["hjemler"]]
+    hjemler = [f"{h['dokument']} {h['sted']}" + (f", side {h['side']}" if h["side"] else "" if h["bekreftet"] else " (ikke bekreftet)") for h in k["hjemler"]]
     return ["Kort sikt" if a["horisont"] == "kort" else "Lang sikt", a["tittel"], a["tekst"], a["risiko"],
             "\n".join(a["gjelder_navn"]), a["belop"], k["etikett"], k["organ"], "\n".join(hjemler),
             "\n".join([*a["merknader"], *k["begrunnelse"]]), "\n".join(_kilde(t) for t in k["relaterte"])]

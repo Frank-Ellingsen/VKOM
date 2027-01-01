@@ -51,7 +51,11 @@ def _prognoser(d: Okonomidata) -> tuple[list[list], list[list]]:
 
 
 def _hjemmel(h: dict) -> str:
-    return f"{h['dokument']} {h['sted']}" + (f", side {h['side']}" if h["bekreftet"] else " (ikke bekreftet)")
+    return f"{h['dokument']} {h['sted']}" + (
+        f", side {h['side']}"
+        if h["bekreftet"] and h["side"]
+        else " (ikke bekreftet)"
+    )
 
 
 def _ai_forslag(d: Okonomidata, mappe: Path | None = None) -> list[list]:

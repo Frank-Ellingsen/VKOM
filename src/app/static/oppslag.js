@@ -65,7 +65,7 @@ function tegnRegler({ treff, merknader, ms }, q, ferdig) {
     const tekst = flyt(t.tekst.startsWith(t.sted) ? t.tekst.slice(t.sted.length).trim() : t.tekst), id = `${t.dokument}|${t.sted}|${t.sider}`;
     const kort = utdrag(tekst, q);
     return `<article class="treff"><h3>${esc(t.sted)}</h3>
-      <p class="dempet kilde">${esc(t.dokument)}, side ${esc(t.sider)}${t.versjon ? `, versjon ${esc(t.versjon)}` : ""}</p>
+      <p class="dempet kilde">${esc(t.dokument)}${t.sider ? `, side ${esc(t.sider)}` : ""}${t.versjon ? `, versjon ${esc(t.versjon)}` : ""}</p>
       ${t.advarsel ? `<p class="merknad">${esc(t.advarsel)}</p>` : ""}
       ${kort !== tekst ? `<details data-id="${esc(id)}"${aapne.has(id) ? " open" : ""}><summary>Hele teksten</summary><p class="hele">${uthev(tekst, q)}</p></details>` : ""}
       <p class="utdrag">${uthev(kort, q)}</p></article>`;
@@ -129,7 +129,7 @@ async function lagSvar() {
     }
     const brukt = kilder.map((k, i) => [i + 1, k]).filter(([n]) => new RegExp(`\\[[\\d, ]*\\b${n}\\b[\\d, ]*\\]`).test(tekst));
     $("ai-tekst").insertAdjacentHTML("beforeend", merknader.map((t) => `<p class="merknad">${esc(t)}</p>`).join("")
-      + (brukt.length ? `<ol class="kilder">${brukt.map(([n, k]) => `<li value="${n}">${esc(k.dokument)}, ${esc(k.sted)}, side ${esc(k.sider)}</li>`).join("")}</ol>` : ""));
+      + (brukt.length ? `<ol class="kilder">${brukt.map(([n, k]) => `<li value="${n}">${esc(k.dokument)}, ${esc(k.sted)}${k.sider ? `, side ${esc(k.sider)}` : ""}</li>`).join("")}</ol>` : ""));
     $("ai-status").textContent = problem || `${navn}, ${((performance.now() - start) / 1000).toLocaleString("nb-NO", { maximumFractionDigits: 1 })} s. Kontroller svaret mot tallene og utdragene under.`;
   } catch (e) {
     if (nr === svarrunde) $("ai-status").textContent = e.name === "TypeError" ? "Får ikke kontakt med serveren. Kontroller at den kjører." : e.message;

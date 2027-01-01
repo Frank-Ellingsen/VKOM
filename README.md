@@ -254,11 +254,13 @@ Nothing in `data/` is in Git, because it can contain personal data. A fresh clon
 | `data/raw` | Extracts from Xledger, Framsikt and Visma GAT, or synthetic data from the command below |
 | `data/raw/PBI` | CSV files for Power BI and the economy module, or synthetic data from the command below |
 | `data/pdf` | The PDF files listed in `config/rag_kilder.yaml` |
+| `data/lovdata` | Current acts from Lovdata (NLOD 2.0), fetched with the command below |
 
 ```powershell
 python -m src.database.generate_synthetic --year 2026 --out data/raw
 python -m src.database.generate_pbi --out data/raw/PBI
 python -m src.database.build
+python -m src.vector_search.hent_lovdata
 python -m src.vector_search.ingest_laws   # first run takes hours on CPU
 ```
 

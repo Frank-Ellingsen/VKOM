@@ -1,6 +1,9 @@
 # Kildeliste for regelverkssøket. Hver PDF i data/pdf skal stå her nøyaktig én gang
 # (kontrolleres av tests/test_rag.py).
 #
+# Filer som slutter på .xml, kommer fra Lovdata og ligger i data/lovdata/xml. Hent dem med
+# python -m src.vector_search.hent_lovdata. De skal ikke ha versjon her: datoen leses fra filen.
+#
 # type:        lov | forskrift | lokal | veileder | tariff
 # status:      gjeldende | ikke_i_kraft | utgatt
 # versjon:     dato for versjonen PDF-en gjengir (Lovdata: «Sist endret ... fra»)
@@ -27,11 +30,12 @@ kilder:
     inkluder: false
     grunn: Samme lovtekst og versjon som hele kommuneloven
   - fil: Lov om offentlige anskaffelser (anskaffelsesloven) - Lovdata.pdf
+    inkluder: false
+    grunn: Opprinnelig kunngjort versjon fra 2016. Erstattet av gjeldende versjon fra Lovdata
+  - fil: nl-20160617-073.xml
     id: anskaffelsesloven
     tittel: Anskaffelsesloven
     type: lov
-    versjon: "2016-06-17"
-    advarsel: Opprinnelig kunngjort versjon fra 2016. Senere endringer er ikke med; kontroller mot Lovdata.
     alias: [loa, anskaffelsesloven]
   - fil: Lov om merverdiavgift (merverdiavgiftsloven) - Lovdata.pdf
     id: merverdiavgiftsloven
@@ -105,11 +109,12 @@ kilder:
     versjon: "2026-08-01"
     alias: [bhl, barnehageloven]
   - fil: Lov om grunnskoleopplæringa og den vidaregåande opplæringa (opplæringslova) - Lovdata.pdf
+    inkluder: false
+    grunn: Opprinnelig kunngjort versjon fra 2023. Erstattet av gjeldende versjon fra Lovdata
+  - fil: nl-20230609-030.xml
     id: opplaeringslova
     tittel: Opplæringslova
     type: lov
-    versjon: "2023-06-09"
-    advarsel: Opprinnelig kunngjort versjon fra 2023. Senere endringer er ikke med; kontroller mot Lovdata.
     alias: [oppll, opplæringslova, opplæringsloven]
 
   # --- Forskrifter ------------------------------------------------------------

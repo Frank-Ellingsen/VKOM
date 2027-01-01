@@ -43,6 +43,9 @@ class Treff:
 
     @property
     def sider(self) -> str:
+        """Tom for kilder uten sider, som XML fra Lovdata."""
+        if not self.side_fra:
+            return ""
         return str(self.side_fra) if self.side_fra == self.side_til else f"{self.side_fra}-{self.side_til}"
 
 
@@ -192,7 +195,7 @@ def main() -> int:
     for note in result.merknader:
         print(f"Merk: {note}")
     for n, hit in enumerate(result.treff, start=1):
-        print(f"\n{n}. {hit.tittel} – {hit.seksjon}  (s. {hit.sider}, {hit.metode})")
+        print(f"\n{n}. {hit.tittel} – {hit.seksjon}  ({f's. {hit.sider}, ' if hit.sider else ''}{hit.metode})")
         if hit.status != "gjeldende":
             print(f"   STATUS: {hit.status}")
         if hit.advarsel:
